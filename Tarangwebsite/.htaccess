@@ -1,0 +1,99 @@
+# ----------------------------------------------------------------------
+# Tarangan Resort - Production .htaccess for Hostinger
+# Clean URLs (No Trailing Slash), Single-Hop HTTPS & Non-WWW, HTML Rewrites
+# ----------------------------------------------------------------------
+
+# Prevent directory listings
+Options -Indexes
+Options +FollowSymLinks
+
+# Disable automatic directory trailing slash
+# Essential for /rooms so it is served from rooms.html instead of redirecting to /rooms/
+<IfModule mod_dir.c>
+    DirectorySlash Off
+    DirectoryIndex index.html
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # 1. NORMALIZE MULTIPLE CONSECUTIVE SLASHES (e.g. /about// -> /about)
+    RewriteCond %{THE_REQUEST} \s[^?]*//
+    RewriteRule ^(.*)$ https://taranganresort.com/$1 [R=301,L,QSA]
+
+    # 2. REMOVE TRAILING SLASH FROM ALL URLS (except root /)
+    # e.g. /about/ -> /about, /rooms/ -> /rooms, /contact/ -> /contact
+    RewriteCond %{REQUEST_URI} ^/(.+)/+$
+    RewriteRule ^ https://taranganresort.com/%1 [R=301,L,QSA]
+
+    # 3. ENFORCE HTTPS & NON-WWW (SINGLE-HOP CANONICAL REDIRECT)
+    RewriteCond %{HTTPS} off [OR]
+    RewriteCond %{HTTP_HOST} ^www\.taranganresort\.com$ [NC]
+    RewriteRule ^(.*)$ https://taranganresort.com/$1 [R=301,L,QSA]
+
+    # 4. REDIRECT DIRECT .html REQUESTS TO CLEAN URLS (e.g. /about.html -> /about)
+    RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+    RewriteRule ^ https://taranganresort.com/%1 [R=301,L,QSA]
+
+    # 5. PRESERVE EXISTING STATIC FILES (CSS, JS, Images, Fonts, XML, TXT)
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # 6. SPECIAL CASE FOR /rooms (rewrites to rooms.html)
+    RewriteCond %{REQUEST_URI} ^/rooms$
+    RewriteCond %{DOCUMENT_ROOT}/rooms.html -f
+    RewriteRule ^rooms$ rooms.html [L]
+
+    # 7. NESTED ROUTE REWRITES (e.g. /rooms/super-deluxe-room -> rooms/super-deluxe-room.html)
+    RewriteCond %{DOCUMENT_ROOT}/$1/$2.html -f
+    RewriteRule ^([^/]+)/([^/]+)$ $1/$2.html [L]
+
+    # 8. TOP-LEVEL CLEAN URL REWRITES (e.g. /about -> about.html)
+    RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+    RewriteRule ^([^/]+)$ $1.html [L]
+
+    # 9. ROOT REQUEST HANDLER
+    RewriteRule ^$ index.html [L]
+</IfModule>
+
+# Custom 404 Error Document
+ErrorDocument 404 /404.html
+
+# ----------------------------------------------------------------------
+# BROWSER CACHING FOR STATIC ASSETS
+# ----------------------------------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+
+    # HTML: No-cache so updates propagate immediately
+    ExpiresByType text/html "access plus 0 seconds"
+
+    # CSS, JavaScript & Next.js Bundles
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+
+    # Images & Media
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+
+    # Fonts
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+</IfModule>
+
+# ----------------------------------------------------------------------
+# SECURITY HEADERS
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

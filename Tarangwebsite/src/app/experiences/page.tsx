@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   title: 'Experiences & Nagaon Water Sports | Tarangan Resort Nagaon-Alibag',
   description:
     'Discover top things to do near Tarangan Resort: Nagaon Beach water sports, parasailing, jet skiing, Akshi beach, Kolaba Sea Fort, and Revdanda fortress.',
+  alternates: {
+    canonical: '/experiences',
+  },
 };
 
 export default function ExperiencesPage() {

@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: 'Dining & Authentic Konkani Seafood | Tarangan Resort Nagaon-Alibag',
   description:
     'Savor authentic coastal Maharashtrian cuisine at Tarangan Resort in Nagaon, Alibag. Fresh daily catch Surmai fry, Pomfret masala, Prawns curry, Kombdi Vade, and chilled Solkadhi.',
+  alternates: {
+    canonical: '/dining',
+  },
 };
 
 export default function DiningPage() {

@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   title: 'Facilities & Amenities | Tarangan Resort Nagaon-Alibag',
   description:
     'Explore on-site amenities at Tarangan Resort in Nagaon, Alibag. Clean outdoor swimming pool, kids splash pool, in-house coastal seafood restaurant, lush lawns, bonfire, pet-friendly stay, and power backup.',
+  alternates: {
+    canonical: '/facilities',
+  },
 };
 
 const iconMap: Record<string, React.ReactNode> = {

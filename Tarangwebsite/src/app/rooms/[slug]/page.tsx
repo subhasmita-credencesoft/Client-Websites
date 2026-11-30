@@ -48,9 +48,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: `${room.title} | Tarangan Resort Nagaon-Alibag`,
       description: room.shortDescription,
+      alternates: {
+        canonical: `/rooms/${room.slug}`,
+      },
       openGraph: {
         title: `${room.title} - Tarangan Resort Nagaon-Alibag`,
         description: room.shortDescription,
+        url: `https://taranganresort.com/rooms/${room.slug}`,
         images: [
           {
             url: room.images[0] || '/images/hero/hero-drone-sunset.jpg',

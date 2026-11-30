@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: 'Events & Celebrations | Tarangan Resort Nagaon-Alibag',
   description:
     'Host unforgettable celebrations at Tarangan Resort in Nagaon, Alibag. Birthday lawn parties, poolside get-togethers, corporate offsites, and evening bonfire gatherings.',
+  alternates: {
+    canonical: '/events',
+  },
 };
 
 export default function EventsPage() {

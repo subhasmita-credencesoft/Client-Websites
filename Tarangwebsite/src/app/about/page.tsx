@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   title: 'About Us | Tarangan Resort Nagaon-Alibag',
   description:
     'Learn about Tarangan Resort on Sahan Bypass Road, Palhe, Nagaon. Deluxe AC cottages, a clean swimming pool, and authentic Maharashtrian Konkani hospitality.',
+  alternates: {
+    canonical: '/about',
+  },
 };
 
 export default function AboutPage() {

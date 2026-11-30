@@ -14,7 +14,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.taranganresort.com'),
+  metadataBase: new URL('https://taranganresort.com'),
   title: {
     default: 'Tarangan Resort - Nagaon Alibag | Luxury Pool & Nature Resort',
     template: '%s | Tarangan Resort Nagaon-Alibag',
@@ -49,11 +49,11 @@ export const metadata: Metadata = {
     title: 'Tarangan Resort - Nagaon-Alibag | 4.7★ Rated Nature & Pool Resort',
     description:
       'Book your coastal getaway at Tarangan Resort. 12 AC deluxe cottages, clean swimming pool, and authentic seafood thalis on Sahan Bypass Road, Nagaon Alibag.',
-    url: 'https://www.taranganresort.com',
+    url: 'https://taranganresort.com',
     siteName: 'Tarangan Resort Nagaon-Alibag',
     images: [
       {
-        url: 'https://www.taranganresort.com/images/hero/hero-drone-sunset.jpg',
+        url: 'https://taranganresort.com/images/hero/hero-drone-sunset.jpg',
         width: 1200,
         height: 630,
         alt: 'Tarangan Resort Poolside Cottages in Nagaon Alibag',
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     title: 'Tarangan Resort - Nagaon Alibag',
     description:
       '4.7★ rated nature & pool resort in Nagaon, Alibaug. AC cottages, authentic coastal seafood, and lush greenery.',
-    images: ['https://www.taranganresort.com/images/hero/hero-drone-sunset.jpg'],
+    images: ['https://taranganresort.com/images/hero/hero-drone-sunset.jpg'],
   },
   robots: {
     index: true,
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: 'https://www.taranganresort.com',
+    canonical: '/',
   },
 };
 

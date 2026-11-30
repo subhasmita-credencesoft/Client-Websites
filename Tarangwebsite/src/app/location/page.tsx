@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: 'Location & How to Reach | Tarangan Resort Nagaon-Alibag',
   description:
     'Directions to Tarangan Resort on Sahan Bypass Road, Palhe, Nagaon, Alibag. Guide for Mandwa Ro-Ro car ferry, Mumbai-Goa highway, and travel distances to Nagaon Beach.',
+  alternates: {
+    canonical: '/location',
+  },
 };
 
 export default function LocationPage() {

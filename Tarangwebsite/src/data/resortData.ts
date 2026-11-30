@@ -61,7 +61,7 @@ export const RESORT_DATA: ResortDetails = {
   whatsappMessage:
     'Hello Tarangan Resort! I would like to inquire about room availability and booking details.',
   email: 'taranganresort11@gmail.com',
-  website: 'https://www.taranganresort.com',
+  website: 'https://taranganresort.com',
   address: {
     street: 'Sahan Bypass Road, 188 Palhe Post Nagaon',
     locality: 'Palhe',

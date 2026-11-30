@@ -6,7 +6,7 @@ export const SITE_CONFIG = {
   tagline: 'Luxury Boutique Cottages & Swimming Pool Near Nagaon Beach',
   description:
     'Experience tranquility at Tarangan Resort in Nagaon, Alibag. Deluxe AC cottages and suites, sparkling swimming pool, authentic Konkani seafood, and pet-friendly lawns just 4.1 km from Nagaon Beach.',
-  url: 'https://www.taranganresort.com',
+  url: 'https://taranganresort.com',
   rating: {
     score: 4.7,
     maxScore: 5.0,
