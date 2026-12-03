@@ -81,6 +81,7 @@ export const galleryCategories: GalleryCategory[] = [
     id: 'activities',
     title: 'Recreation & Play',
     images: [
+      '/tenthousecamp.png',
       '/hero3.jpeg',
       '/aboutimg.jpeg',
     ],

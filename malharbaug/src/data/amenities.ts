@@ -131,6 +131,14 @@ export const resortFacilities: Amenity[] = [
     description: 'Uninterrupted power generator backup for complete comfort round the clock.',
   },
   {
+    slug: 'tent-house',
+    icon: 'mdi:tent',
+    title: 'Tent House',
+    price: '₹1,000 / person',
+    description: 'Outdoor garden camping experience in cozy weatherproof tents amidst coconut trees at ₹1,000 per person.',
+    image: '/tenthousecamp.png',
+  },
+  {
     slug: 'daily-housekeeping',
     icon: 'solar:brush-bold',
     title: 'Daily Housekeeping',

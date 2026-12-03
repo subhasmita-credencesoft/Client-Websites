@@ -18,6 +18,15 @@ export function generateMetadata({ params }: Props): Metadata {
     title: `${facility.title} at the Resort`,
     description: `${facility.title} at Malhar Baug Resort, Alibaug — ${facility.description} Book your stay near Nagaon Beach with direct booking rates.`,
     alternates: { canonical: `/amenities/${facility.slug}/` },
+    ...(facility.image
+      ? {
+          openGraph: {
+            title: `${facility.title} | Malhar Baug Resort Alibaug`,
+            description: facility.description,
+            images: [{ url: facility.image, alt: `${facility.title} at Malhar Baug Resort Alibaug` }],
+          },
+        }
+      : {}),
   };
 }
 

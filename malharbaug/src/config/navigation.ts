@@ -17,6 +17,7 @@ export function buildPrimaryNav(rooms: Room[]): NavItem[] {
       href: '/amenities',
       children: [
         { label: 'Swimming Pool', href: '/amenities/swimming-pool' },
+        { label: 'Tent House', href: '/amenities/tent-house' },
         { label: 'Restaurant', href: '/restaurant' },
         { label: 'Kids Activities', href: '/amenities/kids-activities' },
       ],

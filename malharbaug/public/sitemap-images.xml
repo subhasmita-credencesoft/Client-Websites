@@ -95,6 +95,21 @@
       <image:title>Bonfire evenings at Malhar Baug Resort, Alibaug</image:title>
       <image:caption>Cosy bonfire setup at Malhar Baug Resort — available October to February on request</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>https://www.malharbaugresort.com/tenthousecamp.png</image:loc>
+      <image:title>Tent House facility at Malhar Baug Resort, Alibaug</image:title>
+      <image:caption>Outdoor Tent House camping facility at Malhar Baug Resort — ₹1,000 per person</image:caption>
+    </image:image>
+  </url>
+
+  <!-- ═══ TENT HOUSE FACILITY PAGE ═══ -->
+  <url>
+    <loc>https://www.malharbaugresort.com/amenities/tent-house/</loc>
+    <image:image>
+      <image:loc>https://www.malharbaugresort.com/tenthousecamp.png</image:loc>
+      <image:title>Tent House facility at Malhar Baug Resort, Nagaon, Alibaug</image:title>
+      <image:caption>Outdoor Tent House camping facility amidst coconut lawns at Malhar Baug Resort — ₹1,000 per person</image:caption>
+    </image:image>
   </url>
 
   <!-- ═══ DINING PAGE ═══ -->
@@ -159,6 +174,11 @@
       <image:loc>https://www.malharbaugresort.com/dininghero.jpeg</image:loc>
       <image:title>Dining gallery – authentic Konkan food at Malhar Baug Resort, Alibaug</image:title>
       <image:caption>Authentic Konkan cuisine served at Malhar Baug Resort restaurant</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.malharbaugresort.com/tenthousecamp.png</image:loc>
+      <image:title>Tent House camping gallery – Malhar Baug Resort, Alibaug</image:title>
+      <image:caption>Tent House outdoor camping stay at Malhar Baug Resort, Alibaug — ₹1,000 per person</image:caption>
     </image:image>
   </url>
 

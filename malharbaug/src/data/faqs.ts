@@ -38,6 +38,10 @@ export const faqs: FAQ[] = [
     answer: 'Yes, we offer private villas with multiple bedrooms, living area, dining space, and direct garden access—perfect for group stays.',
   },
   {
+    question: 'Do you offer a Tent House facility?',
+    answer: 'Yes, we offer a Tent House garden camping facility priced at ₹1,000 per person amidst our coconut groves and manicured lawns.',
+  },
+  {
     question: 'How far is Nagaon Beach?',
     answer: 'Nagaon Beach is approximately 2 kilometers from the resort, just a 5-minute drive or a pleasant 15-minute walk.',
   },

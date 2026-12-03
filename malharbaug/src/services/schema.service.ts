@@ -102,6 +102,7 @@ export function hotelSchema(contact: ContactInfo, rooms: Room[]) {
       { '@type': 'LocationFeatureSpecification', name: 'Kids Play Area & Indoor/Outdoor Games', value: true },
       { '@type': 'LocationFeatureSpecification', name: 'Wedding Lawn & Corporate Event Space', value: true },
       { '@type': 'LocationFeatureSpecification', name: 'Bonfire & Barbecue on Request', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Tent House Camping (₹1,000/person)', value: true },
       { '@type': 'LocationFeatureSpecification', name: '100% Power Backup', value: true },
     ],
     hasOfferCatalog: {

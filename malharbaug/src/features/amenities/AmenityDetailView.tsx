@@ -29,27 +29,64 @@ export default function AmenityDetailView({ slug }: AmenityDetailViewProps) {
         ])}
       />
       <main>
-        {/* Hero Section with Facility Image */}
-        <section className="relative flex min-h-[460px] items-center overflow-hidden">
+        {/* Hero Section with Full Uncropped Facility Image */}
+        <section className="relative flex min-h-[520px] items-center overflow-hidden bg-earth-950 pt-28 pb-16">
           <Image
             src={displayImage}
-            alt={`${facility.title} at Malhar Baug Resort Alibaug`}
+            alt=""
             fill
             priority
+            aria-hidden="true"
             sizes="100vw"
-            className="absolute inset-0 z-0 object-cover"
+            className="absolute inset-0 z-0 scale-110 object-cover opacity-35 blur-xl"
           />
-          <div className="hero-overlay absolute inset-0 z-0" />
-          <div className="relative z-10 mx-auto max-w-7xl px-6 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 text-white backdrop-blur-md">
-              <iconify-icon icon={facility.icon} width="32" height="32"></iconify-icon>
+          <div className="absolute inset-0 z-0 bg-gradient-to-b from-black/75 via-black/55 to-black/80" />
+          <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-6 lg:grid-cols-2">
+            <div className="text-center lg:text-left">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-white backdrop-blur-md lg:mx-0">
+                <iconify-icon icon={facility.icon} width="32" height="32"></iconify-icon>
+              </div>
+              <h1 className="font-serif text-4xl font-bold text-white sm:text-5xl lg:text-6xl">
+                {facility.title}
+              </h1>
+              {facility.price && (
+                <div className="mt-4 inline-block rounded-full bg-brand-600 px-5 py-1.5 font-sans text-sm font-bold text-white shadow-md">
+                  {facility.price}
+                </div>
+              )}
+              <p className="mx-auto mt-4 max-w-xl font-sans text-lg text-earth-100 lg:mx-0">
+                {facility.description}
+              </p>
+              <div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start">
+                <a
+                  href={bookingEngineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-brand-600 px-7 py-3 font-sans text-sm font-semibold text-white shadow-lg transition-colors hover:bg-brand-700"
+                >
+                  Book Your Stay
+                </a>
+                <Link
+                  href="/amenities"
+                  className="rounded-full border border-white/60 bg-white/10 px-7 py-3 font-sans text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-earth-900"
+                >
+                  All Amenities
+                </Link>
+              </div>
             </div>
-            <h1 className="font-serif text-5xl font-bold text-white sm:text-6xl">
-              {facility.title}
-            </h1>
-            <p className="mx-auto mt-4 max-w-2xl font-sans text-lg text-earth-100">
-              {facility.description}
-            </p>
+
+            <div className="flex items-center justify-center">
+              <Image
+                src={displayImage}
+                alt={`${facility.title} at Malhar Baug Resort Alibaug`}
+                width={1600}
+                height={1200}
+                priority
+                quality={95}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="h-auto max-h-[460px] w-auto max-w-full rounded-3xl object-contain shadow-2xl ring-1 ring-white/20"
+              />
+            </div>
           </div>
         </section>
 
@@ -63,14 +100,18 @@ export default function AmenityDetailView({ slug }: AmenityDetailViewProps) {
                 {facility.description} Our resort facilities are meticulously maintained to provide a refreshing, hygienic, and memorable experience for families, couples, and groups visiting Alibaug.
               </p>
               <p className="mt-4 font-sans text-base leading-relaxed text-earth-600 dark:text-earth-300">
-                Located amidst lush coconut grooves in Palhe, Nagaon, access to all primary resort amenities is included with your stay. Enjoy peaceful afternoons, fun poolside moments, and pure relaxation just 2 km from Nagaon Beach.
+                {facility.price
+                  ? `Located amidst lush coconut groves in Palhe, Nagaon, our ${facility.title} facility is available at ${facility.price} — ideal for groups, friends, and families looking for an outdoor experience just 2 km from Nagaon Beach.`
+                  : 'Located amidst lush coconut grooves in Palhe, Nagaon, access to all primary resort amenities is included with your stay. Enjoy peaceful afternoons, fun poolside moments, and pure relaxation just 2 km from Nagaon Beach.'}
               </p>
 
               <div className="mt-8 space-y-3">
                 <div className="flex items-center gap-3">
                   <iconify-icon icon="solar:check-circle-bold" width="22" height="22" className="text-brand-500"></iconify-icon>
                   <span className="font-sans text-sm font-medium text-earth-800 dark:text-earth-200">
-                    Complimentary access for all resident resort guests
+                    {facility.price
+                      ? `Available at ${facility.price}`
+                      : 'Complimentary access for all resident resort guests'}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -106,16 +147,20 @@ export default function AmenityDetailView({ slug }: AmenityDetailViewProps) {
             </div>
 
             {/* Featured Image Card */}
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-2xl">
-              <Image
-                src={displayImage}
-                alt={`${facility.title} – Malhar Baug Resort Alibaug`}
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
-              />
-              <div className="absolute bottom-4 left-4 rounded-xl bg-black/60 px-4 py-2 font-sans text-xs font-semibold text-white backdrop-blur-sm">
-                Malhar Baug Resort &bull; {facility.title}
+            <div className="relative flex items-center justify-center">
+              <div className="relative overflow-hidden rounded-3xl shadow-2xl">
+                <Image
+                  src={displayImage}
+                  alt={`${facility.title} – Malhar Baug Resort Alibaug`}
+                  width={1600}
+                  height={1200}
+                  quality={95}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="h-auto max-h-[520px] w-auto max-w-full object-contain"
+                />
+                <div className="absolute bottom-4 left-4 rounded-xl bg-black/60 px-4 py-2 font-sans text-xs font-semibold text-white backdrop-blur-sm">
+                  Malhar Baug Resort &bull; {facility.title}
+                </div>
               </div>
             </div>
           </div>

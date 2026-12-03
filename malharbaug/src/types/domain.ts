@@ -26,6 +26,7 @@ export interface Amenity {
   description: string;
   image?: string;
   images?: string[];
+  price?: string;
 }
 
 export interface WhyChooseItem {

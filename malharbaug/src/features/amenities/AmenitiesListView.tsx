@@ -83,8 +83,15 @@ export default function AmenitiesListView() {
                 href={`/amenities/${facility.slug}`}
                 className={`animate-on-scroll stagger-${(index % 3) + 1} group rounded-2xl bg-white p-8 card-shadow transition-all duration-300 hover:-translate-y-1 dark:bg-earth-800/50`}
               >
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 dark:bg-brand-900/40">
-                  <iconify-icon icon={facility.icon} width="28" height="28"></iconify-icon>
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 dark:bg-brand-900/40">
+                    <iconify-icon icon={facility.icon} width="28" height="28"></iconify-icon>
+                  </div>
+                  {facility.price && (
+                    <span className="rounded-full bg-brand-100 px-3 py-1 font-sans text-xs font-bold text-brand-700 dark:bg-brand-900/50 dark:text-brand-300">
+                      {facility.price}
+                    </span>
+                  )}
                 </div>
                 <h3 className="font-serif text-xl font-semibold text-earth-900 dark:text-white">
                   {facility.title}

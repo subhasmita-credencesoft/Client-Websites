@@ -20,6 +20,7 @@ interface FormData {
 const inquiryTypes = [
   'Room Booking',
   'Private Villa Stay (2BHK / 4BHK)',
+  'Tent House Facility (₹1,000/person)',
   'Family Gathering / Picnic',
   'Corporate Team Offsite',
   'Wedding / Celebration Event',
