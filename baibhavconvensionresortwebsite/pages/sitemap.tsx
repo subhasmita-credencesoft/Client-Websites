@@ -1,13 +1,13 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import PageHeader from '@/components/ui/PageHeader';
-import Breadcrumb from '@/components/ui/Breadcrumb';
+import { Seo } from '@/seo';
+import { PageHeader } from '@/shared';
+import { Breadcrumb } from '@/shared';
 import styles from '@/styles/UtilityPage.module.scss';
-import { ROOMS } from '@/data/rooms';
-import { VENUES } from '@/data/venues';
-import { createBreadcrumbSchema } from '@/lib/schema';
-import { fetchBlogsFromApi } from '@/lib/blog-api';
+import { ROOMS } from '@/modules/stay';
+import { VENUES } from '@/modules/events';
+import { createBreadcrumbSchema } from '@/seo';
+import { fetchBlogsFromApi } from '@/services/blog';
 
 interface SitemapLink {
   label: string;

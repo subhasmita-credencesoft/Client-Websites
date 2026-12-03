@@ -1,20 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { GetStaticProps, NextPage } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import Seo from '@/components/seo/Seo';
-import PageHeader from '@/components/ui/PageHeader';
-import Breadcrumb from '@/components/ui/Breadcrumb';
+import { Seo } from '@/seo';
+import { PageHeader } from '@/shared';
+import { Breadcrumb } from '@/shared';
 import styles from '@/styles/BlogPage.module.scss';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema } from '@/lib/schema';
+import { SITE } from '@/config';
+import { absolutizeSiteUrl, createBreadcrumbSchema } from '@/seo';
 import {
   fetchBlogsFromApi,
-  normalizeBlog,
-  PUBLIC_BLOG_API_URL,
+  fetchLiveBlogsClient,
   ApiBlogPost,
-  RawBlogItem,
-} from '@/lib/blog-api';
+} from '@/services/blog';
 
 interface BlogPageProps {
   posts: ApiBlogPost[];
@@ -33,6 +31,10 @@ function formatDate(dateStr?: string | null): string | null {
 
 const BlogIndexPage: NextPage<BlogPageProps> = ({ posts: initialPosts }) => {
   const [posts, setPosts] = useState<ApiBlogPost[]>(initialPosts);
+  const initialSlugs = useMemo(
+    () => new Set(initialPosts.map((p) => p.slug)),
+    [initialPosts]
+  );
 
   // Client-side live revalidation: guarantees newly posted blogs in BookOne
   // appear immediately to visitors without waiting for a rebuild or restart.
@@ -41,25 +43,7 @@ const BlogIndexPage: NextPage<BlogPageProps> = ({ posts: initialPosts }) => {
 
     async function loadFreshBlogs() {
       try {
-        const res = await fetch(PUBLIC_BLOG_API_URL, {
-          headers: { Accept: 'application/json' },
-        });
-        if (!res.ok) return;
-
-        const json = await res.json();
-        const items = json?.data?.items;
-        if (!Array.isArray(items)) return;
-
-        const fresh = items
-          .map((item: RawBlogItem) => normalizeBlog(item))
-          .filter((post): post is ApiBlogPost => post !== null)
-          .sort((a, b) => {
-            const aTime = a.publishedAt ? Date.parse(a.publishedAt) : 0;
-            const bTime = b.publishedAt ? Date.parse(b.publishedAt) : 0;
-            if (bTime !== aTime) return bTime - aTime;
-            return b.id - a.id;
-          });
-
+        const fresh = await fetchLiveBlogsClient();
         if (isMounted && fresh.length > 0) {
           setPosts(fresh);
         }
@@ -96,7 +80,7 @@ const BlogIndexPage: NextPage<BlogPageProps> = ({ posts: initialPosts }) => {
         headline: post.title,
         url: `${SITE.domain}/blog/${post.slug}`,
         description: post.excerpt,
-        image: post.coverImageUrl || `${SITE.domain}${SITE.ogImage}`,
+        image: post.coverImageUrl || absolutizeSiteUrl(SITE.ogImage),
         datePublished: post.publishedAt || undefined,
       })),
     },
@@ -105,7 +89,7 @@ const BlogIndexPage: NextPage<BlogPageProps> = ({ posts: initialPosts }) => {
   return (
     <>
       <Seo
-        title="Resort Blog — Travel Guides, Event Tips & Local Updates"
+        title="Resort Blog & Local Travel Guides"
         description="Read articles on travel, local sights around Phulnakhara and Nakhara, medical stays near SUM Hospital 2, wedding planning tips, and corporate retreats from Baibhab Resorts."
         path="/blog"
         keywords="resort blog bhubaneswar, travel guides odisha, wedding planning tips phulnakhara, hotels near sum hospital blog, event guides nh16"
@@ -135,8 +119,9 @@ const BlogIndexPage: NextPage<BlogPageProps> = ({ posts: initialPosts }) => {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 32 }}>
             {posts.map((post) => {
               const date = formatDate(post.publishedAt);
-              return (
-                <Link key={post.slug} href={`/blog/${post.slug}`} className={styles.post} data-reveal data-reveal-stagger>
+              const href = `/blog/${post.slug}`;
+              const cardContent = (
+                <>
                   <div className={styles.postImageWrap}>
                     {post.coverImageUrl && (
                       <Image
@@ -158,7 +143,21 @@ const BlogIndexPage: NextPage<BlogPageProps> = ({ posts: initialPosts }) => {
                       <iconify-icon icon="solar:arrow-right-linear" width="16" aria-hidden="true" />
                     </span>
                   </div>
+                </>
+              );
+
+              // Posts baked into the static export use Next.js Link; newly published
+              // posts added via live API fetch use a standard anchor so static hosts
+              // route to 404.html's dynamic BookOne blog resolver instead of failing on
+              // a missing /_next/data/.../<slug>.json file.
+              return initialSlugs.has(post.slug) ? (
+                <Link key={post.slug} href={href} className={styles.post} data-reveal data-reveal-stagger>
+                  {cardContent}
                 </Link>
+              ) : (
+                <a key={post.slug} href={href} className={styles.post} data-reveal data-reveal-stagger>
+                  {cardContent}
+                </a>
               );
             })}
           </div>
@@ -174,9 +173,9 @@ const BlogIndexPage: NextPage<BlogPageProps> = ({ posts: initialPosts }) => {
           textAlign: 'center',
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)',
         }}>
-          <h3 style={{ fontSize: '1.35rem', fontWeight: 500, color: '#111111', marginBottom: 8 }}>
+          <h2 style={{ fontSize: '1.35rem', fontWeight: 500, color: '#111111', marginBottom: 8 }}>
             Planning a Visit to Baibhab Resorts?
-          </h3>
+          </h2>
           <p style={{ color: '#6b7280', maxWidth: 540, margin: '0 auto 24px', fontSize: '0.95rem', lineHeight: 1.6 }}>
             Explore our rooms, banquet venues, and restaurant on the Bhubaneswar–Cuttack corridor.
           </p>
@@ -188,7 +187,7 @@ const BlogIndexPage: NextPage<BlogPageProps> = ({ posts: initialPosts }) => {
               Wedding Venues
             </Link>
             <Link href="/location" className="btn btn-outline">
-              Location & Directions
+              Location &amp; Directions
             </Link>
           </div>
         </div>

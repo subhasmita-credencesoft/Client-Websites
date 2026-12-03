@@ -1,6 +1,6 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
+import { Seo } from '@/seo';
 import styles from '@/styles/ErrorPage.module.scss';
 
 const ServerErrorPage: NextPage = () => {

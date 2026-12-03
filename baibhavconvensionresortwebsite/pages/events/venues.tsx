@@ -1,14 +1,14 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/EventsPage.module.scss';
-import { VENUES_FAQS } from '@/data/faqs';
-import { VENUES } from '@/data/venues';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createFaqSchema } from '@/lib/schema';
+import { VENUES_FAQS } from '@/shared';
+import { VENUES } from '@/modules/events';
+import { SITE } from '@/config';
+import { absolutizeSiteUrl, createBreadcrumbSchema, createFaqSchema } from '@/seo';
 import { Venue } from '@/types';
 
 interface VenuesPageProps {
@@ -29,7 +29,7 @@ const VenuesPage: NextPage<VenuesPageProps> = ({ venues }) => {
       name: `${venue.name} — Baibhab Resorts`,
       description: venue.description,
       url: `${SITE.domain}/events/venues#${venue.slug}`,
-      image: `${SITE.domain}${venue.image}`,
+      image: absolutizeSiteUrl(venue.image),
       maximumAttendeeCapacity: venue.floatingCapacity,
       address: {
         '@type': 'PostalAddress',
@@ -45,7 +45,7 @@ const VenuesPage: NextPage<VenuesPageProps> = ({ venues }) => {
   return (
     <>
       <Seo
-        title="Venue Spaces & Capacity Matrix — Banquets & Lawns"
+        title="Banquet Halls & Lawn Capacity"
         description="Compare banquet halls, open-air lawns and boardrooms at Baibhab Resorts on the Bhubaneswar–Cuttack corridor. Seating and floating capacities, layout options, and weather-backup plans."
         path="/events/venues"
         keywords="royal imperial hall bhubaneswar, banquet hall capacity cuttack, wedding lawn phulnakhara, conference hall capacity bhubaneswar, mandap venues odisha"

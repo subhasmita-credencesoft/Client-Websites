@@ -1,14 +1,15 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import RoomCard from '@/components/ui/RoomCard';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { SearchWidget } from '@/modules/stay';
+import { RoomCard } from '@/modules/stay';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/StayPage.module.scss';
-import { STAY_FAQS } from '@/data/faqs';
-import { ROOMS } from '@/data/rooms';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createFaqSchema } from '@/lib/schema';
+import { STAY_FAQS } from '@/shared';
+import { ROOMS } from '@/modules/stay';
+import { SITE } from '@/config';
+import { absolutizeSiteUrl, createBreadcrumbSchema, createFaqSchema } from '@/seo';
 import { RoomCategory } from '@/types';
 
 interface StayPageProps {
@@ -34,7 +35,7 @@ const StayPage: NextPage<StayPageProps> = ({ rooms }) => {
           name: room.name,
           description: room.overview,
           url: `${SITE.domain}/stay/${room.slug}`,
-          image: room.image,
+          image: absolutizeSiteUrl(room.image),
           bed: { '@type': 'BedDetails', typeOfBed: room.beds },
           offers: {
             '@type': 'Offer',
@@ -51,8 +52,8 @@ const StayPage: NextPage<StayPageProps> = ({ rooms }) => {
   return (
     <>
       <Seo
-        title="Rooms & Accommodations in Phulnakhara — Bhubaneswar"
-        description="Book Premium and Deluxe Rooms at Phulnakhara on NH-16 between Bhubaneswar and Cuttack. Complimentary Wi-Fi, air conditioning, free parking, and 24/7 room service."
+        title="Rooms & Stay in Phulnakhara, Bhubaneswar"
+        description="Book Deluxe and Premium Rooms at Phulnakhara on NH-16 between Bhubaneswar and Cuttack. Complimentary Wi-Fi, free parking, work desk, and 24/7 room service."
         path="/stay"
         keywords="hotel in phulnakhara, rooms near sum hospital phulnakhara, hotel bhubaneswar cuttack highway, resort stay nakhara, luxury room booking bhubaneswar"
         jsonLd={jsonLd}
@@ -68,10 +69,14 @@ const StayPage: NextPage<StayPageProps> = ({ rooms }) => {
         subtitle="Designed for business travelers, wedding guests, and families seeking comfort and convenience on the NH-16 corridor."
       />
 
-      <div className="container" style={{ marginTop: 48 }}>
+      <div className="container" style={{ marginTop: 32 }}>
+        <SearchWidget />
+      </div>
+
+      <div className="container" style={{ marginTop: 32 }}>
         <div className={styles.grid} data-reveal-stagger>
           {rooms.map((room) => (
-            <RoomCard key={room.id} room={room} />
+            <RoomCard key={room.id} room={room} headingLevel="h2" />
           ))}
         </div>
       </div>
@@ -89,7 +94,7 @@ const StayPage: NextPage<StayPageProps> = ({ rooms }) => {
           gap: 24,
         }}>
           <div>
-            <h3 style={{ fontSize: '1.25rem', marginBottom: 8, color: '#111111', fontWeight: 500 }}>Hosting a Wedding or Event?</h3>
+            <h2 style={{ fontSize: '1.25rem', marginBottom: 8, color: '#111111', fontWeight: 500 }}>Hosting a Wedding or Event?</h2>
             <p style={{ color: '#6b7280', lineHeight: 1.6, fontSize: '0.95rem', marginBottom: 16 }}>
               Reserve room blocks alongside our grand banquet halls and open lawns for your wedding entourage.
             </p>
@@ -98,21 +103,21 @@ const StayPage: NextPage<StayPageProps> = ({ rooms }) => {
             </Link>
           </div>
           <div>
-            <h3 style={{ fontSize: '1.25rem', marginBottom: 8, color: '#111111', fontWeight: 500 }}>In-House Dining & Room Service</h3>
+            <h2 style={{ fontSize: '1.25rem', marginBottom: 8, color: '#111111', fontWeight: 500 }}>In-House Dining &amp; Room Service</h2>
             <p style={{ color: '#6b7280', lineHeight: 1.6, fontSize: '0.95rem', marginBottom: 16 }}>
               Enjoy authentic Odia thalis, coastal seafood, and multi-cuisine favorites at Fusion Bites.
             </p>
             <Link href="/dining" className="btn btn-outline" style={{ fontSize: '0.875rem' }}>
-              View Restaurant & Dining
+              View Restaurant &amp; Dining
             </Link>
           </div>
           <div>
-            <h3 style={{ fontSize: '1.25rem', marginBottom: 8, color: '#111111', fontWeight: 500 }}>Strategic Highway Location</h3>
+            <h2 style={{ fontSize: '1.25rem', marginBottom: 8, color: '#111111', fontWeight: 500 }}>Strategic Highway Location</h2>
             <p style={{ color: '#6b7280', lineHeight: 1.6, fontSize: '0.95rem', marginBottom: 16 }}>
-              Situated 1 km from SUM Hospital 2 and 15–18 km from Bhubaneswar & Cuttack railway stations.
+              Situated ~1 km from IMS &amp; SUM Hospital Campus II and 15–18 km from Bhubaneswar &amp; Cuttack transit hubs.
             </p>
             <Link href="/location" className="btn btn-outline" style={{ fontSize: '0.875rem' }}>
-              See Directions & Distances
+              See Directions &amp; Distances
             </Link>
           </div>
         </div>

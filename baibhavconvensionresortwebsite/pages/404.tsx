@@ -1,15 +1,13 @@
 import { useState, useEffect } from 'react';
 import type { NextPage } from 'next';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
+import { Seo } from '@/seo';
 import styles from '@/styles/ErrorPage.module.scss';
-import BlogPostView from '@/components/blog/BlogPostView';
+import { BlogPostView } from '@/modules/blog';
 import {
-  PUBLIC_BLOG_API_URL,
-  normalizeBlog,
+  fetchLiveBlogsClient,
   ApiBlogPost,
-  RawBlogItem,
-} from '@/lib/blog-api';
+} from '@/services/blog';
 
 const NotFoundPage: NextPage = () => {
   const [resolvedPost, setResolvedPost] = useState<ApiBlogPost | null>(null);
@@ -25,33 +23,35 @@ const NotFoundPage: NextPage = () => {
     const match = pathname.match(/^\/blog\/([^/?#]+)/);
     if (!match || !match[1]) return;
 
-    const slug = match[1].replace(/\.html$/, '').trim();
+    let slug = match[1];
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {
+      // Keep raw slug segment if URI decoding fails
+    }
+    slug = slug.replace(/\.html$/, '').replace(/\/+$/, '').trim();
     if (!slug) return;
 
+    let isMounted = true;
     setIsLoadingBlog(true);
 
-    fetch(PUBLIC_BLOG_API_URL, {
-      headers: { Accept: 'application/json' },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        const items = json?.data?.items;
-        if (Array.isArray(items)) {
-          const found = items.find((item: RawBlogItem) => item.slug === slug);
-          if (found) {
-            const normalized = normalizeBlog(found);
-            if (normalized) {
-              setResolvedPost(normalized);
-              setIsLoadingBlog(false);
-              return;
-            }
-          }
+    fetchLiveBlogsClient()
+      .then((posts) => {
+        if (!isMounted) return;
+        const normalizedSlug = slug.toLowerCase();
+        const found = posts.find((p) => p.slug.toLowerCase() === normalizedSlug);
+        if (found) {
+          setResolvedPost(found);
         }
         setIsLoadingBlog(false);
       })
       .catch(() => {
-        setIsLoadingBlog(false);
+        if (isMounted) setIsLoadingBlog(false);
       });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   if (resolvedPost) {
@@ -68,7 +68,7 @@ const NotFoundPage: NextPage = () => {
           noIndex
         />
         <div className="container" style={{ paddingTop: 140, paddingBottom: 140, textAlign: 'center' }}>
-          <p style={{ color: '#a3a3a3', fontSize: '1.1rem' }}>Loading article from Baibhab Resorts...</p>
+          <p style={{ color: '#4b5563', fontSize: '1.1rem' }}>Loading article from Baibhab Resorts...</p>
         </div>
       </>
     );

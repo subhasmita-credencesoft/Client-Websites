@@ -1,12 +1,13 @@
 import type { GetStaticProps, NextPage } from 'next';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import ContactForm from '@/components/sections/ContactForm';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { ContactForm } from '@/shared';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/ContactPage.module.scss';
-import { CONTACT_FAQS } from '@/data/faqs';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createFaqSchema } from '@/lib/schema';
+import { CONTACT_FAQS } from '@/shared';
+import { PROPERTY_FACTS, SITE } from '@/config';
+import { trackEvent } from '@/services/analytics';
+import { createBreadcrumbSchema, createFaqSchema } from '@/seo';
 
 interface ContactPageProps {
   inquiry?: string;
@@ -59,16 +60,12 @@ const ContactPage: NextPage<ContactPageProps> = ({ inquiry = '' }) => {
         email: SITE.emailGeneral,
         address: {
           '@type': 'PostalAddress',
-          streetAddress: 'Near Phulnakhara Flyover, Bhubaneswar–Cuttack Highway (NH-16)',
-          addressLocality: 'Phulnakhara, Khordha',
-          addressRegion: 'Odisha',
-          postalCode: '754001',
-          addressCountry: 'IN',
+          ...PROPERTY_FACTS.postalAddress,
         },
         geo: {
           '@type': 'GeoCoordinates',
-          latitude: '20.3844',
-          longitude: '85.8603',
+          latitude: PROPERTY_FACTS.geo.latitude,
+          longitude: PROPERTY_FACTS.geo.longitude,
         },
         openingHoursSpecification: {
           '@type': 'OpeningHoursSpecification',
@@ -83,7 +80,7 @@ const ContactPage: NextPage<ContactPageProps> = ({ inquiry = '' }) => {
   return (
     <>
       <Seo
-        title="Contact & Enquiries — Reservations & Event Proposals"
+        title="Contact & Banquet Enquiries"
         description="Get in touch with Baibhab Resorts & Conventions on NH-16: phone numbers, WhatsApp chat, email, physical address, driving directions, and custom event proposal forms."
         path="/contact"
         keywords="contact baibhab resorts, banquet enquiry phulnakhara, resort contact number bhubaneswar, wedding venue booking phone number odisha, resort address nh16"
@@ -105,9 +102,21 @@ const ContactPage: NextPage<ContactPageProps> = ({ inquiry = '' }) => {
           {CONTACT_CARDS.map((card) => {
             const Wrapper = card.tel ? 'a' : card.whatsapp ? 'a' : 'div';
             const extraProps = card.tel
-              ? { href: card.tel }
+              ? {
+                  href: card.tel,
+                  onClick: () =>
+                    trackEvent('phone_click', {
+                      phone_number: card.lines[0],
+                      link_location: `contact_card_${card.title}`,
+                    }),
+                }
               : card.whatsapp
-                ? { href: card.whatsapp, target: '_blank', rel: 'noopener noreferrer' }
+                ? {
+                    href: card.whatsapp,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    onClick: () => trackEvent('whatsapp_click', { link_location: 'contact_card' }),
+                  }
                 : {};
 
             return (
@@ -122,7 +131,7 @@ const ContactPage: NextPage<ContactPageProps> = ({ inquiry = '' }) => {
                   <div className={styles.iconCircle}>
                     <iconify-icon icon={card.icon} width="22" aria-hidden="true" />
                   </div>
-                  <h3 className={styles.cardTitle}>{card.title}</h3>
+                  <h2 className={styles.cardTitle}>{card.title}</h2>
                 </div>
                 <div className={styles.cardBody}>
                   {card.lines.map((line) => (

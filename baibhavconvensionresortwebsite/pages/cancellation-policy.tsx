@@ -1,5 +1,5 @@
 import type { GetStaticProps, NextPage } from 'next';
-import PolicyPage from '@/components/ui/PolicyPage';
+import { PolicyPage } from '@/shared';
 
 const CancellationPolicyPage: NextPage = () => {
   return (

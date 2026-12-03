@@ -1,13 +1,14 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/OffersPage.module.scss';
-import { OFFERS_FAQS } from '@/data/faqs';
-import { OFFERS } from '@/data/offers';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createFaqSchema } from '@/lib/schema';
+import { OFFERS_FAQS } from '@/shared';
+import { OFFERS } from '@/modules/offers';
+import { SITE } from '@/config';
+import { trackEvent } from '@/services/analytics';
+import { createBreadcrumbSchema, createFaqSchema } from '@/seo';
 import { Offer } from '@/types';
 
 interface OffersPageProps {
@@ -44,7 +45,7 @@ const OffersPage: NextPage<OffersPageProps> = ({ offers }) => {
   return (
     <>
       <Seo
-        title="Wedding, Event & Stay Offers — Bundled Packages"
+        title="Wedding, Event & Stay Packages"
         description="Save with bundled wedding and event packages at Baibhab Resorts: banquet hall rentals, multi-cuisine catering, and guest rooms, plus seasonal stay discounts on NH-16."
         path="/offers"
         keywords="resort packages bhubaneswar, wedding package deals phulnakhara, hotel stay offers nh16, corporate delegate packages odisha, banquet hall discounts bhubaneswar"
@@ -97,7 +98,7 @@ const OffersPage: NextPage<OffersPageProps> = ({ offers }) => {
           gap: 20,
         }}>
           <div>
-            <h3 style={{ fontSize: '1.35rem', fontWeight: 500, color: '#111111', marginBottom: 6 }}>Need a Custom Package?</h3>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 500, color: '#111111', marginBottom: 6 }}>Need a Custom Package?</h2>
             <p style={{ color: '#6b7280', fontSize: '0.95rem', margin: 0 , lineHeight: 1.6 }}>
               Speak with our event planners to design a personalized package for your wedding, conference, or family gathering.
             </p>
@@ -135,7 +136,19 @@ function OfferCard({ offer }: { offer: Offer }) {
       <div className={styles.cardFooter}>
         {offer.price && <span className={styles.price}>{offer.price}</span>}
         {offer.ctaHref.startsWith('http') ? (
-          <a href={offer.ctaHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+          <a
+            href={offer.ctaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary"
+            onClick={() =>
+              trackEvent('booking_click', {
+                offer_name: offer.title,
+                link_location: 'offers_page',
+                destination_url: offer.ctaHref,
+              })
+            }
+          >
             {offer.ctaLabel}
           </a>
         ) : (

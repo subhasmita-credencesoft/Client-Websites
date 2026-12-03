@@ -1,8 +1,7 @@
 import { Html, Head, Main, NextScript } from 'next/document';
-import { SITE } from '@/data/site';
+import { SITE } from '@/config';
 
 export default function Document() {
-  const ogImageUrl = `${SITE.domain}${SITE.ogImage}`;
   return (
     <Html lang="en-IN">
       <Head>
@@ -21,16 +20,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <meta charSet="utf-8" />
         <meta name="theme-color" content={SITE.themeColor} />
         <meta name="format-detection" content="telephone=yes" />
-        <meta property="og:image" content={ogImageUrl} />
-        <meta property="og:image:alt" content={`${SITE.name} — Bhubaneswar, Odisha`} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:type" content="image/avif" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:image" content={ogImageUrl} />
-        <meta name="twitter:image:alt" content={`${SITE.name} — Bhubaneswar, Odisha`} />
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
-        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        />
         <link rel="icon" href="/images/baibhablogo-sm.webp" type="image/webp" />
         <link rel="apple-touch-icon" href="/images/baibhablogo.webp" />
         <meta name="application-name" content={SITE.shortName} />

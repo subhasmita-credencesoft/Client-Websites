@@ -1,14 +1,15 @@
 import type { GetStaticProps, GetStaticPaths, NextPage } from 'next';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import Breadcrumb from '@/components/ui/Breadcrumb';
-import ProductGallery from '@/components/sections/ProductGallery';
-import FaqSection from '@/components/sections/FaqSection';
-import { STAY_FAQS } from '@/data/faqs';
+import { Seo } from '@/seo';
+import { Breadcrumb } from '@/shared';
+import { ProductGallery } from '@/modules/gallery';
+import { FaqSection } from '@/shared';
+import { STAY_FAQS } from '@/shared';
 import styles from '@/styles/StayPage.module.scss';
-import { getRoomBySlug, ROOMS } from '@/data/rooms';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createFaqSchema } from '@/lib/schema';
+import { getRoomBySlug, ROOMS } from '@/modules/stay';
+import { SITE } from '@/config';
+import { trackEvent } from '@/services/analytics';
+import { absolutizeSiteUrl, createBreadcrumbSchema, createFaqSchema } from '@/seo';
 import { RoomCategory } from '@/types';
 
 interface RoomPageProps {
@@ -28,10 +29,10 @@ const RoomPage: NextPage<RoomPageProps> = ({ room }) => {
       '@type': 'HotelRoom',
       name: room.name,
       description: room.overview,
-      image: room.gallery.map((g) => g.src),
+      image: room.gallery.map((g) => absolutizeSiteUrl(g.src)),
       url: `${SITE.domain}/stay/${room.slug}`,
       bed: { '@type': 'BedDetails', typeOfBed: room.beds },
-      occupancy: { '@type': 'QuantitativeValue', value: 2, maxValue: 4 },
+      occupancy: { '@type': 'QuantitativeValue', value: 2 },
       amenityFeature: room.amenities.map((amenity) => ({
         '@type': 'LocationFeatureSpecification',
         name: amenity,
@@ -143,10 +144,10 @@ const RoomPage: NextPage<RoomPageProps> = ({ room }) => {
             marginTop: '32px',
             boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)',
           }}>
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 500, color: '#111111', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 500, color: '#111111', marginBottom: '8px' }}>
               Explore More at Baibhab Resorts
-            </h3>
-            <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '16px' , lineHeight: 1.6 }}>
+            </h2>
+            <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '16px', lineHeight: 1.6 }}>
               Make the most of your stay with our on-site amenities, dining, and event facilities.
             </p>
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
@@ -175,10 +176,26 @@ const RoomPage: NextPage<RoomPageProps> = ({ room }) => {
             {...(room.ctaHref.startsWith('http')
               ? { target: '_blank', rel: 'noopener noreferrer' }
               : {})}
+            onClick={() =>
+              trackEvent('booking_click', {
+                room_name: room.name,
+                link_location: 'room_detail_sidebar',
+                destination_url: room.ctaHref,
+              })
+            }
           >
             {room.ctaLabel}
           </a>
-          <a href={`tel:+${SITE.phoneReservationsRaw}`} className="btn btn-outline btn-block">
+          <a
+            href={`tel:+${SITE.phoneReservationsRaw}`}
+            className="btn btn-outline btn-block"
+            onClick={() =>
+              trackEvent('phone_click', {
+                phone_number: SITE.phoneReservations,
+                link_location: 'room_detail_sidebar',
+              })
+            }
+          >
             <iconify-icon icon="solar:phone-calling-rounded-bold" aria-hidden="true" />
             Call {SITE.phoneReservations}
           </a>

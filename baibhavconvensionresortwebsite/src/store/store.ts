@@ -1,12 +1,10 @@
 import { configureStore } from '@reduxjs/toolkit';
 import bookingReducer from './slices/bookingSlice';
-import cartReducer from './slices/cartSlice';
 
 export const makeStore = () =>
   configureStore({
     reducer: {
       booking: bookingReducer,
-      cart: cartReducer,
     },
   });
 

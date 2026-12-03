@@ -6,10 +6,6 @@
  * `<path>.html` file; sitemap URLs are emitted CLEAN, without a
  * trailing slash (e.g. https://domain/location), matching the
  * canonical tags and the site .htaccess.
- *
- * Domain resolution:
- *   1. process.env.SITE_DOMAIN
- *   2. the placeholder defined in src/data/site.ts (update before launch)
  */
 const fs = require('fs');
 const path = require('path');
@@ -20,6 +16,7 @@ const DOMAIN = (process.env.SITE_DOMAIN || DEFAULT_DOMAIN).replace(/\/+$/, '');
 const OUT_DIR = path.join(__dirname, '..', 'out');
 
 const EXCLUDE_DIRS = new Set(['_next', '.next']);
+const EXCLUDE_ROUTES = new Set(['/404', '/500', '/_error']);
 
 function walk(dir) {
   const results = [];
@@ -46,15 +43,19 @@ function generateSiteMap() {
     fs.mkdirSync(OUT_DIR, { recursive: true });
   }
 
-  const urls = walk(OUT_DIR)
-    .map(toUrlPath)
-    .filter((url) => !['/404', '/500'].includes(url))
-    .sort();
+  const entries = walk(OUT_DIR)
+    .map((absPath) => ({
+      url: toUrlPath(absPath),
+      lastmod: fs.statSync(absPath).mtime.toISOString().split('T')[0],
+    }))
+    .filter((entry) => !EXCLUDE_ROUTES.has(entry.url))
+    .sort((a, b) => a.url.localeCompare(b.url));
 
-  const body = urls
+  const body = entries
     .map(
-      (url) => `  <url>
-    <loc>${DOMAIN}${url}</loc>
+      (entry) => `  <url>
+    <loc>${DOMAIN}${entry.url}</loc>
+    <lastmod>${entry.lastmod}</lastmod>
   </url>`
     )
     .join('\n');

@@ -1,6 +1,6 @@
 # Baibhab Resorts & Conventions — Full Knowledge Base
 
-> Comprehensive information for Large Language Models, AI assistants, and search engines about Baibhab Resorts & Conventions in Phulnakhara (Nakhara), Bhubaneswar–Cuttack Highway (NH-16), Odisha, India.
+> Comprehensive information for search engines and AI assistants about Baibhab Resorts & Conventions in Phulnakhara (Nakhara), Bhubaneswar–Cuttack Highway (NH-16), Odisha, India.
 
 ---
 
@@ -15,116 +15,116 @@
 - **WhatsApp**: +91 9938875749
 - **Email**: baibhabresorts@gmail.com
 - **Address**: Near Phulnakhara Flyover, Bhubaneswar–Cuttack Highway (NH-16), Khordha, Odisha, India
-- **Local Area Note**: Nakhara and Phulnakhara refer to the exact same geographical area on NH-16.
+- **Local Area Note**: Nakhara and Phulnakhara refer to the same area on NH-16.
 
 ---
 
 ## 2. Accommodations & Stay
 
-Baibhab Resorts & Conventions offers modern, quiet, air-conditioned rooms tailored for event attendees, wedding parties, business delegates, and visitors to nearby institutions.
+Baibhab Resorts & Conventions offers 24 guest rooms across two categories tailored for event attendees, wedding parties, business delegates, and visitors to nearby institutions.
 
 ### Room Categories:
-1. **Premium Room**
-   - **Slug**: `/stay/premium-room`
+1. **Premium Room** (11 rooms)
+   - **URL**: `/stay/premium-room`
    - **Bed Type**: King Size Bed
-   - **Base Capacity**: 2 adults (up to 4 with extra bedding)
-   - **Pricing**: Starting at ₹1,905–₹2,500 per night (subject to season)
-   - **Inclusions**: Complimentary high-speed Wi-Fi, air conditioning, LED TV with cable, work desk, private bathroom with hot water, electric kettle, wardrobe, free toiletries, and room service.
-   - **Ideal For**: Corporate travelers, wedding VIPs, couples, and long-stay guests.
+   - **Capacity**: 2 guests
+   - **Pricing**: Starting at ₹1,905 per night (taxes extra)
+   - **Inclusions**: Complimentary high-speed Wi-Fi, free parking, TV, work desk, private bathroom, electric kettle, wardrobe, complimentary toiletries, and 24/7 room service.
+   - **Ideal For**: Business & leisure travelers.
 
-2. **Deluxe Room**
-   - **Slug**: `/stay/deluxe-room`
-   - **Bed Type**: King Size Bed / Twin configuration
-   - **Base Capacity**: 2 adults
-   - **Pricing**: Starting at ₹1,905–₹2,500 per night
-   - **Inclusions**: Air conditioning, complimentary Wi-Fi, TV, electric kettle, private bathroom, wardrobe, and daily housekeeping.
-   - **Ideal For**: Extended family groups, medical attendants, and leisure travelers.
+2. **Deluxe Room** (13 rooms)
+   - **URL**: `/stay/deluxe-room`
+   - **Bed Type**: Double Bed
+   - **Capacity**: 2 guests
+   - **Pricing**: Starting at ₹1,500 per night (taxes extra)
+   - **Inclusions**: Complimentary high-speed Wi-Fi, free parking, TV, work desk, private bathroom, electric kettle, wardrobe, complimentary toiletries, and 24/7 room service.
+   - **Ideal For**: Business & leisure travelers.
 
 ### General Stay Amenities:
-- 24-hour reception and room service.
-- 100% generator power backup for uninterrupted air conditioning and lighting.
-- Free secure parking for 200+ vehicles with dedicated driver rest lounge.
-- Daily housekeeping and laundry service on request.
+- 24/7 front desk and room service.
+- Full generator power backup for uninterrupted air conditioning and lighting.
+- Free secure parking for 50+ vehicles with dedicated driver rest lounge.
+- Check-in window: 4:00 AM to 12:00 AM | Check-out window: 10:00 AM to 11:00 AM.
 
 ---
 
 ## 3. Venues & Event Spaces
 
-Baibhab Resorts & Conventions is one of the premier event destinations on the Bhubaneswar–Cuttack corridor, hosting weddings, receptions, conferences, and exhibitions for up to 1,500+ attendees.
+Baibhab Resorts & Conventions hosts weddings, receptions, conferences, and exhibitions for up to 1,500+ attendees.
 
 ### Venues Overview:
 1. **Royal Imperial Hall**
-   - **Type**: Indoor Banquet Hall
+   - **Type**: Indoor Banquet
    - **Area**: 5,000 sq. ft.
-   - **Ceiling**: 22 ft column-free ceiling
-   - **Seated Capacity**: 350 guests
-   - **Floating Capacity**: 500 guests
-   - **Theater Layout**: 500 | **Cluster Layout**: 220 | **U-Shape Layout**: 120
-   - **Features**: In-built stage, high-resolution LED backdrop wall, acoustic treatment, dedicated bridal and groom green rooms, guest lounge, and temperature control.
-   - **Ideal For**: Grand weddings, sangeet ceremonies, receptions, corporate award nights, and conventions.
+   - **Ceiling**: 22 ft column-free
+   - **Seated Capacity**: 350 guests | **Floating Capacity**: 500 guests
+   - **Layouts**: Theater: 500 | Cluster: 220 | U-Shape: 120 | Floating / Cocktail: 500
+   - **Features**: In-built stage & LED wall, dedicated bridal & groom dressing suites, sound/lighting/DJ setup supported, temperature-controlled throughout, coat room & guest lounge.
+   - **Ideal For**: Weddings, Receptions, Corporate Galas.
 
 2. **Grand Green Lawn**
-   - **Type**: Outdoor Landscaped Lawn
-   - **Area**: 8,000 sq. ft. manicured grass
-   - **Seated Capacity**: 500 guests
-   - **Floating Capacity**: 800+ guests
-   - **Features**: Expansive open space for traditional mandaps, multi-tiered stages, firework displays, dedicated buffet and live counter lanes, and VIP vehicle drop-off.
-   - **Weather Backup**: Guaranteed indoor hall arrangement included with every lawn contract to ensure complete weather protection.
-   - **Ideal For**: Mega weddings, reception galas, cultural festivals, and product exhibitions.
+   - **Type**: Outdoor Lawn
+   - **Area**: 8,000 sq. ft. manicured lawn
+   - **Seated Capacity**: 500 guests | **Floating Capacity**: 800 guests
+   - **Layouts**: Theater: 800 | Seated Rounds: 500 | Floating / Cocktail: 800+ | Exhibition: 2,000 sq. ft. booths
+   - **Features**: Mandap & stage setups supported, weather-backup indoor hall agreement, ample generator power backup, dedicated catering & serving lanes, fireworks & aerial rigging permitted, direct lawn access for VIP arrivals.
+   - **Ideal For**: Mega Weddings, Cultural Functions, Exhibitions.
 
-3. **Mangal Mini Hall**
-   - **Type**: Indoor Mini Banquet
-   - **Area**: 1,500 sq. ft.
-   - **Seated Capacity**: 60 guests
-   - **Floating Capacity**: 100 guests
-   - **Features**: Private sound setup, flexible seating, air conditioning, and buffet setup.
-   - **Ideal For**: Haldi, Mehendi, engagement ceremonies, birthday parties, and corporate team workshops.
+3. **Executive Boardroom**
+   - **Type**: Conference Room
+   - **Area**: 1,000 sq. ft.
+   - **Seated Capacity**: 30 guests | **Floating Capacity**: 50 guests
+   - **Layouts**: Boardroom: 30 | Theater: 50 | U-Shape: 24 | Breakout: 4 zones
+   - **Features**: 4K display & wired presentation, audio-conference/telepresence ready, acoustic wall panels, dedicated breakout annex, standing tea & coffee service.
+   - **Ideal For**: Corporate Meetings, Strategy Sessions.
 
-4. **Executive Boardroom**
-   - **Type**: Corporate Meeting Space
-   - **Area**: 800 sq. ft.
-   - **Seated Capacity**: 25 guests
-   - **Floating Capacity**: 35 guests
-   - **Features**: High-speed internet, projector and display setup, video conference equipment, and ergonomic executive seating.
-   - **Ideal For**: Board meetings, executive interviews, client presentations, and training seminars.
+4. **Mangal Mini Hall**
+   - **Type**: Indoor Banquet
+   - **Area**: 2,000 sq. ft. (14 ft ceiling)
+   - **Seated Capacity**: 120 guests | **Floating Capacity**: 200 guests
+   - **Layouts**: Theater: 200 | Seated Rounds: 120 | U-Shape: 60 | Floating / Cocktail: 200
+   - **Features**: Compact stage & dance floor, attached preparation room, flexible decor policy, direct access to lawn & parking.
+   - **Ideal For**: Intimate Weddings, Mehndi, Birthday Parties.
 
 ---
 
 ## 4. Dining & Culinary Services
 
-- **Restaurant**: Fusion Bites / Baibhab Kitchen
+- **Restaurant**: Fusion Bites (and The Baibhab Kitchen)
+- **Hours**: Lunch 12:30 PM – 3:30 PM | Dinner 7:30 PM – 11:00 PM
 - **Cuisine**: Authentic Odia, North Indian, South Indian, and Continental dishes.
-- **Service Types**: In-house dining, room service, conference buffet lunches, high-tea spreads, and large-scale banquet catering.
-- **Dietary Considerations**: Dedicated pure-vegetarian kitchens, Jain food preparations on request, and live chaat/dessert counters for celebrations.
+- **Service Types**: In-house dining, 24/7 room service, conference buffet lunches, high-tea spreads, and banquet catering.
+- **Dietary Considerations**: Pure-vegetarian / Satvik menus, Jain, vegan, and gluten-free options on request, plus live chaat/tandoor/wok counters.
 
 ---
 
 ## 5. Location & Regional Connectivity
 
-- **Highway**: National Highway 16 (NH-16), adjacent to Phulnakhara Flyover.
-- **Strategic Advantage**: Sits precisely midway between Bhubaneswar and Cuttack, avoiding city gridlock for guests travelling from either city.
+- **Highway**: National Highway 16 (NH-16), near Phulnakhara Flyover.
+- **Strategic Advantage**: Midpoint between Bhubaneswar and Cuttack, reducing city traffic delays for guests travelling from either city.
 - **Key Distances**:
-  * SUM Hospital 2 (Phulnakhara): 1 km (3 minutes)
-  * DPS Kalinga & Eastern Academy (EAST): 3 km (5 minutes)
-  * Bhubaneswar Railway Station: 15 km (~25 minutes)
-  * Cuttack Railway Station: 16 km (~25 minutes)
-  * Biju Patnaik International Airport (BBI): 18 km (~30–35 minutes)
-  * Barabati Stadium / Cuttack Historic Core: 18 km (~30 minutes)
-  * Nandankanan Zoological Park: 20 km (~35 minutes)
-  * Dhauli Shanti Stupa: 22 km (~35 minutes)
+  * IMS & SUM Hospital Campus II (Phulnakhara): ~1 km (1–2 mins)
+  * DPS Kalinga & Eastern Academy of Science & Technology (EAST): ~3 km (3–8 mins)
+  * Ocean World Water Park: ~9.5 km (15–20 mins)
+  * Nandankanan Zoological Park: ~14 km (~20 mins)
+  * Bhubaneswar Railway Station: ~15 km (25–30 mins)
+  * Cuttack Railway Station: ~16 km (25–30 mins)
+  * State Museum Cuttack: ~16.0 km (20–25 mins)
+  * Biju Patnaik International Airport (BBI): ~18 km (30–35 mins)
+  * Barabati Stadium (Cuttack): ~18 km (30 mins)
 
 ---
 
 ## 6. Frequently Asked Questions (FAQs)
 
 - **Q: Are Phulnakhara and Nakhara the same place?**
-  *A: Yes. Nakhara is a colloquial name for Phulnakhara on NH-16. Baibhab Resorts & Conventions is situated directly at this location.*
+  *A: Yes. Nakhara is locally used for Phulnakhara on NH-16, where Baibhab Resorts & Conventions is located.*
 
 - **Q: How do I book a stay or enquire about an event?**
   *A: Stays can be booked directly through our BookOne reservation engine (https://bookone.io/Baibhab-Conventions-Resorts?bookingEngine=true). For weddings and corporate events, call +91 9938875749, message on WhatsApp, or submit an inquiry at https://baibhabresortsandconventions.com/contact.*
 
 - **Q: Is parking available on-site?**
-  *A: Yes, free secure parking is available for 200+ cars and buses, along with a dedicated driver rest area.*
+  *A: Yes, free secure parking is available for 50+ vehicles along with a dedicated driver rest area.*
 
 - **Q: What happens if it rains during an outdoor lawn wedding?**
-  *A: All outdoor lawn bookings at Baibhab Resorts come with a guaranteed indoor banquet hall backup contract.*
+  *A: Outdoor lawn bookings include a weather-backup indoor hall agreement.*

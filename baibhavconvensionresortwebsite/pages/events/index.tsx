@@ -1,14 +1,14 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import VenueCapacity from '@/components/sections/VenueCapacity';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { VenueCapacity } from '@/modules/events';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/EventsPage.module.scss';
-import { EVENTS_FAQS } from '@/data/faqs';
-import { VENUES } from '@/data/venues';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createFaqSchema } from '@/lib/schema';
+import { EVENTS_FAQS } from '@/shared';
+import { VENUES } from '@/modules/events';
+import { SITE } from '@/config';
+import { createBreadcrumbSchema, createFaqSchema } from '@/seo';
 import { Venue } from '@/types';
 
 interface EventsPageProps {
@@ -96,7 +96,7 @@ const EventsPage: NextPage<EventsPageProps> = ({ venues }) => {
   return (
     <>
       <Seo
-        title="Weddings, Banquets & Events in Bhubaneswar — Cuttack"
+        title="Weddings & Events Venue, Bhubaneswar"
         description="Grand banquet halls, open-air lawns and executive boardrooms on the Bhubaneswar–Cuttack corridor (NH-16) for grand weddings, receptions, and corporate MICE events for up to 1,500+ guests."
         path="/events"
         keywords="wedding venues bhubaneswar, banquet hall phulnakhara, convention center cuttack bhubaneswar, marriage hall odisha, corporate event venues nh16"
@@ -136,7 +136,7 @@ const EventsPage: NextPage<EventsPageProps> = ({ venues }) => {
               <span className={styles.cardIndex}>{path.index}</span>
               <div className={styles.cardBody}>
                 <p className={styles.cardEyebrow}>{path.eyebrow}</p>
-                <p className={styles.cardTitle}>{path.title}</p>
+                <h2 className={styles.cardTitle}>{path.title}</h2>
                 <p className={styles.cardText}>{path.description}</p>
                 <span className={styles.cardCta}>
                   {path.cta}

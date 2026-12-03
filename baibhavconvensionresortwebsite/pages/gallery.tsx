@@ -1,13 +1,13 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import GalleryFilters from '@/components/sections/GalleryFilters';
-import FaqSection from '@/components/sections/FaqSection';
-import { GALLERY_FAQS } from '@/data/faqs';
-import { GALLERY_ITEMS } from '@/data/gallery';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createFaqSchema } from '@/lib/schema';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { GalleryFilters } from '@/modules/gallery';
+import { FaqSection } from '@/shared';
+import { GALLERY_FAQS } from '@/shared';
+import { GALLERY_ITEMS } from '@/modules/gallery';
+import { SITE } from '@/config';
+import { absolutizeSiteUrl, createBreadcrumbSchema, createFaqSchema } from '@/seo';
 import { GalleryItem } from '@/types';
 
 interface GalleryPageProps {
@@ -29,7 +29,7 @@ const GalleryPage: NextPage<GalleryPageProps> = ({ items }) => {
       description: 'Photos and architectural views of rooms, banquet halls, wedding lawns, dining, and nighttime illumination.',
       image: items.map((item) => ({
         '@type': 'ImageObject',
-        contentUrl: `${SITE.domain}${item.src}`,
+        contentUrl: absolutizeSiteUrl(item.src),
         caption: item.alt,
       })),
     },
@@ -38,7 +38,7 @@ const GalleryPage: NextPage<GalleryPageProps> = ({ items }) => {
   return (
     <>
       <Seo
-        title="Photo Gallery — Real Photos of Rooms, Weddings & Lawns"
+        title="Photo Gallery — Rooms, Halls & Lawns"
         description="Browse authentic photographs of luxury rooms, banquet halls, wedding lawns, dining areas, and nighttime illuminations at Baibhab Resorts & Conventions in Phulnakhara."
         path="/gallery"
         keywords="resort photos bhubaneswar, banquet hall pictures phulnakhara, wedding lawn images odisha, luxury hotel rooms gallery nh16, baibhab resorts photos"
@@ -73,9 +73,9 @@ const GalleryPage: NextPage<GalleryPageProps> = ({ items }) => {
           gap: 20,
         }}>
           <div>
-            <h3 style={{ fontSize: '1.35rem', fontWeight: 500, color: '#111111', marginBottom: 6 }}>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 500, color: '#111111', marginBottom: 6 }}>
               Prefer an In-Person Site Visit?
-            </h3>
+            </h2>
             <p style={{ color: '#6b7280', fontSize: '0.95rem', margin: 0 , lineHeight: 1.6 }}>
               Schedule a guided walkthrough with our property managers to inspect hall layouts, bridal suites, and guest rooms.
             </p>

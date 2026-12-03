@@ -1,13 +1,13 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/DiningPage.module.scss';
-import { DINING_FAQS } from '@/data/faqs';
-import { RESTAURANT, CATERING, DINING_SECTION } from '@/data/dining';
-import { createBreadcrumbSchema, createFaqSchema, createRestaurantSchema } from '@/lib/schema';
+import { DINING_FAQS } from '@/shared';
+import { RESTAURANT, CATERING, DINING_SECTION } from '@/modules/dining';
+import { createBreadcrumbSchema, createFaqSchema, createRestaurantSchema } from '@/seo';
 
 const DiningPage: NextPage = () => {
   const jsonLd = [
@@ -22,7 +22,7 @@ const DiningPage: NextPage = () => {
   return (
     <>
       <Seo
-        title="Fusion Bites Multi-Cuisine Restaurant & Banquet Catering"
+        title="Fusion Bites Restaurant & Catering"
         description="Dine at Fusion Bites at Baibhab Resorts on NH-16. Authentic Odia specialties, North & South Indian, Continental fare, and customized pure-veg banquet catering for weddings and events."
         path="/dining"
         keywords="restaurants in phulnakhara, fusion bites bhubaneswar, dining near sum hospital phulnakhara, pure veg catering bhubaneswar, multi cuisine restaurant cuttack highway, banquet catering odisha"
@@ -94,7 +94,7 @@ const DiningPage: NextPage = () => {
                   role="img"
                   aria-label={`${highlight.title} at Fusion Bites Baibhab Resorts`}
                 />
-                <p className={styles.cardTitle}>{highlight.title}</p>
+                <h3 className={styles.cardTitle}>{highlight.title}</h3>
                 <p className={styles.cardText}>{highlight.description}</p>
               </div>
             ))}
@@ -118,7 +118,7 @@ const DiningPage: NextPage = () => {
                   role="img"
                   aria-label={`${option.title} catering at Baibhab Resorts`}
                 />
-                <p className={styles.cardTitle}>{option.title}</p>
+                <h3 className={styles.cardTitle}>{option.title}</h3>
                 <p className={styles.cardText}>{option.description}</p>
               </div>
             ))}

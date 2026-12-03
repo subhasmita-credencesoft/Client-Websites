@@ -1,6 +1,6 @@
 import type { GetStaticProps, NextPage } from 'next';
-import PolicyPage from '@/components/ui/PolicyPage';
-import { SITE } from '@/data/site';
+import { PolicyPage } from '@/shared';
+import { SITE } from '@/config';
 
 const TermsPage: NextPage = () => {
   return (

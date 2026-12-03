@@ -1,6 +1,6 @@
 import type { GetStaticPaths, GetStaticProps, NextPage } from 'next';
-import { fetchBlogsFromApi, ApiBlogPost } from '@/lib/blog-api';
-import BlogPostView from '@/components/blog/BlogPostView';
+import { fetchBlogsFromApi, ApiBlogPost } from '@/services/blog';
+import { BlogPostView } from '@/modules/blog';
 
 interface BlogPostPageProps {
   post: ApiBlogPost;

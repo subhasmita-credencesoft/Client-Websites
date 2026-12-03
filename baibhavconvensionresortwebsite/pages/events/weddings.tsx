@@ -1,21 +1,21 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/EventsPage.module.scss';
-import { WEDDINGS_FAQS } from '@/data/faqs';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createEventVenueSchema, createFaqSchema } from '@/lib/schema';
+import { WEDDINGS_FAQS } from '@/shared';
+import { PROPERTY_FACTS } from '@/config';
+import { createBreadcrumbSchema, createEventVenueSchema, createFaqSchema } from '@/seo';
 
 const WEDDING_OFFERS = [
   'Dedicated Bridal & Groom Dressing Suites with private vanity setups.',
   'Flexible decorator policy with in-house and empaneled vendor options.',
   'Authentic Odia marriage feast menus & custom multi-cuisine buffets by Fusion Bites.',
-  'Ample room inventory for overnight guest accommodations (Premium & Deluxe rooms).',
+  'Room inventory for overnight guest accommodations (Premium & Deluxe rooms).',
   'Guaranteed weather-backup indoor banquet halls for outdoor lawn celebrations.',
-  'Free parking for 200+ vehicles with dedicated driver rest lounge.',
+  `Free parking for ${PROPERTY_FACTS.parkingVehicles} vehicles with dedicated driver rest lounge.`,
 ];
 
 const WEDDING_IMAGES = [
@@ -47,7 +47,7 @@ const WeddingsPage: NextPage = () => {
   return (
     <>
       <Seo
-        title="Wedding Venues & Banquets in Bhubaneswar — Cuttack"
+        title="Wedding Venues & Lawns, Bhubaneswar"
         description="Host grand weddings, mandap setups, Sangeet and receptions at Baibhab Resorts on NH-16. Column-free banquet halls, 8000 sq. ft. open lawns, bridal suites, and guest rooms."
         path="/events/weddings"
         keywords="wedding venues in bhubaneswar, banquet hall for wedding in phulnakhara, wedding resorts near cuttack, open lawn wedding venue odisha, sangeet reception venues bhubaneswar, marriage garden nh16"

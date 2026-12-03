@@ -1,13 +1,13 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/EventsPage.module.scss';
-import { DINING_FAQS } from '@/data/faqs';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createFaqSchema } from '@/lib/schema';
+import { DINING_FAQS } from '@/shared';
+import { SITE } from '@/config';
+import { createBreadcrumbSchema, createFaqSchema } from '@/seo';
 
 const KITCHEN_OFFERS = [
   'Fresh in-house cooking across Odia, North & South Indian and Continental cuisines.',
@@ -99,7 +99,7 @@ const KitchenPage: NextPage = () => {
           <h2 className="h2">Fresh from our in-house kitchen</h2>
           <p className={styles.featureText}>
             Every meal at Baibhab Resorts is prepared on-site by our own culinary team — from the
-            breakfast buffet and the Fusion bites restaurant to banquet catering for hundreds of
+            breakfast buffet and Fusion Bites restaurant to banquet catering for hundreds of
             guests. Seasonal Odia recipes, Indian favourites and Continental classics are all cooked
             to order or served from live counters.
           </p>
@@ -117,7 +117,7 @@ const KitchenPage: NextPage = () => {
               Talk to the Kitchen
             </Link>
             <Link href="/dining#restaurant" className="btn btn-outline">
-              Explore Fusion bites
+              Explore Fusion Bites
             </Link>
           </div>
         </div>

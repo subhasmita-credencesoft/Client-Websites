@@ -1,13 +1,13 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/LocationPage.module.scss';
-import { LOCATION_FAQS } from '@/data/faqs';
-import { DISTANCES, ATTRACTIONS, GETTING_HERE, WHY_LOCATION, NEARBY_LANDMARKS } from '@/data/location';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createFaqSchema, createHotelSchema } from '@/lib/schema';
+import { LOCATION_FAQS } from '@/shared';
+import { DISTANCES, ATTRACTIONS, GETTING_HERE, WHY_LOCATION, NEARBY_LANDMARKS } from '@/modules/location';
+import { SITE } from '@/config';
+import { createBreadcrumbSchema, createFaqSchema, createHotelSchema } from '@/seo';
 import { Attraction, Distance } from '@/types';
 
 interface LocationPageProps {
@@ -54,7 +54,7 @@ const LocationPage: NextPage<LocationPageProps> = ({ distances, attractions }) =
   return (
     <>
       <Seo
-        title="Phulnakhara Location & Directions — Between Bhubaneswar & Cuttack"
+        title="Phulnakhara Location & Directions"
         description="Baibhab Resorts is located on NH-16 at Phulnakhara (Nakhara) Flyover, 1 km from SUM Hospital 2 and 15–18 km from Bhubaneswar and Cuttack city centres. View distances, maps, and directions."
         path="/location"
         keywords="resort in phulnakhara, hotel near sum hospital phulnakhara, hotels between bhubaneswar and cuttack, nakhara resort odisha, nh16 hotel bhubaneswar, directions to baibhab resorts"

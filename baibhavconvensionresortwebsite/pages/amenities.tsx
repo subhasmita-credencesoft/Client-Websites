@@ -1,13 +1,13 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/AmenitiesPage.module.scss';
-import { AMENITIES_FAQS } from '@/data/faqs';
-import { FACILITIES } from '@/data/facilities';
-import { SITE } from '@/data/site';
-import { createBreadcrumbSchema, createFaqSchema } from '@/lib/schema';
+import { AMENITIES_FAQS } from '@/shared';
+import { FACILITIES } from '@/shared';
+import { PROPERTY_FACTS, SITE } from '@/config';
+import { createBreadcrumbSchema, createFaqSchema } from '@/seo';
 import { Facility } from '@/types';
 
 interface AmenitiesPageProps {
@@ -37,8 +37,8 @@ const AmenitiesPage: NextPage<AmenitiesPageProps> = ({ facilities }) => {
   return (
     <>
       <Seo
-        title="Resort Amenities — Free Parking, Wi-Fi & Power Backup"
-        description="Explore resort facilities at Baibhab Resorts on NH-16: parking for 200+ vehicles, full generator power backup, 24/7 security, driver rest areas, high-speed Wi-Fi, and elevator access."
+        title="Resort Amenities & Free Parking"
+        description={`Explore resort facilities at Baibhab Resorts on NH-16: parking for ${PROPERTY_FACTS.parkingVehicles} vehicles, full generator power backup, 24/7 security, driver rest areas, and high-speed Wi-Fi.`}
         path="/amenities"
         keywords="resort amenities phulnakhara, hotel with free parking bhubaneswar, power backup resort odisha, banquet hall with driver rest area, wi-fi hotel nh16"
         jsonLd={jsonLd}
@@ -67,7 +67,7 @@ const AmenitiesPage: NextPage<AmenitiesPageProps> = ({ facilities }) => {
               <div className={styles.cardOverlay} aria-hidden="true" />
               <div className={styles.cardBody}>
                 <iconify-icon icon={facility.icon} width="24" aria-hidden="true" />
-                <p className={styles.cardTitle}>{facility.title}</p>
+                <h2 className={styles.cardTitle}>{facility.title}</h2>
                 <p className={styles.cardText}>{facility.description}</p>
               </div>
             </div>

@@ -1,12 +1,13 @@
 import type { GetStaticProps, NextPage } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import Seo from '@/components/seo/Seo';
-import InnerHero from '@/components/ui/InnerHero';
-import FaqSection from '@/components/sections/FaqSection';
+import { Seo } from '@/seo';
+import { InnerHero } from '@/shared';
+import { FaqSection } from '@/shared';
 import styles from '@/styles/EventsPage.module.scss';
-import { CORPORATE_FAQS } from '@/data/faqs';
-import { createBreadcrumbSchema, createEventVenueSchema, createFaqSchema } from '@/lib/schema';
+import { CORPORATE_FAQS } from '@/shared';
+import { PROPERTY_FACTS } from '@/config';
+import { createBreadcrumbSchema, createEventVenueSchema, createFaqSchema } from '@/seo';
 
 const CORPORATE_FEATURES = [
   'High-definition projection screens, LED video walls and premium sound systems.',
@@ -14,7 +15,7 @@ const CORPORATE_FEATURES = [
   'Flexible stage configurations, breakout meeting zones, and boardroom seating.',
   'Custom morning coffee breaks, business lunch buffets, and evening cocktail dinners.',
   '100% full generator power backup for uninterrupted corporate sessions.',
-  'Dedicated parking for 200+ vehicles with hassle-free NH-16 highway access.',
+  `Dedicated parking for ${PROPERTY_FACTS.parkingVehicles} vehicles with hassle-free NH-16 highway access.`,
 ];
 
 const CORPORATE_IMAGES = [
@@ -46,7 +47,7 @@ const CorporatePage: NextPage = () => {
   return (
     <>
       <Seo
-        title="Corporate Conferences & MICE Venues in Bhubaneswar — Cuttack"
+        title="Corporate & MICE Venues, Bhubaneswar"
         description="Host AGMs, product launches, seminars and team workshops at Baibhab Resorts on NH-16. Full AV support, high-speed Wi-Fi, breakout boardrooms, and executive catering."
         path="/events/corporate"
         keywords="corporate event venue bhubaneswar, conference hall phulnakhara, mice venue odisha, seminar hall cuttack highway, business meeting room bhubaneswar, corporate retreat odisha"
