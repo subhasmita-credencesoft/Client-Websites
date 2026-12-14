@@ -1,0 +1,45 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.wrap {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 680px;
+
+  @include mobile {
+    min-height: 600px;
+  }
+}
+
+.hero {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: $mauve;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.stack {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.rail {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  will-change: transform, opacity;
+}

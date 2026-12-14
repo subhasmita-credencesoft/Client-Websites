@@ -1,0 +1,86 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useAppPorts } from '@features/_shared/AppPortsContext';
+import { STORY } from '@features/discovery/data/experiences';
+import { cx } from '@shared/lib/cx';
+import { clamp } from '@shared/lib/math';
+import s from './StorySection.module.scss';
+
+export function StorySection() {
+  const { assets } = useAppPorts();
+  const track = useRef<HTMLElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const el = track.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const total = Math.max(1, r.height - window.innerHeight);
+      const p = clamp(-r.top / total, 0, 1);
+      if (bar.current) bar.current.style.transform = `scaleY(${p})`;
+      setActive(Math.min(STORY.length - 1, Math.floor(p * STORY.length)));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    apply();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <section ref={track} className={s.track} style={{ height: `${STORY.length * 95}vh` }} aria-labelledby="story-title">
+      <div className={s.stage}>
+        {STORY.map((step, i) => (
+          <div
+            key={step.time}
+            className={cx(s.scene, i === active && s.on)}
+            style={{ backgroundImage: `url("${assets.img(step.image, step.width)}")`, backgroundPosition: `center ${step.position}` }}
+            aria-hidden="true"
+          />
+        ))}
+        <div className={s.shade} aria-hidden="true" />
+
+        <div className={s.content}>
+          <p className={s.eyebrow}>A day in Bhubaneswar</p>
+          <h2 id="story-title" className={s.sr}>
+            A day in Bhubaneswar
+          </h2>
+
+          <div className={s.steps}>
+            {STORY.map((step, i) => (
+              <article key={step.time} className={cx(s.step, i === active && s.on)} aria-hidden={i !== active}>
+                <span className={s.time}>{step.time}</span>
+                <h3 className={s.title}>{step.title}</h3>
+                <p className={s.text}>{step.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className={s.rail} aria-hidden="true">
+          <span className={s.line}>
+            <span ref={bar} className={s.fill} />
+          </span>
+          <ol className={s.dots}>
+            {STORY.map((step, i) => (
+              <li key={step.time} className={cx(i === active && s.on, i < active && s.past)}>
+                {step.time}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}

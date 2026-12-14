@@ -1,0 +1,99 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.header {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(360px, 56vh, 560px);
+  margin-bottom: clamp(20px, 3vw, 44px);
+  padding: calc(#{$nav-h} + 48px) $gutter clamp(44px, 5vw, 72px);
+  overflow: hidden;
+  color: #fff;
+  background: $mauve;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.tint {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(18, 12, 16, 0.38) 0%, rgba(18, 12, 16, 0.04) 42%, rgba(18, 12, 16, 0.56) 100%);
+}
+
+.content {
+  max-width: 980px;
+}
+
+.eyebrow {
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  animation: fade 0.9s ease 0.15s forwards;
+}
+
+.title {
+  font-size: clamp(32px, 7.6vw, 118px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+}
+
+.inner {
+  display: inline-block;
+  color: #fff;
+  transform: translateY(105%);
+  animation: rise 1.15s $out forwards;
+}
+
+.lead {
+  max-width: 560px;
+  margin-top: 20px;
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.65;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  animation: fade 1s ease 0.85s forwards;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+  opacity: 0;
+  animation: fade 1s ease 1.05s forwards;
+}
+
+@keyframes rise {
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 1;
+  }
+}

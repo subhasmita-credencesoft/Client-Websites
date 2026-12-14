@@ -1,0 +1,220 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: $nav-h;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 $gutter;
+  color: rgba(255, 255, 255, 0.92);
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+  transition: background 0.5s $out, color 0.5s $out, border-color 0.5s $out;
+
+  &.solid {
+    background: rgba(247, 217, 198, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: $ink;
+    border-bottom-color: rgba(29, 26, 28, 0.08);
+  }
+
+  &.open {
+    color: #fff;
+    border-bottom-color: transparent;
+
+    .links,
+    .host,
+    .where,
+    .divider,
+    .globe,
+    .bookNow {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+}
+
+.links,
+.host,
+.where,
+.divider,
+.globe,
+.bookNow {
+  transition: opacity 0.3s ease;
+}
+
+.left,
+.right {
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.logoImg {
+  display: block;
+  height: 56px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+
+  @include mobile {
+    height: 46px;
+  }
+}
+
+.divider {
+  width: 1px;
+  height: 42px;
+  margin: 0 28px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.where {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1599px) {
+  .divider,
+  .where {
+    display: none;
+  }
+}
+
+@media (max-width: 1380px) {
+  .host {
+    display: none;
+  }
+}
+
+.links {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: clamp(20px, 2.4vw, 40px);
+
+  @media (max-width: 1180px) {
+    display: none;
+  }
+}
+
+.link {
+  position: relative;
+  padding: 6px 0;
+  font-size: 14.5px;
+  white-space: nowrap;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s $out;
+  }
+
+  &:hover::after,
+  &.current::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+.right {
+  gap: 16px;
+
+  @include mobile {
+    gap: 10px;
+  }
+}
+
+.host {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.bookNow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  background: $orange;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(243, 148, 25, 0.35);
+  transition: transform 0.3s $out, box-shadow 0.3s $out, opacity 0.3s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(243, 148, 25, 0.45);
+  }
+
+  @include mobile {
+    padding: 7px 13px;
+    font-size: 12.5px;
+  }
+}
+
+.globe {
+  display: inline-flex;
+
+  @media (max-width: 1380px) {
+    display: none;
+  }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 9px;
+  transition: transform 0.3s $out;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: currentColor;
+
+  svg {
+    color: $mauve;
+  }
+}
+
+.solid .avatar svg {
+  color: $peach;
+}

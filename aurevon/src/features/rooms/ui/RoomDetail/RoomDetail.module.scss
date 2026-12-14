@@ -1,0 +1,391 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.page {
+  position: relative;
+  padding-top: $nav-h;
+  background: linear-gradient(180deg, $peach 0, $peach 290px, #fff 290px);
+  animation: fadeIn 0.55s ease both;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 26px $gutter 0;
+  font-size: 12.5px;
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+.muted {
+  color: $ink-muted;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+  padding: 28px $gutter 72px;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rise {
+  opacity: 0;
+  animation: rise 0.9s $out both;
+}
+
+.left {
+  min-width: 0;
+}
+
+.main {
+  position: relative;
+  aspect-ratio: 512 / 445;
+  overflow: hidden;
+  background: #e9d3c5;
+  border-radius: 10px;
+  box-shadow: $shadow-card;
+
+  &.hidden {
+    visibility: hidden;
+  }
+}
+
+.mainHigh {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  animation: fadeIn 0.8s ease both;
+}
+
+.mainHeart {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+
+  @include mobile {
+    gap: 10px;
+  }
+}
+
+.thumb {
+  aspect-ratio: 1;
+  background-size: cover;
+  background-position: center;
+  border-radius: 10px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: transform 0.5s $out, box-shadow 0.5s $out, outline-color 0.3s;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(110, 60, 50, 0.25);
+  }
+}
+
+.thumbOn {
+  outline-color: $ink;
+}
+
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+
+.name {
+  @include heading-serif(clamp(30px, 2.7vw, 40px));
+}
+
+.meta {
+  margin-top: 8px;
+  font-size: 14px;
+  color: $ink-muted;
+}
+
+.specPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+
+  span {
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $ink;
+    background: $peach-3;
+    border: 1px solid rgba(29, 26, 28, 0.08);
+    border-radius: 999px;
+  }
+}
+
+.nearbyList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  padding-left: 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: $ink-muted;
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hotelFacList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: $ink;
+    background: #f8f5f6;
+    border-radius: 999px;
+
+    img {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  }
+}
+
+.ratesTable {
+  margin-top: 24px;
+  padding: 18px 20px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(110, 60, 50, 0.08);
+
+  ul {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding-top: 10px;
+    font-size: 13.5px;
+    border-top: 1px solid rgba(29, 26, 28, 0.08);
+
+    &:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    span:nth-child(2) {
+      color: $ink-muted;
+    }
+  }
+}
+
+.plansList {
+  display: grid;
+  gap: 10px;
+}
+
+.planItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid rgba(29, 26, 28, 0.08);
+  border-radius: 12px;
+
+  div {
+    display: grid;
+    gap: 2px;
+  }
+
+  small {
+    font-size: 12px;
+    color: $ink-muted;
+  }
+}
+
+.skeletonBox {
+  background: linear-gradient(110deg, #ecd8cb 25%, #f6e7dd 45%, #ecd8cb 65%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonLine {
+  border-radius: 8px;
+  background: linear-gradient(110deg, #ecd8cb 25%, #f6e7dd 45%, #ecd8cb 65%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonTitle {
+  width: 60%;
+  height: 36px;
+}
+
+.skeletonText {
+  width: 90%;
+  height: 70px;
+}
+
+.skeletonCard {
+  width: 100%;
+  height: 340px;
+  border-radius: 18px;
+}
+
+.stateBox {
+  margin: 48px $gutter 80px;
+  padding: 36px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: $shadow-card;
+
+  h1 {
+    @include heading-serif(clamp(26px, 2.2vw, 34px));
+  }
+
+  p {
+    margin-top: 10px;
+    font-size: 15px;
+    color: $ink-muted;
+  }
+}
+
+.stateActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.retryBtn {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: $ink;
+  border-radius: 999px;
+}
+
+.backLink {
+  @include pill-outline;
+}
+
+.host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: $ink-muted;
+
+  strong {
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+.hostAvatar {
+  width: 20px;
+  height: 20px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 50%;
+}
+
+.h2 {
+  @include heading-serif(clamp(22px, 1.9vw, 27px));
+  margin-bottom: 12px;
+}
+
+.about {
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: $ink-muted;
+}
+
+.similar {
+  padding: 8px $gutter 20px;
+}
+
+.similarTitle {
+  @include heading-serif;
+  margin-bottom: clamp(20px, 2.4vw, 34px);
+}
+
+.similarGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 2.2vw, 30px);
+
+  @include tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}

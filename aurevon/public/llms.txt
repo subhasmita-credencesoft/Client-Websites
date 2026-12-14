@@ -1,0 +1,55 @@
+# Aurevon Grand Hotel, Bhubaneswar
+
+> Comfortable hotel on AIIMS Road in Patrapada, Bhubaneswar, Odisha 751019, close to AIIMS Bhubaneswar and the Biju Patnaik State Police Academy, offering Classic, Deluxe, and Suite rooms, an in-house multi-cuisine restaurant, and direct online reservations via BookOne.
+
+- **Website**: https://aurevongrandhotel.in/
+- **Online Booking Engine**: https://bookone.io/Aurevon-Grand-Hotel?bookingEngine=true
+- **Address**: 2nd Floor, Plot No-380/2465, Near Biju Patnaik State Police Academy, AIIMS Road, Patrapada, Bhubaneswar, Odisha 751019, India
+- **Coordinates**: 20.2392967, 85.7780751 (`6QQH+P6 Bhubaneswar, Odisha`)
+- **Phone / WhatsApp**: +91 83399 99800 (`tel:+918339999800`, `https://wa.me/918339999800`)
+- **Email**: aurevongrandhotels@gmail.com
+- **Google Maps**: https://www.google.com/maps/place/Aurevon+Grand+Hotel/@20.2392967,85.7780751,17z/data=!3m1!4b1!4m6!3m5!1s0x3a19a713ba69e871:0x8bc6450d5acab5f5!8m2!3d20.2392967!4d85.7780751!16s%2Fg%2F11_0pwc0hn
+- **Sitemap**: https://aurevongrandhotel.in/sitemap.xml
+
+## Key Pages
+
+- [Home](https://aurevongrandhotel.in/): Hotel overview, live room availability check, hero booking bar, amenities, and Bhubaneswar travel guide.
+- [Rooms & Live Rates](https://aurevongrandhotel.in/rooms/): Real-time availability, rates, and facilities loaded from the property PMS.
+- [Facilities](https://aurevongrandhotel.in/facilities/): Property services, dining, parking, CCTV security, housekeeping, and room-by-room facilities.
+- [Packages](https://aurevongrandhotel.in/packages/): Business, family, long-stay, and group booking options.
+- [Experiences](https://aurevongrandhotel.in/experiences/): Heritage, temple, cave, wildlife, coastal, and Odia cuisine experiences around Bhubaneswar.
+- [Where to Go](https://aurevongrandhotel.in/where-to-go/): Lingaraj Temple, Udayagiri & Khandagiri Caves, Dhauli Shanti Stupa, Nandankanan Zoological Park, Puri, and Konark.
+- [Gallery](https://aurevongrandhotel.in/gallery/): Exterior, reception, dining hall, and room interiors.
+- [How to Reach](https://aurevongrandhotel.in/how-to-reach/): Directions from Biju Patnaik International Airport, Bhubaneswar Railway Station, Baramunda Bus Stand, and NH-16.
+- [Reviews](https://aurevongrandhotel.in/reviews/): Guest feedback and Google Business Profile links.
+- [FAQ](https://aurevongrandhotel.in/faq/): Common questions about location, check-in, ID policy, rates, and transport.
+- [About](https://aurevongrandhotel.in/about/): Property overview on AIIMS Road, Patrapada.
+- [Contact Us](https://aurevongrandhotel.in/contact/): Front desk phone, address, map directions, and enquiry form.
+
+## Room Categories
+
+- [Classic Room](https://aurevongrandhotel.in/rooms/classic-room/): Up to 4 guests (base occupancy 2), attached bathroom, room service, free parking. Base rate from INR 1,699/night + GST.
+- [Deluxe Room](https://aurevongrandhotel.in/rooms/deluxe-room/): Up to 4 guests (base occupancy 2), air conditioning, flat-screen TV, attached bathroom, room service. Base rate from INR 2,499/night + GST.
+- [Suite Room](https://aurevongrandhotel.in/rooms/suite-room/): Up to 4 guests (base occupancy 2), spacious suite interiors, flat-screen TV, room service, attached bathroom, free parking. Base rate from INR 2,999/night + GST.
+
+## Property Amenities & Taxes
+
+- Air conditioning
+- Flat-screen TV
+- Multi-cuisine restaurant
+- Free parking
+- CCTV in public areas
+- Housekeeping & room service
+- Tax policy (India GST slabs): 5% GST up to INR 7,500 per night; 18% GST above INR 7,500 per night.
+
+## Nearby Landmarks & Transit
+
+- Khandagiri and Udayagiri Hills: ~3.4 km
+- Baramunda Bus Stand: ~4.8 km
+- Lingaraj Temple: ~8.4 km
+- Biju Patnaik International Airport: ~9.2 km
+
+## Live PMS Availability & Direct Booking
+
+- Live rates and room inventory query: `https://api.thehotelmate.co/api/thm/checkAvailability/3665?fromDate=YYYY-MM-DD&toDate=YYYY-MM-DD&noOfRooms=1&noOfPersons=1`
+- Direct booking engine redirect: `https://bookone.io/Aurevon-Grand-Hotel?bookingEngine=true`

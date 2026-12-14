@@ -1,0 +1,90 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.section {
+  padding: clamp(24px, 4vw, 60px) $gutter 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 26px);
+  margin-top: clamp(24px, 3vw, 40px);
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  display: block;
+  height: 100%;
+  padding: 30px 28px;
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(110, 60, 50, 0.08);
+}
+
+.name {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: $ink-muted;
+}
+
+.score {
+  margin-top: 10px;
+  font-family: $font-serif;
+  font-size: clamp(56px, 6vw, 86px);
+  line-height: 1;
+
+  span {
+    margin-left: 4px;
+    font-size: 0.32em;
+    color: $ink-light;
+  }
+}
+
+.meter {
+  display: block;
+  height: 5px;
+  margin-top: 18px;
+  overflow: hidden;
+  background: rgba(29, 26, 28, 0.1);
+  border-radius: 5px;
+
+  span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, $star, $orange);
+    border-radius: 5px;
+  }
+}
+
+.count {
+  margin-top: 12px;
+  font-size: 14px;
+  color: $ink-muted;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(18px, 2.4vw, 30px);
+  padding: 22px 28px;
+  background: $peach;
+  border-radius: 18px;
+
+  p {
+    font-family: $font-serif;
+    font-size: clamp(18px, 1.8vw, 24px);
+  }
+
+  a {
+    @include pill-outline;
+  }
+}

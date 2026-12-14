@@ -1,0 +1,78 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: scale(1.02);
+  will-change: transform;
+}
+
+.tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(18, 12, 16, 0.52) 0%, rgba(18, 12, 16, 0.14) 32%, transparent 56%);
+}
+
+.title {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  z-index: 3;
+  font-size: var(--size);
+  font-weight: 700;
+  line-height: var(--lh, 0.9);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+
+  @include tablet {
+    max-width: 56vw;
+    font-size: min(var(--size), 7.2vw);
+    line-height: 0.95;
+    white-space: normal;
+  }
+
+  @include mobile {
+    left: 6vw;
+    top: calc(74px + 4.5vh);
+    max-width: 78vw;
+    font-size: clamp(32px, 10.5vw, 56px);
+    line-height: 0.96;
+    white-space: normal;
+  }
+}
+
+.line {
+  display: block;
+}
+
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.06em;
+}
+
+.inner {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform 1.15s $out;
+  color: #fff;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.42);
+}
+
+.up {
+  transform: translateY(0);
+}

@@ -1,0 +1,188 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.section {
+  position: relative;
+  z-index: 9;
+  padding: 20px $gutter 40px;
+  scroll-margin-top: 90px;
+}
+
+.pull {
+  margin-top: 0;
+  padding-top: clamp(44px, 5vw, 72px);
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+
+  @include mobile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.title {
+  @include heading-serif;
+}
+
+.statusLine {
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: $ink-muted;
+}
+
+.all {
+  @include pill-outline;
+  flex: none;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: clamp(20px, 2.4vw, 30px);
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(29, 26, 28, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(110, 60, 50, 0.06);
+
+  @include tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.control,
+.controlStepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid rgba(29, 26, 28, 0.06);
+
+  span {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $ink-light;
+    white-space: nowrap;
+  }
+}
+
+.control input {
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: $ink;
+  background: transparent;
+  border: 0;
+  outline: none;
+  text-align: right;
+}
+
+.stepperBtns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  strong {
+    min-width: 18px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1.2px solid $ink;
+    border-radius: 50%;
+    transition: background 0.2s, color 0.2s, opacity 0.2s;
+
+    &:hover:not(:disabled) {
+      color: #fff;
+      background: $ink;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 2.2vw, 30px);
+  transition: opacity 0.25s ease;
+
+  &.refreshing {
+    opacity: 0.72;
+  }
+
+  @include tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.skeleton {
+  aspect-ratio: 203 / 268;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #ecd8cb 25%, #f6e7dd 45%, #ecd8cb 65%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.errorBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 24px;
+  background: #fff;
+  border: 1px solid rgba(155, 44, 44, 0.2);
+  border-radius: 14px;
+
+  p {
+    font-size: 14.5px;
+    color: $ink-muted;
+  }
+}
+
+.retryBtn {
+  padding: 9px 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+  background: $ink;
+  border-radius: 999px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}

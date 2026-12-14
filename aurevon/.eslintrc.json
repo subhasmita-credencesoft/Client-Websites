@@ -1,0 +1,89 @@
+{
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "@next/next/no-img-element": "off",
+    "@next/next/no-page-custom-font": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/domain/**/*.ts", "src/domain/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["react", "react-dom", "next", "next/*", "@shared/*", "@infra/*", "@features/*", "@composition/*", "@/app/*"],
+                "message": "domain/ must stay pure TypeScript with zero framework or outer-layer dependencies."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/shared/**/*.ts", "src/shared/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@domain/*", "@infra/*", "@features/*", "@composition/*", "@/app/*"],
+                "message": "shared/ must remain domain-agnostic and cannot depend on domain, infrastructure, features, composition, or app."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/infrastructure/**/*.ts", "src/infrastructure/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@shared/*", "@features/*", "@composition/*", "@/app/*"],
+                "message": "infrastructure/ may only depend on domain/ and external packages."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/**/*.ts", "src/features/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@infra/*", "@composition/*", "@/app/*"],
+                "message": "features/ must talk to infrastructure via @features/_shared/AppPortsContext and cannot depend on composition or app."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/composition/**/*.ts", "src/composition/**/*.tsx", "src/app/**/*.ts", "src/app/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@features/*/*"],
+                "message": "Import features only via their public barrel (@features/<slice>)."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
