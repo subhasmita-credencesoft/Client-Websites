@@ -357,8 +357,8 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
 
         {loading && (
           <div className={s.skeletonGrid} role="status" aria-label="Checking live room availability">
-            {[0, 1].map((item) => (
-              <div key={item} className={cx(s.skeletonCard, item === 0 && !compact && s.skeletonFeatured)}>
+            {[0, 1, 2].map((item) => (
+              <div key={item} className={s.skeletonCard}>
                 <div className={s.skeletonPhoto} />
                 <div className={s.skeletonBody}>
                   <span className={s.skeletonLineShort} />
@@ -397,7 +397,6 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
         {!loading && (
           <div className={s.grid}>
             {visibleRooms.map((room, index) => {
-              const isFeatured = !compact && index === 0 && visibleRooms.length > 1;
               const photos = getRoomPhotos(room, selectedProperty.slug);
               const activeSlide = (slideMap[room.id] ?? 0) % photos.length;
               const currentPhoto = photos[activeSlide] ?? photos[0];
@@ -417,9 +416,9 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
               const displayPrice = activePlan?.averagePerNight ?? room.price;
 
               return (
-                <Reveal key={room.id} delay={(index % 2) * 90} className={isFeatured ? s.featuredWrap : undefined}>
-                  <Tilt3D maxTilt={isFeatured ? 1.8 : 2.8} className={s.cardTilt}>
-                  <article className={cx(s.card, isFeatured && s.cardFeatured)}>
+                <Reveal key={room.id} delay={(index % 3) * 70} className={s.roomCardWrap}>
+                  <Tilt3D maxTilt={2.4} className={s.cardTilt}>
+                  <article className={s.card}>
                     <div className={s.mediaColumn}>
                       <div className={s.mediaWrap}>
                         <img
@@ -513,9 +512,9 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
 
                     <div className={s.cardBody}>
                       <div className={s.metaTop}>
-                        {(room.badge || room.hourly || isFeatured) && (
+                        {(room.badge || room.hourly) && (
                           <span className={s.badge}>
-                            {room.badge || (room.hourly ? 'Flexible hourly stay' : 'Signature suite')}
+                            {room.badge || 'Flexible hourly stay'}
                           </span>
                         )}
                         <span className={s.roomIndex}>{String(index + 1).padStart(2, '0')}</span>
@@ -542,11 +541,11 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
 
                       {room.amenities.length > 0 && (
                         <ul className={s.amenities}>
-                          {room.amenities.slice(0, isFeatured ? 6 : 4).map((amenity) => (
+                          {room.amenities.slice(0, 4).map((amenity) => (
                             <li key={amenity}>{amenity}</li>
                           ))}
-                          {room.amenities.length > (isFeatured ? 6 : 4) && (
-                            <li>+{room.amenities.length - (isFeatured ? 6 : 4)} more</li>
+                          {room.amenities.length > 4 && (
+                            <li>+{room.amenities.length - 4} more</li>
                           )}
                         </ul>
                       )}

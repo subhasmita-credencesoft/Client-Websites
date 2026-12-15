@@ -107,6 +107,227 @@
   font-weight: 600;
 }
 
+.roomGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(16px, 2vw, 26px);
+}
+
+.roomCardWrap { min-width: 0; height: 100%; }
+
+.roomCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(43, 32, 36, .09);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 16px 42px rgba(45, 29, 31, .08);
+  transition: transform .35s $out, box-shadow .35s $out;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 24px 54px rgba(45, 29, 31, .15);
+  }
+
+  &:hover .cardPhoto { transform: scale(1.045); }
+}
+
+.cardMedia {
+  position: relative;
+  height: clamp(210px, 20vw, 285px);
+  overflow: hidden;
+  background: #32252b;
+}
+
+.cardPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .8s $out;
+}
+
+.cardShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 10, 13, .24), transparent 38%, rgba(15, 10, 13, .72));
+  pointer-events: none;
+}
+
+.cardPrice,
+.cardBadge {
+  position: absolute;
+  top: 14px;
+  z-index: 1;
+  max-width: calc(50% - 20px);
+  overflow: hidden;
+  padding: 7px 11px;
+  border-radius: 999px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cardPrice {
+  left: 14px;
+  color: $ink;
+  background: rgba(255, 255, 255, .95);
+  backdrop-filter: blur(10px);
+
+  strong { font-size: 13px; }
+  small { font-size: 10px; font-weight: 500; }
+}
+
+.cardBadge {
+  right: 14px;
+  color: #fff;
+  background: rgba(41, 31, 36, .72);
+  backdrop-filter: blur(10px);
+}
+
+.cardImageTitle {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  z-index: 1;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .32);
+
+  small {
+    display: block;
+    margin-bottom: 5px;
+    color: rgba(255, 255, 255, .82);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    font-family: $font-serif;
+    font-size: clamp(23px, 2vw, 31px);
+    font-weight: 400;
+    line-height: 1.08;
+  }
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(16px, 1.8vw, 23px);
+}
+
+.cardSummary {
+  display: -webkit-box;
+  min-height: 3.15em;
+  overflow: hidden;
+  color: $ink-muted;
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.cardFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+
+  span {
+    padding: 6px 9px;
+    border: 1px solid rgba(43, 32, 36, .1);
+    border-radius: 999px;
+    color: $ink-muted;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .openStatus { color: #246844; background: #f0f8f2; }
+  .closedStatus { color: #934b40; background: #fff3f0; }
+}
+
+.cardAmenities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin-top: 14px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: $ink-muted;
+    font-size: 10.5px;
+    line-height: 1.35;
+
+    svg { flex: none; color: $green; }
+  }
+}
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.cardDetails,
+.cardBook {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+
+  &:hover { transform: translateY(-2px); }
+}
+
+.cardDetails { color: $ink; border: 1px solid rgba(43, 32, 36, .14); }
+.cardBook { color: #fff; background: $ink; }
+
+.skeletonCard {
+  overflow: hidden;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 16px 42px rgba(45, 29, 31, .07);
+}
+
+.skeletonImage,
+.skeletonBody span {
+  background: linear-gradient(90deg, #efe2d9 25%, #f9efe9 50%, #efe2d9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonImage { height: clamp(210px, 20vw, 285px); }
+.skeletonBody { display: grid; gap: 12px; padding: 20px; }
+.skeletonBody span { height: 13px; border-radius: 8px; }
+.skeletonBody span:last-child { width: 65%; }
+
+@include tablet {
+  .roomGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@include mobile {
+  .roomGrid { grid-template-columns: minmax(0, 1fr); }
+  .cardMedia { height: clamp(220px, 65vw, 320px); }
+  .cardBody { padding: 18px; }
+}
+
 // ───────── Skeleton ─────────
 .skeletonStage {
   display: grid;

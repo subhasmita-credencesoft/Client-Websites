@@ -9,9 +9,8 @@ import { addDaysKey, fmtShort, nightsBetween, todayKey } from '@/lib/dates';
 import { fetchHotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
 import { getRoomPhotos } from '@/lib/roomPhotos';
 import { cx, formatINR } from '@/lib/utils';
-import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, PinIcon, PhoneIcon } from '@/components/ui/Icons';
+import { ArrowRightIcon, CheckIcon, PinIcon, PhoneIcon } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
-import { Tilt3D } from '@/components/ui/Tilt3D';
 import s from './HomeRoomsShowcase.module.scss';
 
 interface ShowcaseFallback {
@@ -108,8 +107,6 @@ export function HomeRoomsShowcase() {
   const [rooms, setRooms] = useState<HotelMateRoom[]>([]);
   const [loading, setLoading] = useState(true);
   const [liveError, setLiveError] = useState(false);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [photoIdx, setPhotoIdx] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -118,8 +115,6 @@ export function HomeRoomsShowcase() {
     fetchHotelMateAvailability({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, controller.signal, selectedProperty.hotelmatePropertyId)
       .then((res) => {
         setRooms(res.rooms);
-        setActiveIdx(0);
-        setPhotoIdx(0);
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === 'AbortError') return;
@@ -134,13 +129,6 @@ export function HomeRoomsShowcase() {
   const fallbackRooms = useMemo(() => toFallbackRooms(), []);
   const usingFallback = airportSelected && !loading && (liveError || rooms.length === 0);
   const list = usingFallback ? fallbackRooms : rooms;
-  const safeIdx = Math.min(activeIdx, Math.max(0, list.length - 1));
-  const activeRoom = list[safeIdx] ?? fallbackRooms[0];
-
-  const photos = useMemo(() => getRoomPhotos(activeRoom, selectedProperty.slug), [activeRoom, selectedProperty.slug]);
-  const safePhotoIdx = photoIdx % photos.length;
-  const currentPhoto = photos[safePhotoIdx] ?? photos[0];
-  const soldOut = (activeRoom.available !== null && activeRoom.available < booking.roomCount) || activeRoom.availabilityStatus === 'Closed';
 
   const bookUrl = bookingEngineLink({
     fromDate,
@@ -148,21 +136,6 @@ export function HomeRoomsShowcase() {
     noOfRooms: booking.roomCount,
     noOfPersons: booking.guests,
   }, selectedProperty.slug);
-
-  const detailQuery = new URLSearchParams({
-    id: String(activeRoom.id),
-    property: selectedProperty.slug,
-    fromDate,
-    toDate,
-    noOfRooms: String(booking.roomCount),
-    noOfPersons: String(booking.guests),
-  });
-  const detailHref = usingFallback ? `/rooms/?property=${selectedProperty.slug}` : `/room/?${detailQuery.toString()}`;
-
-  const selectRoom = (idx: number) => {
-    setActiveIdx(idx);
-    setPhotoIdx(0);
-  };
 
   return (
     <section id="rooms" className={s.section} aria-labelledby="home-rooms-title">
@@ -201,13 +174,13 @@ export function HomeRoomsShowcase() {
         </Reveal>
 
         {loading ? (
-          <div className={s.skeletonStage} role="status" aria-label="Loading signature rooms">
-            <div className={s.skeletonSpotlight} />
-            <div className={s.skeletonList}>
-              <span />
-              <span />
-              <span />
-            </div>
+          <div className={s.roomGrid} role="status" aria-label="Loading rooms">
+            {[0, 1, 2].map((item) => (
+              <article key={item} className={s.skeletonCard}>
+                <div className={s.skeletonImage} />
+                <div className={s.skeletonBody}><span /><span /><span /></div>
+              </article>
+            ))}
           </div>
         ) : !airportSelected && (liveError || rooms.length === 0) ? (
           <Reveal delay={80}>
@@ -223,221 +196,71 @@ export function HomeRoomsShowcase() {
             </div>
           </Reveal>
         ) : (
-          <Reveal delay={80}>
-            <div className={s.stage}>
-              {/* Left: Editorial Featured Room Spotlight */}
-              <Tilt3D maxTilt={2} className={s.tiltSlot}>
-              <article className={s.spotlight}>
-                <div className={s.media}>
-                  <img
-                    key={`${activeRoom.id}-${currentPhoto.url}`}
-                    src={currentPhoto.url}
-                    alt={currentPhoto.description || activeRoom.name}
-                    className={cx(s.photo, s.photoActive)}
-                    onError={(event) => {
-                      const imgEl = event.currentTarget;
-                      if (imgEl.dataset.fallbackApplied) return;
-                      imgEl.dataset.fallbackApplied = '1';
-                      imgEl.src = currentPhoto.fallback;
-                    }}
-                  />
-                  <div className={s.mediaShade} aria-hidden="true" />
+          <div className={s.roomGrid}>
+            {list.map((room, index) => {
+              const photo = getRoomPhotos(room, selectedProperty.slug)[0];
+              const soldOut = (room.available !== null && room.available < booking.roomCount) || room.availabilityStatus === 'Closed';
+              const detailQuery = new URLSearchParams({
+                id: String(room.id),
+                property: selectedProperty.slug,
+                fromDate,
+                toDate,
+                noOfRooms: String(booking.roomCount),
+                noOfPersons: String(booking.guests),
+              });
+              const detailsUrl = usingFallback ? `/rooms/?property=${selectedProperty.slug}` : `/room/?${detailQuery.toString()}`;
 
-                  <div className={s.mediaTop}>
-                    <span className={s.pricePill}>
-                      {activeRoom.price !== null ? (
-                        <>
-                          From <strong>{formatINR(activeRoom.price)}</strong> / night
-                        </>
-                      ) : (
-                        'Direct BookOne rates'
-                      )}
-                    </span>
-                    <span className={cx(s.availPill, soldOut ? s.availClosed : s.availOpen)}>
-                      <i aria-hidden="true" />
-                      {soldOut ? 'Sold out for dates' : activeRoom.available !== null ? `${activeRoom.available} available` : 'Available'}
-                    </span>
-                  </div>
-
-                  {photos.length > 1 && (
-                    <div className={s.photoNav}>
-                      <button
-                        type="button"
-                        aria-label="Previous room photo"
-                        onClick={() => setPhotoIdx((p) => (p - 1 + photos.length) % photos.length)}
-                      >
-                        <ChevronLeftIcon size={16} />
-                      </button>
-                      <span>{safePhotoIdx + 1} / {photos.length}</span>
-                      <button
-                        type="button"
-                        aria-label="Next room photo"
-                        onClick={() => setPhotoIdx((p) => (p + 1) % photos.length)}
-                      >
-                        <ChevronRightIcon size={16} />
-                      </button>
+              return (
+                <Reveal key={room.id} delay={index * 70} className={s.roomCardWrap}>
+                  <article className={s.roomCard}>
+                    <div className={s.cardMedia}>
+                      <img
+                        src={photo.url}
+                        alt={photo.description || `${room.name} at ${selectedProperty.name}`}
+                        className={s.cardPhoto}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        onError={(event) => {
+                          const image = event.currentTarget;
+                          if (image.dataset.fallbackApplied) return;
+                          image.dataset.fallbackApplied = '1';
+                          image.src = photo.fallback;
+                        }}
+                      />
+                      <div className={s.cardShade} aria-hidden="true" />
+                      <span className={s.cardPrice}>
+                        {room.price !== null ? <><strong>{formatINR(room.price)}</strong><small> / night</small></> : 'View live rates'}
+                      </span>
+                      <span className={s.cardBadge}>{room.badge || `${selectedProperty.short} · ${String(index + 1).padStart(2, '0')}`}</span>
+                      <div className={s.cardImageTitle}>
+                        <small>{room.businessProductName || selectedProperty.area}</small>
+                        <h3>{room.name}</h3>
+                      </div>
                     </div>
-                  )}
 
-                  <div className={s.mediaCaption}>
-                    <span className={s.counterBadge}>
-                      {String(safeIdx + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}
-                    </span>
-                    <p>{activeRoom.businessProductName || `${selectedProperty.name} rooms`}</p>
-                    <h3>{activeRoom.name}</h3>
-                  </div>
-                </div>
-
-                {photos.length > 1 && (
-                  <div className={s.thumbStrip} aria-label={`${activeRoom.name} photo gallery`}>
-                    {photos.map((photo, idx) => (
-                      <button
-                        key={`${activeRoom.id}-thumb-${photo.url}-${idx}`}
-                        type="button"
-                        className={cx(s.thumbBtn, idx === safePhotoIdx && s.thumbBtnActive)}
-                        aria-label={`View photo ${idx + 1} of ${activeRoom.name}`}
-                        aria-pressed={idx === safePhotoIdx}
-                        onClick={() => setPhotoIdx(idx)}
-                      >
-                        <img
-                          src={photo.url}
-                          alt=""
-                          loading="lazy"
-                          onError={(event) => {
-                            const imgEl = event.currentTarget;
-                            if (imgEl.dataset.fallbackApplied) return;
-                            imgEl.dataset.fallbackApplied = '1';
-                            imgEl.src = photo.fallback;
-                          }}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <div className={s.spotlightBody}>
-                  <p className={s.summary}>
-                    {activeRoom.summary || activeRoom.description || `Comfortable stay in the ${activeRoom.name} at ${selectedProperty.name}.`}
-                  </p>
-
-                  <div className={s.specs}>
-                    <span>
-                      Sleeps {activeRoom.minimumOccupancy}
-                      {activeRoom.maximumOccupancy && activeRoom.maximumOccupancy !== activeRoom.minimumOccupancy
-                        ? `–${activeRoom.maximumOccupancy}`
-                        : ''} guests
-                    </span>
-                    {activeRoom.roomSize !== null && <span>{activeRoom.roomSize}</span>}
-                    {activeRoom.minimumLengthOfStay !== null && (
-                      <span>Min. {activeRoom.minimumLengthOfStay} night{activeRoom.minimumLengthOfStay === 1 ? '' : 's'}</span>
-                    )}
-                    {activeRoom.hourly && <span>Flexible hourly stay</span>}
-                  </div>
-
-                  {activeRoom.amenities.length > 0 && (
-                    <ul className={s.amenities}>
-                      {activeRoom.amenities.slice(0, 4).map((amenity) => (
-                        <li key={amenity}>
-                          <CheckIcon size={13} /> {amenity}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-
-                  <div className={s.ctaRow}>
-                    <Link href={detailHref} className={s.ghostBtn}>
-                      {usingFallback ? 'Browse room catalog' : 'Inspect suite & plans'} <ArrowRightIcon size={14} />
-                    </Link>
-                    <a href={bookUrl} target="_blank" rel="noopener noreferrer" className={s.primaryBtn} aria-label={`Reserve at ${selectedProperty.name}`}>
-                      {soldOut ? 'Check other dates' : 'Reserve direct'}
-                    </a>
-                  </div>
-                </div>
-              </article>
-              </Tilt3D>
-
-              {/* Right: Tactile Editorial Room Selector */}
-              <div className={s.rail} role="listbox" aria-label="Select a room category to preview">
-                <div className={s.railHeader}>
-                  <span>Select category</span>
-                  <small>{list.length} option{list.length === 1 ? '' : 's'}</small>
-                </div>
-
-                <div className={s.railList}>
-                  {list.map((room, idx) => {
-                    const selected = idx === safeIdx;
-                    const thumbPhoto = getRoomPhotos(room, selectedProperty.slug)[0];
-                    return (
-                      <button
-                        key={room.id}
-                        type="button"
-                        role="option"
-                        aria-selected={selected}
-                        className={cx(s.railItem, selected && s.railItemActive)}
-                        onClick={() => selectRoom(idx)}
-                      >
-                        <span className={s.railThumb}>
-                          <img
-                            src={thumbPhoto.url}
-                            alt=""
-                            loading="lazy"
-                            onError={(event) => {
-                              const imgEl = event.currentTarget;
-                              if (imgEl.dataset.fallbackApplied) return;
-                              imgEl.dataset.fallbackApplied = '1';
-                              imgEl.src = thumbPhoto.fallback;
-                            }}
-                          />
-                        </span>
-                        <span className={s.railMeta}>
-                          <small className={s.railNo}>{String(idx + 1).padStart(2, '0')}</small>
-                          <strong>{room.name}</strong>
-                          <span className={s.railSub}>
-                            Sleeps {room.minimumOccupancy}
-                            {room.maximumOccupancy && room.maximumOccupancy !== room.minimumOccupancy
-                              ? `–${room.maximumOccupancy}`
-                              : ''}
-                            {room.hourly ? ' · Hourly' : ''}
-                          </span>
-                        </span>
-                        <span className={s.railPrice}>
-                          {room.price !== null ? (
-                            <>
-                              <strong>{formatINR(room.price)}</strong>
-                              <small>/night</small>
-                            </>
-                          ) : (
-                            <small>View</small>
-                          )}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Premium SUM Hospital Callout */}
-                {airportSelected && <Tilt3D maxTilt={3}>
-                <div className={s.premiumCard}>
-                  <div className={s.premiumThumb} style={{ backgroundImage: bg('propPremium', 800) }} />
-                  <div className={s.premiumInfo}>
-                    <p className={s.premiumKicker}><PinIcon size={12} /> Shampur · Near SUM Hospital</p>
-                    <h4>{PROPERTIES[1].name}</h4>
-                    <p>{PROPERTIES[1].about} Check-in {PROPERTIES[1].checkIn}; check-out {PROPERTIES[1].checkOut}.</p>
-                    <a href={PROPERTIES[1].phoneHref}>
-                      <PhoneIcon size={14} /> Call {PROPERTIES[1].phone}
-                    </a>
-                    <Link href={`/rooms/?property=${PROPERTIES[1].slug}`}>
-                      View this hotel and switch properties <ArrowRightIcon size={14} />
-                    </Link>
-                    <button type="button" onClick={() => booking.setProperty(PROPERTIES[1].slug)}>
-                      Show Premium rooms on this page <ArrowRightIcon size={14} />
-                    </button>
-                  </div>
-                </div>
-                </Tilt3D>}
-              </div>
-            </div>
-          </Reveal>
+                    <div className={s.cardBody}>
+                      <p className={s.cardSummary}>
+                        {room.summary || room.description || `A comfortable ${room.name.toLowerCase()} at ${selectedProperty.name}.`}
+                      </p>
+                      <div className={s.cardFacts}>
+                        <span>Sleeps {room.minimumOccupancy}{room.maximumOccupancy && room.maximumOccupancy !== room.minimumOccupancy ? `–${room.maximumOccupancy}` : ''}</span>
+                        {room.roomSize !== null && <span>{room.roomSize}</span>}
+                        <span className={soldOut ? s.closedStatus : s.openStatus}>{soldOut ? 'Unavailable for these dates' : room.available !== null ? `${room.available} available` : 'Availability on request'}</span>
+                      </div>
+                      {room.amenities.length > 0 && (
+                        <ul className={s.cardAmenities}>
+                          {room.amenities.slice(0, 3).map((amenity) => <li key={amenity}><CheckIcon size={12} /> {amenity}</li>)}
+                        </ul>
+                      )}
+                      <div className={s.cardActions}>
+                        <Link href={detailsUrl} className={s.cardDetails}>View details <ArrowRightIcon size={14} /></Link>
+                        <a href={bookUrl} target="_blank" rel="noopener noreferrer" className={s.cardBook}>{soldOut ? 'Check dates' : 'Book now'}</a>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
         )}
       </div>
     </section>
