@@ -1,8 +1,9 @@
 'use client';
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { addDaysKey, nightsBetween, todayKey } from '@/lib/dates';
 import { PROPERTIES } from '@/data/site';
+const PROPERTY_STORAGE_KEY = 'greenstar-selected-property';
 export const MAX_ADULTS = 6;
 export const MAX_CHILDREN = 4;
 export const MAX_ROOMS = 10;
@@ -37,6 +38,15 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   const [roomCount, setRoomCountState] = useState(1);
   const [propertySlug, setPropertySlug] = useState(PROPERTIES[0].slug);
 
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('property');
+    const saved = window.localStorage.getItem(PROPERTY_STORAGE_KEY);
+    const initial = requested && PROPERTIES.some((property) => property.slug === requested)
+      ? requested
+      : saved;
+    if (initial && PROPERTIES.some((property) => property.slug === initial)) setPropertySlug(initial);
+  }, []);
+
   const setDates = useCallback((i: string | null, o: string | null) => {
     setCheckIn(i);
     setCheckOut(o);
@@ -55,7 +65,10 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   }, []);
 
   const setProperty = useCallback((slug: string) => {
-    if (PROPERTIES.some((property) => property.slug === slug)) setPropertySlug(slug);
+    if (PROPERTIES.some((property) => property.slug === slug)) {
+      setPropertySlug(slug);
+      window.localStorage.setItem(PROPERTY_STORAGE_KEY, slug);
+    }
   }, []);
 
   const value = useMemo<BookingApi>(() => {

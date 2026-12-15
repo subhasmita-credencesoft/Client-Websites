@@ -30,6 +30,7 @@
     .links,
     .host,
     .book,
+    .propertySwitch,
     .where,
     .divider {
       opacity: 0;
@@ -147,6 +148,37 @@
 
 .right {
   gap: 12px;
+}
+
+.propertySwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.propertyOption {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.propertyOptionActive {
+  color: #fff;
+  background: $ink;
+
+  .nav:not(.solid) & {
+    color: $ink;
+    background: #fff;
+  }
 }
 
 .host {
@@ -277,6 +309,9 @@
     gap: 8px;
   }
 
+  .propertySwitch { gap: 1px; padding: 2px; }
+  .propertyOption { min-height: 28px; padding: 0 7px; font-size: 10px; }
+
   .book {
     height: 36px;
     padding: 0 14px;
@@ -296,6 +331,8 @@
 }
 
 @media (max-width: 360px) {
+  .propertyOption { padding: 0 5px; font-size: 9px; }
+
   .avatar {
     display: none;
   }
