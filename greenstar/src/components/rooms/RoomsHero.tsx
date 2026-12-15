@@ -88,6 +88,8 @@ export function RoomsHero() {
     toDate,
     noOfRooms: booking.roomCount,
     noOfPersons: booking.guests,
+    noOfAdults: booking.adults,
+    noOfChildren: booking.children,
   }, selectedProperty.slug);
 
   const scrollToRooms = () => {

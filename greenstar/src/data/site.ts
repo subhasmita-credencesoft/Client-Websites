@@ -105,17 +105,32 @@ export interface BookingSearchParams {
   toDate: string;
   noOfRooms: number;
   noOfPersons: number;
+  noOfAdults?: number;
+  noOfChildren?: number;
 }
 
-/** Keep the BookOne entry URL and carry the same search values used by HotelMate. */
+/** Build a BookOne deep link; HotelMate availability uses the separate fromDate/noOf* API schema. */
 export function bookingEngineLink(params?: BookingSearchParams, propertySlug = PROPERTIES[0].slug): string {
   const property = PROPERTIES.find((item) => item.slug === propertySlug) ?? PROPERTIES[0];
   const url = new URL(property.bookingEngineUrl);
   if (params) {
-    url.searchParams.set('fromDate', params.fromDate);
-    url.searchParams.set('toDate', params.toDate);
-    url.searchParams.set('noOfRooms', String(params.noOfRooms));
-    url.searchParams.set('noOfPersons', String(params.noOfPersons));
+    const [year, month, day] = params.fromDate.split('-');
+    const start = Date.parse(`${params.fromDate}T00:00:00Z`);
+    const end = Date.parse(`${params.toDate}T00:00:00Z`);
+    const nights = Number.isFinite(start) && Number.isFinite(end) && end > start
+      ? Math.round((end - start) / 86400000)
+      : 1;
+    const adults = params.noOfAdults ?? params.noOfPersons;
+    const children = params.noOfChildren ?? Math.max(0, params.noOfPersons - adults);
+
+    url.searchParams.set('checkinDay', day ?? '');
+    url.searchParams.set('checkinMonth', month ?? '');
+    url.searchParams.set('checkinYear', year ?? '');
+    url.searchParams.set('nights', String(nights));
+    url.searchParams.set('numRooms', String(params.noOfRooms));
+    url.searchParams.set('numGuests', String(params.noOfPersons));
+    url.searchParams.set('numAdults', String(adults));
+    url.searchParams.set('Children', String(children));
   }
   return url.toString();
 }

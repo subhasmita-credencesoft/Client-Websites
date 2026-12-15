@@ -19,6 +19,8 @@ export function Navbar() {
     toDate: booking.effectiveOut,
     noOfRooms: booking.roomCount,
     noOfPersons: booking.guests,
+    noOfAdults: booking.adults,
+    noOfChildren: booking.children,
   }, selectedProperty.slug);
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);

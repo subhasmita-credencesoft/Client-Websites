@@ -18,7 +18,7 @@ interface Props {
 export function MenuOverlay({ open, onClose }: Props) {
   const booking = useBooking();
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
-  const bookingUrl = bookingEngineLink({ fromDate: booking.effectiveIn, toDate: booking.effectiveOut, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, selectedProperty.slug);
+  const bookingUrl = bookingEngineLink({ fromDate: booking.effectiveIn, toDate: booking.effectiveOut, noOfRooms: booking.roomCount, noOfPersons: booking.guests, noOfAdults: booking.adults, noOfChildren: booking.children }, selectedProperty.slug);
   const pathname = usePathname();
   return (
     <div id="site-menu" className={cx(s.menu, open && s.open)} aria-hidden={!open}>

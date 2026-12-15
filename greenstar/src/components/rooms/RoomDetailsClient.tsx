@@ -143,7 +143,16 @@ export function RoomDetailsClient() {
   const safeGalleryIdx = imageIndex % galleryImages.length;
   const currentHeroPhoto = galleryImages[safeGalleryIdx] ?? galleryImages[0];
   const selectedAlt = currentHeroPhoto?.description || room?.name || `${selectedProperty.name} guest room`;
-  const bookUrl = search ? bookingEngineLink(search, selectedProperty.slug) : bookingEngineLink(undefined, selectedProperty.slug);
+  const bookUrl = bookingEngineLink({
+    ...(search ?? {
+      fromDate: booking.effectiveIn,
+      toDate: booking.effectiveOut,
+      noOfRooms: booking.roomCount,
+      noOfPersons: booking.guests,
+    }),
+    noOfAdults: booking.adults,
+    noOfChildren: booking.children,
+  }, selectedProperty.slug);
   const roomSoldOut = room && ((room.available !== null && room.available < (search?.noOfRooms ?? 1)) || room.availabilityStatus?.toLowerCase() === 'closed');
   const heroTitle = room?.name ?? (loading ? 'Loading your room' : 'Explore our rooms');
   const titleWords = heroTitle.split(' ');

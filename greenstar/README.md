@@ -22,6 +22,7 @@ All hotel and room photos used by the site are included in `public/images`. To r
 - Both hotel room lists, date-specific rates, inventory, descriptions, capacities, amenities, and rate plans are fetched directly from HotelMate in the browser.
 - The Airport Road property uses HotelMate id `424`; The Greenstar Inn Premium uses id `425`. The matching endpoints are `https://api.thehotelmate.co/api/thm/checkAvailability/424` and `https://api.thehotelmate.co/api/thm/checkAvailability/425`. HotelMate must allow requests from the website domain (CORS).
 - Search fields passed to HotelMate are `fromDate`, `toDate`, `noOfRooms`, and `noOfPersons`.
+- BookOne uses its own deep-link fields: `checkinDay`, `checkinMonth`, `checkinYear`, `nights`, `numRooms`, `numGuests`, `numAdults`, and `Children`. Do not pass HotelMate API field names to the booking engine.
 - Airport Road Book Now opens [its BookOne engine](https://bookone.io/the-green-star-inn-airport-rd?bookingEngine=true).
 - Premium Book Now opens [its BookOne engine](https://bookone.io/the-greenstar-inn-premium?bookingEngine=true).
 

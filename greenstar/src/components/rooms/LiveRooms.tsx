@@ -207,7 +207,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
   }, [loading, reducedMotion, selectedProperty.slug, visibleRooms]);
 
   const hasHourly = useMemo(() => allRooms.some((r) => r.hourly || r.dayTrip), [allRooms]);
-  const bookUrl = bookingEngineLink({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, selectedProperty.slug);
+  const bookUrl = bookingEngineLink({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests, noOfAdults: booking.adults, noOfChildren: booking.children }, selectedProperty.slug);
   const airportProperty = PROPERTIES[0];
   const premiumProperty = PROPERTIES[1];
 

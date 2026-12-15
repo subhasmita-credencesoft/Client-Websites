@@ -16,6 +16,8 @@ export function CtaBand() {
     toDate: booking.effectiveOut,
     noOfRooms: booking.roomCount,
     noOfPersons: booking.guests,
+    noOfAdults: booking.adults,
+    noOfChildren: booking.children,
   }, selectedProperty.slug);
   return (
     <section className={s.section}>

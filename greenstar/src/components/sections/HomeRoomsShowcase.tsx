@@ -156,6 +156,8 @@ export function HomeRoomsShowcase() {
     toDate,
     noOfRooms: booking.roomCount,
     noOfPersons: booking.guests,
+    noOfAdults: booking.adults,
+    noOfChildren: booking.children,
   }, selectedProperty.slug);
 
   return (

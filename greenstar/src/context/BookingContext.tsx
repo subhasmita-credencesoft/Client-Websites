@@ -8,6 +8,12 @@ export const MAX_ADULTS = 6;
 export const MAX_CHILDREN = 4;
 export const MAX_ROOMS = 10;
 
+function validDateKey(value: string | null): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 interface BookingApi {
   propertySlug: string;
   /** raw selection from the search bar (null = not chosen yet) */
@@ -39,13 +45,33 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   const [propertySlug, setPropertySlug] = useState(PROPERTIES[0].slug);
 
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get('property');
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('property');
     let saved: string | null = null;
     try { saved = window.localStorage.getItem(PROPERTY_STORAGE_KEY); } catch { /* Storage can be disabled in private browsing. */ }
     const initial = requested && PROPERTIES.some((property) => property.slug === requested)
       ? requested
       : saved;
     if (initial && PROPERTIES.some((property) => property.slug === initial)) setPropertySlug(initial);
+
+    const fromDate = params.get('fromDate');
+    const toDate = params.get('toDate');
+    if (validDateKey(fromDate) && validDateKey(toDate) && toDate > fromDate) {
+      setCheckIn(fromDate);
+      setCheckOut(toDate);
+    }
+
+    const requestedRooms = Number(params.get('noOfRooms'));
+    if (Number.isInteger(requestedRooms) && requestedRooms >= 1) {
+      setRoomCountState(Math.min(MAX_ROOMS, requestedRooms));
+    }
+
+    const requestedPersons = Number(params.get('noOfPersons'));
+    if (Number.isInteger(requestedPersons) && requestedPersons >= 1) {
+      const total = Math.min(MAX_ADULTS + MAX_CHILDREN, requestedPersons);
+      setAdultsState(Math.min(MAX_ADULTS, total));
+      setKids(Math.max(0, total - MAX_ADULTS));
+    }
   }, []);
 
   const setDates = useCallback((i: string | null, o: string | null) => {

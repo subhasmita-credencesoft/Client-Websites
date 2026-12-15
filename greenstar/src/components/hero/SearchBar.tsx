@@ -47,6 +47,8 @@ export function SearchBar({ ready }: { ready: boolean }) {
       toDate: booking.effectiveOut,
       noOfRooms: booking.roomCount,
       noOfPersons: booking.guests,
+      noOfAdults: booking.adults,
+      noOfChildren: booking.children,
     }, selectedProperty.slug);
     window.open(url, '_blank', 'noopener,noreferrer');
   };
