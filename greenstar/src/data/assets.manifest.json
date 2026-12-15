@@ -12,6 +12,7 @@
       "src": "/images/premium-exterior.jpeg",
       "file": "premium-exterior.jpeg"
     },
+    "premiumHeroOpening": { "src": "/images/newimages/1.png", "file": "newimages/1.png" },
     "premiumRoom01": { "src": "/images/premium-room-01.jpeg", "file": "premium-room-01.jpeg" },
     "premiumRoom02": { "src": "/images/premium-room-02.jpeg", "file": "premium-room-02.jpeg" },
     "premiumRoom03": { "src": "/images/premium-room-03.jpg", "file": "premium-room-03.jpg" },
