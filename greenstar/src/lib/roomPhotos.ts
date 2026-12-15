@@ -18,8 +18,13 @@ const ROOM_GALLERY_POOL: Array<{ key: AssetKey; description: string }> = [
   { key: 'propAirport', description: 'The Greenstar Inn, Airport Road' },
 ];
 
-function matchPrimaryKey(room: Pick<HotelMateRoom, 'name' | 'hourly'>): AssetKey {
+function matchPrimaryKey(room: Pick<HotelMateRoom, 'name' | 'hourly'>, isPremium: boolean): AssetKey {
   const lower = room.name.toLowerCase();
+  if (isPremium) {
+    if (lower.includes('suite')) return 'premiumRoom03';
+    if (lower.includes('saver')) return 'premiumRoom02';
+    return 'premiumRoom01';
+  }
   if (room.hourly || lower.includes('hourly')) return 'hotelHourly';
   if (lower.includes('suite')) return 'hotel3';
   if (lower.includes('deluxe')) return 'hotel4';
@@ -33,11 +38,26 @@ function matchPrimaryKey(room: Pick<HotelMateRoom, 'name' | 'hourly'>): AssetKey
  * HotelMate's live photos first, followed by local property/interior photos
  * so every room card and detail page always displays a rich multi-photo gallery.
  */
-export function getRoomPhotos(room: Pick<HotelMateRoom, 'name' | 'hourly' | 'imageUrl' | 'imageDescription' | 'images'>): RoomPhoto[] {
-  const fallbackKey = matchPrimaryKey(room);
+export function getRoomPhotos(
+  room: Pick<HotelMateRoom, 'name' | 'hourly' | 'imageUrl' | 'imageDescription' | 'images'>,
+  propertySlug?: string,
+): RoomPhoto[] {
+  const isPremium = propertySlug === 'the-greenstar-inn-premium';
+  const fallbackKey = matchPrimaryKey(room, isPremium);
   const fallbackUrl = img(fallbackKey, 1200);
   const seen = new Set<string>();
   const out: RoomPhoto[] = [];
+  const galleryPool = isPremium
+    ? [
+      { key: 'premiumRoom01' as const, description: 'Premium guest room' },
+      { key: 'premiumRoom02' as const, description: 'Premium guest room, alternate view' },
+      { key: 'premiumRoom03' as const, description: 'Premium guest room with tea service' },
+      { key: 'premiumReception' as const, description: 'Premium reception' },
+      { key: 'premiumLift' as const, description: 'Premium lobby and lift' },
+      { key: 'premiumHall' as const, description: 'Premium lobby and staircase' },
+      { key: 'propPremium' as const, description: 'The Greenstar Inn Premium exterior' },
+    ]
+    : ROOM_GALLERY_POOL;
 
   const push = (url: string | null | undefined, description: string) => {
     if (!url || seen.has(url)) return;
@@ -54,7 +74,7 @@ export function getRoomPhotos(room: Pick<HotelMateRoom, 'name' | 'hourly' | 'ima
 
   // Always include the matched local room photo and curated interiors
   push(fallbackUrl, `${room.name} · The Greenstar Inn`);
-  for (const entry of ROOM_GALLERY_POOL) {
+  for (const entry of galleryPool) {
     if (out.length >= 6) break;
     push(img(entry.key, 1200), `${room.name} · ${entry.description}`);
   }

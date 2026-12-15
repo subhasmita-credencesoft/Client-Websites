@@ -9,7 +9,7 @@ import s from './EndlessDive.module.scss';
 const TEXTURE_SIZE = 1024;
 const NESTING_DEPTH = 6;
 const DRIFT = 0.085;
-const MAX_SPEED = 3.2;
+const MAX_SPEED = 1.25;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const mod = (value: number, length: number) => ((value % length) + length) % length;
 const isControl = (target: EventTarget | null) => target instanceof Element && !!target.closest('a, button, input, select, textarea, [role="dialog"]');
@@ -58,10 +58,12 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const imagesRef = useRef<CanvasImageSource[]>([]);
+  const photoIndicesRef = useRef<number[]>([]);
   const reducedMotion = useReducedMotion();
   const reducedRef = useRef(reducedMotion);
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(0);
+  const [availableImageIndices, setAvailableImageIndices] = useState<number[]>([]);
   const [paused, setPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [hint, setHint] = useState(true);
@@ -83,33 +85,43 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
 
   useEffect(() => {
     let cancelled = false;
-    const loadedPhotos: HTMLImageElement[] = [];
+    const loadedPhotos: Array<HTMLImageElement | null> = Array.from({ length: HERO_DIVE_IMAGES.length }, () => null);
     let firstShown = false;
 
-    const revealFirst = () => {
+    const revealReady = () => {
       if (cancelled || firstShown) return;
       firstShown = true;
-      if (loadedPhotos.length) {
-        imagesRef.current = [...loadedPhotos];
-      }
       setReady(true);
       onReadyRef.current?.();
     };
 
+    const showPhoto = (index: number) => {
+      const photo = loadedPhotos[index];
+      if (cancelled || !photo) return;
+      imagesRef.current = [photo];
+      photoIndicesRef.current = [index];
+      setAvailableImageIndices([index]);
+      setActive(index);
+      revealReady();
+    };
+
     // Never leave the hero stuck behind the dark loader if an asset stalls
-    const safetyTimer = window.setTimeout(revealFirst, 900);
+    const safetyTimer = window.setTimeout(() => {
+      const firstLoadedIndex = loadedPhotos.findIndex(Boolean);
+      if (firstLoadedIndex >= 0) showPhoto(firstLoadedIndex);
+      else revealReady();
+    }, 900);
 
     const loadRing = async () => {
       await Promise.all(
-        HERO_DIVE_IMAGES.map(async (entry) => {
+        HERO_DIVE_IMAGES.map(async (entry, index) => {
           try {
             const photo = await loadPhoto(img(entry.key, TEXTURE_SIZE));
             if (cancelled) return;
-            loadedPhotos.push(photo);
-            if (!firstShown) {
-              imagesRef.current = [photo];
-              revealFirst();
-            }
+            loadedPhotos[index] = photo;
+            // The opening frame must match the first chapter, regardless of
+            // which image finishes loading first.
+            if (index === 0 && photoIndicesRef.current[0] !== 0) showPhoto(index);
           } catch {
             // Continue with the remaining local hotel photos if one asset is missing.
           }
@@ -117,26 +129,34 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
       );
 
       if (cancelled) return;
-      if (!loadedPhotos.length) {
-        revealFirst();
+      const photoIndices = loadedPhotos.flatMap((photo, index) => photo ? [index] : []);
+      const photos = photoIndices.map((index) => loadedPhotos[index]).filter((photo): photo is HTMLImageElement => photo !== null);
+      if (!photos.length) {
+        revealReady();
         return;
       }
 
+      setAvailableImageIndices(photoIndices);
+      let ring: CanvasImageSource[];
       try {
-        const ring = await makeNestedRing(loadedPhotos);
-        if (cancelled) return;
-        imagesRef.current = ring;
+        ring = await makeNestedRing(photos);
       } catch {
         if (cancelled) return;
-        imagesRef.current = loadedPhotos;
+        ring = photos;
       }
-      revealFirst();
+      if (cancelled) return;
+      // Swap the image list and its source-index map together, so labels never
+      // get one frame ahead of the texture currently on the canvas.
+      photoIndicesRef.current = photoIndices;
+      imagesRef.current = ring;
+      revealReady();
     };
     void loadRing();
     return () => {
       cancelled = true;
       window.clearTimeout(safetyTimer);
       imagesRef.current = [];
+      photoIndicesRef.current = [];
     };
   }, []);
 
@@ -148,6 +168,7 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
     let frame = 0;
     let last = performance.now();
     let lastImageIndex = -1;
+    let lastTextures: CanvasImageSource[] | null = null;
     const render = (now: number) => {
       const elapsed = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
@@ -166,6 +187,10 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
 
       const textures = imagesRef.current;
       if (textures.length) {
+        if (textures !== lastTextures) {
+          lastTextures = textures;
+          lastImageIndex = -1;
+        }
         const target = pausedRef.current || reducedRef.current ? 0 : direction.current * DRIFT;
         const rate = Math.abs(speed.current) > DRIFT ? 1.6 : 0.8;
         speed.current += (target - speed.current) * (1 - Math.exp(-rate * elapsed));
@@ -181,7 +206,7 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
         context.drawImage(image, (width - side) / 2, (height - side) / 2, side, side);
         if (imageIndex !== lastImageIndex) {
           lastImageIndex = imageIndex;
-          setActive(imageIndex);
+          setActive(photoIndicesRef.current[imageIndex] ?? 0);
         }
       }
       frame = requestAnimationFrame(render);
@@ -201,7 +226,20 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
   const onWheel = (event: WheelEvent<HTMLDivElement>) => {
     if (isControl(event.target)) return;
     const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight : 1;
-    push(clamp(event.deltaY * unit, -240, 240) * 0.0022);
+    const delta = clamp(event.deltaY * unit, -85, 85);
+    if (!delta) return;
+    direction.current = delta > 0 ? 1 : -1;
+    position.current += delta / 85;
+    speed.current = DRIFT;
+    setHint(false);
+  };
+
+  const advanceToNext = () => {
+    if (!imagesRef.current.length) return;
+    position.current = Math.floor(position.current) + 1;
+    direction.current = 1;
+    speed.current = DRIFT;
+    setHint(false);
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -270,7 +308,11 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
   }, [reducedMotion]);
 
   const current = HERO_DIVE_IMAGES[active] ?? HERO_DIVE_IMAGES[0];
-  const next = HERO_DIVE_IMAGES[(active + 1) % HERO_DIVE_IMAGES.length];
+  const currentPosition = availableImageIndices.indexOf(active);
+  const nextIndex = availableImageIndices.length > 1
+    ? availableImageIndices[(currentPosition + 1 + availableImageIndices.length) % availableImageIndices.length]
+    : (active + 1) % HERO_DIVE_IMAGES.length;
+  const next = HERO_DIVE_IMAGES[nextIndex] ?? HERO_DIVE_IMAGES[0];
   const chapter = HERO_DIVE_CHAPTERS[current.chapter] ?? HERO_DIVE_CHAPTERS[0];
   const lines = chapter.title.split('\n');
 
@@ -278,7 +320,7 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
     <div
       ref={wrapRef}
       className={`${s.wrap} ${dragging ? s.dragging : ''}`}
-      style={{ backgroundImage: `url("${img('propAirport', 1600)}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+      style={{ backgroundImage: `url("${img(HERO_DIVE_IMAGES[0].key, 1600)}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
       onWheel={onWheel}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -289,7 +331,7 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
       <div className={s.glow} aria-hidden="true" />
       <div className={s.shade} aria-hidden="true" />
 
-      <p className={s.location}>AIRPORT ROAD · BHUBANESWAR, ODISHA</p>
+      <p className={s.location}>THE GREENSTAR INN PREMIUM · BHUBANESWAR, ODISHA</p>
 
       <div className={`${s.copy} ${ready ? s.visible : ''}`}>
         <p className={s.chapter}>{chapter.label}</p>
@@ -306,7 +348,7 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
         <button
           type="button"
           className={s.nextCard}
-          onClick={() => push(1.5)}
+          onClick={advanceToNext}
           aria-label={`Explore next: ${next.title}`}
         >
           <span className={s.nextPhoto} style={{ backgroundImage: `url("${img(next.key, 320)}")` }} />
@@ -315,7 +357,7 @@ export function EndlessDive({ onReady }: { onReady?: () => void }) {
             <strong>{next.title}</strong>
             <em>{next.line}</em>
           </span>
-          <span className={s.arrow} aria-hidden="true">↗</span>
+          <span className={s.arrow} aria-hidden="true">→</span>
         </button>
         <div className={s.stayCard}>
           <strong>2 <small>stays</small></strong>

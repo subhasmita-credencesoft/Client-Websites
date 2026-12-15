@@ -94,7 +94,7 @@ export function RoomDetailsClient() {
   }, [search, roomId, retry, selectedProperty.hotelmatePropertyId]);
 
   const galleryImages = useMemo(() => {
-    if (room) return getRoomPhotos(room);
+    if (room) return getRoomPhotos(room, selectedProperty.slug);
     const cover = img(selectedProperty.slug === PROPERTIES[1].slug ? 'propPremium' : 'propAirport', 1600);
     return [{ url: cover, description: selectedProperty.name, fallback: cover }];
   }, [room, selectedProperty]);

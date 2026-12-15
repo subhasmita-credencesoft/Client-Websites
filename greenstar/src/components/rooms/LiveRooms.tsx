@@ -398,7 +398,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
           <div className={s.grid}>
             {visibleRooms.map((room, index) => {
               const isFeatured = !compact && index === 0 && visibleRooms.length > 1;
-              const photos = getRoomPhotos(room);
+              const photos = getRoomPhotos(room, selectedProperty.slug);
               const activeSlide = (slideMap[room.id] ?? 0) % photos.length;
               const currentPhoto = photos[activeSlide] ?? photos[0];
               const soldOut = (room.available !== null && room.available < booking.roomCount) || room.availabilityStatus === 'Closed';

@@ -137,7 +137,7 @@ export function HomeRoomsShowcase() {
   const safeIdx = Math.min(activeIdx, Math.max(0, list.length - 1));
   const activeRoom = list[safeIdx] ?? fallbackRooms[0];
 
-  const photos = useMemo(() => getRoomPhotos(activeRoom), [activeRoom]);
+  const photos = useMemo(() => getRoomPhotos(activeRoom, selectedProperty.slug), [activeRoom, selectedProperty.slug]);
   const safePhotoIdx = photoIdx % photos.length;
   const currentPhoto = photos[safePhotoIdx] ?? photos[0];
   const soldOut = (activeRoom.available !== null && activeRoom.available < booking.roomCount) || activeRoom.availabilityStatus === 'Closed';
@@ -366,7 +366,7 @@ export function HomeRoomsShowcase() {
                 <div className={s.railList}>
                   {list.map((room, idx) => {
                     const selected = idx === safeIdx;
-                    const thumbPhoto = getRoomPhotos(room)[0];
+                    const thumbPhoto = getRoomPhotos(room, selectedProperty.slug)[0];
                     return (
                       <button
                         key={room.id}

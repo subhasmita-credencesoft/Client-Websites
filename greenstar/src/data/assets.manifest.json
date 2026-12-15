@@ -9,8 +9,17 @@
     "airportPhoto3": { "src": "https://bookonelocal.in/cdn/2022-05-09-185153240-WhatsApp-Image-2022-04-07-at-5.22.10-PM-2-Copy-Copy.jpeg" },
     "airportPhoto4": { "src": "https://bookonelocal.in/cdn/2023-08-31-123248441-pic112.png" },
     "propPremium": {
-      "src": "https://www.thegreenstarinn.com/wp-content/uploads/2025/04/Untitled-design-2025-04-01T120018.059.jpg"
+      "src": "/images/premium-exterior.jpeg",
+      "file": "premium-exterior.jpeg"
     },
+    "premiumRoom01": { "src": "/images/premium-room-01.jpeg", "file": "premium-room-01.jpeg" },
+    "premiumRoom02": { "src": "/images/premium-room-02.jpeg", "file": "premium-room-02.jpeg" },
+    "premiumRoom03": { "src": "/images/premium-room-03.jpg", "file": "premium-room-03.jpg" },
+    "premiumReception": { "src": "/images/premium-reception.jpeg", "file": "premium-reception.jpeg" },
+    "premiumLift": { "src": "/images/premium-lobby-lift.jpeg", "file": "premium-lobby-lift.jpeg" },
+    "premiumHall": { "src": "/images/premium-lobby-stairs.jpeg", "file": "premium-lobby-stairs.jpeg" },
+    "skyLanternDay": { "src": "/images/sky-lantern-day.jpeg", "file": "sky-lantern-day.jpeg" },
+    "skyLanternEvening": { "src": "/images/sky-lantern-evening.jpg", "file": "sky-lantern-evening.jpg" },
     "hotel1": { "src": "https://bookonelocal.in/cdn/2023-07-24-100359084-pic4.jpg" },
     "hotel2": { "src": "https://bookonelocal.in/cdn/2023-08-03-080809093-pic35.jpg" },
     "hotel3": { "src": "https://bookonelocal.in/cdn/2023-08-03-080956271-pic36.jpg" },

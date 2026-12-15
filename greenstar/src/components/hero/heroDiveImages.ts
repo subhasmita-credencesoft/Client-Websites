@@ -7,21 +7,21 @@ export interface DiveImage {
   chapter: number;
 }
 
-/** Locally bundled Greenstar property photographs; looped into a deep-zoom ring. */
+/** The current Premium photo sequence, shown in this exact order by the scroll hero. */
 export const HERO_DIVE_IMAGES: DiveImage[] = [
-  { key: 'airportPhoto2', title: 'A warm welcome', line: 'The Greenstar Inn · Airport Road', chapter: 0 },
-  { key: 'airportPhoto3', title: 'Settle in', line: 'Comfort for your Bhubaneswar stay', chapter: 0 },
-  { key: 'airportPhoto4', title: 'Room to unwind', line: 'A restful base near the airport', chapter: 0 },
-  { key: 'hotel1', title: 'Stay with ease', line: 'Thoughtful everyday comforts', chapter: 1 },
-  { key: 'hotel2', title: 'Find your pace', line: 'A little room to slow down', chapter: 1 },
-  { key: 'hotel3', title: 'Make yourself at home', line: 'Simple, welcoming spaces', chapter: 1 },
-  { key: 'hotel4', title: 'Choose your location', line: 'Airport Road or near SUM Hospital', chapter: 2 },
-  { key: 'hotelHourly', title: 'Rest between plans', line: 'Flexible stays for your trip', chapter: 2 },
-  { key: 'propPremium', title: 'Explore Bhubaneswar', line: 'The Greenstar Inn Premium · Shampur', chapter: 2 },
+  { key: 'premiumRoom01', title: 'A room to settle into', line: 'Premium guest room | Shampur', chapter: 0 },
+  { key: 'premiumRoom02', title: 'A little more room to unwind', line: 'Another view at The Greenstar Inn Premium', chapter: 0 },
+  { key: 'premiumRoom03', title: 'Comfort, thoughtfully prepared', line: 'Guest room with tea service', chapter: 0 },
+  { key: 'premiumReception', title: 'A warm welcome', line: 'Reception | The Greenstar Inn Premium', chapter: 1 },
+  { key: 'premiumLift', title: 'Arrive with ease', line: 'The Premium lobby', chapter: 1 },
+  { key: 'premiumHall', title: 'Room to find your pace', line: 'The Greenstar Inn Premium | Shampur', chapter: 1 },
+  { key: 'propPremium', title: 'Stay close to what matters', line: 'Durga Madhab Nagar | Bhubaneswar', chapter: 1 },
+  { key: 'skyLanternDay', title: 'Make time for a meal', line: 'Sky Lantern | The Premium hotel', chapter: 2 },
+  { key: 'skyLanternEvening', title: 'Let the evening linger', line: 'An evening at Sky Lantern', chapter: 2 },
 ];
 
 export const HERO_DIVE_CHAPTERS = [
-  { label: '01 · Airport Road', title: 'Arrive.\nFeel at home.' },
-  { label: '02 · A comfortable stay', title: 'Room to rest.\nSpace to reset.' },
-  { label: '03 · Bhubaneswar', title: 'Stay close\nto what matters.' },
+  { label: '01 | The Premium stay', title: 'Room to rest.\nSpace to reset.' },
+  { label: '02 | Thoughtful details', title: 'A warmer welcome.\nA little more ease.' },
+  { label: '03 | Sky Lantern', title: 'Come together.\nStay a little longer.' },
 ];
