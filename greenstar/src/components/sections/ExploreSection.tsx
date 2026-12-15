@@ -8,48 +8,57 @@ import { cx } from '@/lib/utils';
 import s from './ExploreSection.module.scss';
 
 interface Props {
-  /** show only the first N attractions (home page) */
+  /** Show only the first N attractions on the home page. */
   limit?: number;
-  /** link to the full page */
+  /** Link to the full guide. */
   showAll?: boolean;
   title?: string;
 }
 
 export function ExploreSection({ limit, showAll = false, title = 'Explore around Bhubaneswar' }: Props) {
-  const items = limit ? ATTRACTIONS.slice(0, limit) : ATTRACTIONS;
+  const isGuide = !limit;
+  const items = limit
+    ? ATTRACTIONS.slice(0, limit)
+    : ATTRACTIONS.filter((attraction) => attraction.slug !== 'sum-hospital');
+
   return (
-    <section className={s.section} aria-labelledby="explore-title">
+    <section className={cx(s.section, isGuide && s.guide)} aria-labelledby="explore-title">
       <Reveal>
         <div className={s.head}>
           <div>
-            <p className={s.eyebrow}>Where to go</p>
-            <h2 id="explore-title" className={s.title}>
-              {title}
-            </h2>
+            <p className={s.eyebrow}>{isGuide ? 'A local guide' : 'Where to go'}</p>
+            <h2 id="explore-title" className={s.title}>{title}</h2>
           </div>
           {showAll && (
             <Link href="/where-to-go" className={s.more}>
               All places <ArrowRightIcon size={16} />
             </Link>
           )}
+          {isGuide && (
+            <p className={s.intro}>Ancient caves, quiet hilltop views and the coast. Start with a place that fits your day.</p>
+          )}
         </div>
       </Reveal>
 
-      <div className={cx(s.grid, !limit && s.full)}>
-        {items.map((a, i) => (
-          <Reveal key={a.slug} delay={(i % 3) * 90}>
-            <Tilt3D maxTilt={3.5}>
-            <article className={s.card}>
-              <div className={s.photo} style={{ backgroundImage: `url("${img(a.imageKey, a.imageWidth)}")` }} />
-              <div className={s.shade} />
-              <span className={s.badge}>
-                <PinIcon size={12} /> {a.distance}
-              </span>
-              <div className={s.body}>
-                <h3>{a.name}</h3>
-                <p>{a.blurb}</p>
-              </div>
-            </article>
+      <div className={cx(s.grid, isGuide && s.full)}>
+        {items.map((attraction, index) => (
+          <Reveal key={attraction.slug} delay={(index % 3) * 90} className={s.revealCard}>
+            <Tilt3D maxTilt={isGuide ? 2 : 3.5}>
+              <article className={cx(s.card, isGuide && s.editorialCard, isGuide && index === 0 && s.featured)}>
+                <div
+                  className={s.photo}
+                  style={{ backgroundImage: `url("${img(attraction.imageKey, attraction.imageWidth)}")` }}
+                />
+                <div className={s.shade} />
+                <div className={s.cardTop}>
+                  {isGuide && <span className={s.index}>{String(index + 1).padStart(2, '0')} <i>/ {String(items.length).padStart(2, '0')}</i></span>}
+                  <span className={s.badge}><PinIcon size={12} /> {attraction.distance}</span>
+                </div>
+                <div className={s.body}>
+                  <h3>{attraction.name}</h3>
+                  <p>{attraction.blurb}</p>
+                </div>
+              </article>
             </Tilt3D>
           </Reveal>
         ))}

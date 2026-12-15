@@ -63,6 +63,17 @@
   opacity: 0.88;
 }
 
+.ropeShimmer {
+  fill: none;
+  stroke: #fff8e8;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.07 0.93;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  filter: drop-shadow(0 0 5px rgba(255, 229, 183, 0.95));
+}
+
 .waypoint {
   opacity: 0;
   transform-box: fill-box;
@@ -82,6 +93,14 @@
   filter: drop-shadow(0 2px 4px rgba(61, 39, 23, 0.24));
 }
 
+.waypointOrbit {
+  fill: none;
+  stroke: rgba(255, 239, 211, 0.82);
+  stroke-width: 1;
+  stroke-dasharray: 1 4;
+  transform-origin: center;
+}
+
 .waypointCore {
   fill: #94613d;
 }
@@ -97,7 +116,12 @@
 
   .ropeBraid {
     stroke-dashoffset: 0;
-    animation: braid-travel 2.4s linear infinite;
+    animation: braid-travel 3.2s linear infinite;
+  }
+
+  .ropeShimmer {
+    opacity: 0.92;
+    animation: shimmer-travel 3.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 
   .waypoint {
@@ -105,7 +129,11 @@
   }
 
   .waypointPulse {
-    animation: waypoint-pulse 2.1s ease-out infinite;
+    animation: waypoint-pulse 2.8s ease-out infinite;
+  }
+
+  .waypointOrbit {
+    animation: orbit-turn 8s linear infinite;
   }
 }
 
@@ -233,11 +261,21 @@
     animation: none !important;
   }
 
+  .ropeShimmer {
+    stroke-dashoffset: 0;
+    opacity: 0;
+    animation: none !important;
+  }
+
   .waypoint {
     opacity: 1;
   }
 
   .waypointPulse {
+    animation: none;
+  }
+
+  .waypointOrbit {
     animation: none;
   }
 }
@@ -247,6 +285,17 @@
 }
 
 @keyframes waypoint-pulse {
-  0%, 100% { opacity: 0.24; transform: scale(0.82); }
-  50% { opacity: 0.5; transform: scale(1.08); }
+  0%, 100% { opacity: 0.18; transform: scale(0.78); }
+  50% { opacity: 0.58; transform: scale(1.18); }
+}
+
+@keyframes shimmer-travel {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  12% { opacity: 0.92; }
+  72% { opacity: 0.82; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes orbit-turn {
+  to { transform: rotate(360deg); }
 }

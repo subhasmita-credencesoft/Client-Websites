@@ -104,11 +104,13 @@ export function ExperienceRows() {
               <path className={s.ropeShadow} pathLength="1" d={link.path} />
               <path className={s.rope} pathLength="1" d={link.path} />
               <path className={s.ropeBraid} pathLength="1" d={link.path} />
+              <path className={s.ropeShimmer} pathLength="1" d={link.path} style={{ animationDelay: `${index * 0.32}s` }} />
               {link.nodes.map((node, nodeIndex) => (
                 <g key={nodeIndex} className={s.waypoint} transform={`translate(${node.x} ${node.y})`}>
-                  <circle className={s.waypointPulse} r="13" />
+                  <circle className={s.waypointPulse} r="19" />
+                  <circle className={s.waypointOrbit} r="12" />
                   <circle className={s.waypointRing} r="8" />
-                  <circle className={s.waypointCore} r="3" />
+                  <circle className={s.waypointCore} r="3.5" />
                 </g>
               ))}
             </g>
