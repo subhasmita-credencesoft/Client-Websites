@@ -85,7 +85,7 @@ export function Navbar() {
                   aria-pressed={property.slug === selectedProperty.slug}
                   onClick={() => booking.setProperty(property.slug)}
                 >
-                  {property.short}
+                  {property.name}
                 </button>
               ))}
             </div>

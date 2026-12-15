@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { bg } from '@/data/assets';
 import { EXPERIENCES } from '@/data/experiences';
+import { PROPERTIES } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
 import { Parallax } from '@/components/ui/Parallax';
 import { Reveal } from '@/components/ui/Reveal';
@@ -10,6 +12,10 @@ import s from './ExperienceRows.module.scss';
 
 /** Alternating full-width feature rows, one per experience. */
 export function ExperienceRows() {
+  const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
+  const items = isPremium ? EXPERIENCES : EXPERIENCES.filter((item) => item.slug !== 'sky-lantern');
   const sectionRef = useRef<HTMLElement>(null);
   const [trail, setTrail] = useState<{
     width: number;
@@ -80,7 +86,7 @@ export function ExperienceRows() {
       rowObserver?.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [isPremium]);
 
   return (
     <section ref={sectionRef} className={s.section}>
@@ -117,7 +123,7 @@ export function ExperienceRows() {
           ))}
         </svg>
       )}
-      {EXPERIENCES.map((item, i) => (
+      {items.map((item, i) => (
         <article key={item.slug} id={item.slug} data-experience-row data-experience-index={i} className={cx(s.row, i % 2 === 1 && s.flip)}>
           <Reveal className={s.media}>
             <Parallax speed={0.12} className={s.frame}>
@@ -128,7 +134,7 @@ export function ExperienceRows() {
           <Reveal delay={120} className={s.copy}>
             <span className={s.no}>{String(i + 1).padStart(2, '0')}</span>
             <p className={s.tag}>
-              {item.tag} · {item.when}
+              {item.tag} · {isPremium ? item.when : `${item.when.split(' · ')[0]} · check route`}
             </p>
             <h2>{item.title}</h2>
             <p className={s.blurb}>{item.blurb}</p>

@@ -44,6 +44,25 @@
   flex-direction: column;
 }
 
+.book {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  margin-top: 20px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  border-radius: 999px;
+  color: $ink;
+  background: $peach;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.2s ease, transform 0.2s ease;
+
+  &:hover { background: #fff; transform: translateY(-1px); }
+}
+
 .item {
   display: grid;
   grid-template-columns: 34px auto 1fr;

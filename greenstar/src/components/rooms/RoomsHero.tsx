@@ -17,12 +17,18 @@ interface Scene {
   pos: string;
 }
 
-const SCENES: Scene[] = [
+const AIRPORT_SCENES: Scene[] = [
   { key: 'propAirport', label: 'Airport Road', area: '1 km from Airport', pos: '58%' },
   { key: 'hotel1', label: 'Classic Stay', area: 'Air-conditioned comfort', pos: '50%' },
   { key: 'hotel2', label: 'Saver Comfort', area: 'Quiet city rest', pos: '48%' },
   { key: 'hotel3', label: 'Suite Living', area: 'Extra space to unwind', pos: '50%' },
-  { key: 'propPremium', label: 'Premium · Shampur', area: 'Near SUM Hospital', pos: '52%' },
+];
+
+const PREMIUM_SCENES: Scene[] = [
+  { key: 'premiumHeroOpening', label: 'Premium stay', area: 'Near SUM Hospital', pos: '50%' },
+  { key: 'premiumRoom01', label: 'Guest room', area: 'Comfortable room interiors', pos: '50%' },
+  { key: 'premiumRoom02', label: 'Room details', area: 'A second room view', pos: '50%' },
+  { key: 'premiumReception', label: 'Reception', area: 'The Greenstar Inn Premium', pos: '50%' },
 ];
 
 const HEADLINE = 'Rooms made for easy stays';
@@ -31,6 +37,9 @@ const SCENE_MS = 6500;
 export function RoomsHero() {
   const booking = useBooking();
   const reducedMotion = useReducedMotion();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
+  const scenes = isPremium ? PREMIUM_SCENES : AIRPORT_SCENES;
   const heroRef = useRef<HTMLElement>(null);
   const [sceneIndex, setSceneIndex] = useState(0);
   const [guestsDraft, setGuestsDraft] = useState(String(booking.guests));
@@ -42,10 +51,10 @@ export function RoomsHero() {
   useEffect(() => {
     if (reducedMotion) return;
     const id = window.setInterval(() => {
-      setSceneIndex((prev) => (prev + 1) % SCENES.length);
+      setSceneIndex((prev) => (prev + 1) % scenes.length);
     }, SCENE_MS);
     return () => window.clearInterval(id);
-  }, [reducedMotion]);
+  }, [reducedMotion, scenes]);
 
   useEffect(() => {
     const el = heroRef.current;
@@ -74,7 +83,6 @@ export function RoomsHero() {
 
   const fromDate = booking.checkIn ?? todayKey();
   const toDate = booking.checkOut ?? addDaysKey(fromDate, 1);
-  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const bookUrl = bookingEngineLink({
     fromDate,
     toDate,
@@ -88,13 +96,13 @@ export function RoomsHero() {
   };
 
   const words = HEADLINE.split(' ');
-  const activeScene = SCENES[sceneIndex];
+  const activeScene = scenes[sceneIndex] ?? scenes[0];
 
   return (
     <header ref={heroRef} className={s.hero} style={cssVars({ '--px': '0px', '--py': '0px' })}>
       {/* Multi-scene Ken Burns background stage */}
       <div className={s.stage} aria-hidden="true">
-        {SCENES.map((scene, i) => (
+        {scenes.map((scene, i) => (
           <div
             key={scene.key}
             className={cx(s.slide, i === sceneIndex && s.slideActive)}
@@ -116,7 +124,7 @@ export function RoomsHero() {
           <div className={s.copy}>
             <p className={s.eyebrow}>
               <span className={s.pulse} aria-hidden="true" />
-              Live rooms, rates and facilities for both hotels
+              {selectedProperty.name} · Live rooms, rates and facilities
             </p>
 
             <h1 className={s.title} aria-label={HEADLINE}>
@@ -132,26 +140,26 @@ export function RoomsHero() {
             </h1>
 
             <p className={s.lead}>
-              Live room categories, facilities, nightly rates, and rate plans for both Bhubaneswar hotels.
+              Live room categories, facilities, nightly rates, and rate plans for {selectedProperty.name}.
             </p>
 
             <div className={s.badges}>
-              <span><PinIcon size={13} /> 1 km from Airport</span>
-              <span>Free Wi-Fi &amp; Parking</span>
-              <span>In-house Restaurant</span>
-              <span>24/7 Power Backup</span>
+              <span><PinIcon size={13} /> {selectedProperty.area}</span>
+              <span>Check-in {selectedProperty.checkIn}</span>
+              <span>Check-out {selectedProperty.checkOut}</span>
+              <span>{selectedProperty.features.join(' · ')}</span>
             </div>
           </div>
 
           {/* Interactive scene selector */}
           <aside className={s.sceneRail} aria-label="Property gallery scenes">
             <div className={s.sceneMeta}>
-              <small>SCENE {String(sceneIndex + 1).padStart(2, '0')} / {String(SCENES.length).padStart(2, '0')}</small>
+              <small>SCENE {String(sceneIndex + 1).padStart(2, '0')} / {String(scenes.length).padStart(2, '0')}</small>
               <strong>{activeScene.label}</strong>
               <span>{activeScene.area}</span>
             </div>
             <div className={s.sceneList}>
-              {SCENES.map((scene, i) => (
+              {scenes.map((scene, i) => (
                 <button
                   key={scene.key}
                   type="button"

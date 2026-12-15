@@ -14,6 +14,16 @@ export interface GalleryItem {
 
 export const GALLERY_CATEGORIES: Array<'All' | GalleryCategory> = ['All', 'Hotels', 'Around town'];
 
+const PREMIUM_GALLERY_KEYS = new Set<AssetKey>([
+  'propPremium', 'premiumRoom01', 'premiumRoom02', 'premiumRoom03', 'premiumReception',
+  'premiumLift', 'premiumHall', 'skyLanternDay', 'skyLanternEvening',
+]);
+
+export function galleryForProperty(items: GalleryItem[], propertySlug: string): GalleryItem[] {
+  const premium = propertySlug === 'the-greenstar-inn-premium';
+  return items.filter((item) => item.cat === 'Around town' || PREMIUM_GALLERY_KEYS.has(item.key) === premium);
+}
+
 export const GALLERY: GalleryItem[] = [
   { key: 'propPremium', thumbW: 700, fullW: 1400, label: 'The Greenstar Inn Premium exterior', cat: 'Hotels', size: 'wide' },
   { key: 'premiumRoom01', thumbW: 700, fullW: 1400, label: 'Premium guest room', cat: 'Hotels', size: 'wide' },

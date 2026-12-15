@@ -31,7 +31,7 @@ export function LocationSection() {
                   <PinIcon size={16} /> {p.short}
                 </a>
               ))}
-              {PROPERTIES.map((property) => <a key={property.slug} href={property.phoneHref} className={s.secondary}><PhoneIcon size={16} /> {property.short}: {property.phone}</a>)}
+              {PROPERTIES.map((property) => <a key={property.slug} href={property.phoneHref} className={s.secondary}><PhoneIcon size={16} /> {property.name}: {property.phone}</a>)}
             </div>
           </div>
 

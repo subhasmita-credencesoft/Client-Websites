@@ -1,3 +1,7 @@
+'use client';
+
+import { PROPERTIES } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import s from './PlatformRatings.module.scss';
@@ -23,17 +27,20 @@ const RATINGS: Rating[] = [
 ];
 
 export function PlatformRatings() {
+  const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const propertyRatings = RATINGS.filter((rating) => rating.hotel === selectedProperty.name);
   return (
     <section className={s.section} aria-labelledby="platforms-title">
       <SectionHeading
         id="platforms-title"
         eyebrow="Ratings"
-        title="What guests score us"
-        lead="Real scores from the platforms guests use, for both hotels. The Premium hotel scores higher than the original; we show both."
+        title={`Ratings for ${selectedProperty.name}`}
+        lead="Platform scores and review counts shown for the hotel you selected."
       />
 
       <div className={s.grid}>
-        {RATINGS.map((r, i) => (
+        {propertyRatings.map((r, i) => (
           <Reveal key={`${r.name}-${r.hotel}`} delay={(i % 3) * 90}>
             <div className={s.card}>
               <p className={s.name}>

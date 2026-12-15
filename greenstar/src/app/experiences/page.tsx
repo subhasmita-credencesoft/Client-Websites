@@ -20,7 +20,7 @@ export default function ExperiencesPage() {
         position="45%"
         eyebrow="Things to do"
         title="Experience Bhubaneswar"
-        lead="Eight ways to spend your time: sacred, scenic and delicious. Ask the front desk to help you plan any of them."
+        lead="Explore Bhubaneswar’s caves, temples, parks and coast. Ask your selected hotel for current travel routes and dining details."
       />
       <ExperienceRows />
       <StorySection />

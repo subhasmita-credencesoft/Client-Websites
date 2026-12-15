@@ -39,3 +39,10 @@ export const STORY: StoryStep[] = [
   { time: '13:00', title: 'The old city', text: 'Visit the Lingaraj Temple, then explore the temples nearby.', image: 'lingaraj', width: 1400, position: '50%' },
   { time: '19:30', title: 'Dinner at Sky Lantern', text: 'Come back for dinner on the open-air terrace, then rest in an air-conditioned room.', image: 'skyLanternEvening', width: 1400, position: '50%' },
 ];
+
+export const AIRPORT_STORY: StoryStep[] = [
+  { time: '07:00', title: 'An easy start', text: 'Settle in, check your travel plans and confirm any requests with the front desk.', image: 'hotel1', width: 1400, position: '50%' },
+  { time: '09:30', title: 'Into the caves', text: 'Plan a morning at Udayagiri and Khandagiri Caves. Check the route and opening details before you go.', image: 'khandagiri', width: 1400, position: '50%' },
+  { time: '13:00', title: 'The old city', text: 'Visit Lingaraj Temple and explore the nearby historic temples. Check current visitor guidance before you travel.', image: 'lingaraj', width: 1400, position: '50%' },
+  { time: '19:30', title: 'Ease into the evening', text: 'Return to The Greenstar Inn or ask the front desk about nearby dining options.', image: 'hotel1', width: 1400, position: '50%' },
+];

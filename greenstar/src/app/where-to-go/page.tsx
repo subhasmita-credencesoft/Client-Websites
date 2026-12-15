@@ -19,7 +19,7 @@ export default function WhereToGoPage() {
         position="45%"
         eyebrow="Around Bhubaneswar"
         title="Where to go"
-        lead="From the Khandagiri Caves and Lingaraj Temple to Wonderla, Puri and Konark, here is where guests head most. Distances and times are from The Greenstar Inn Premium."
+        lead="Explore the caves, temples, Dhauli, Nandankanan, Wonderla, Puri and Konark. Route details follow your selected hotel; confirm current travel times before setting out."
       />
       <ExploreSection title="Our favourite places" />
       <ParallaxBand

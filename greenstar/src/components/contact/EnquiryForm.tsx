@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { bookingEngineLink, PROPERTIES, SITE, whatsappLink } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
 import { ChatIcon, CheckIcon } from '@/components/ui/Icons';
@@ -26,6 +26,11 @@ export function EnquiryForm() {
     hotel: PROPERTIES.find((property) => property.slug === booking.propertySlug)?.name ?? PROPERTIES[0].name,
   }));
   const [sent, setSent] = useState(false);
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+
+  useEffect(() => {
+    setForm((current) => current.hotel === selectedProperty.name ? current : { ...current, hotel: selectedProperty.name });
+  }, [selectedProperty.name]);
 
   const update =
     (key: keyof FormState) =>
@@ -71,7 +76,11 @@ export function EnquiryForm() {
 
       <label className={s.field}>
         <span>Hotel</span>
-        <select value={form.hotel} onChange={update('hotel')}>
+        <select value={form.hotel} onChange={(event) => {
+          update('hotel')(event);
+          const property = PROPERTIES.find((item) => item.name === event.target.value);
+          if (property) booking.setProperty(property.slug);
+        }}>
           {PROPERTIES.map((p) => (
             <option key={p.slug} value={p.name}>
               {p.name} ({p.short})

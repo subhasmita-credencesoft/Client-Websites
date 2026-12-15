@@ -25,6 +25,7 @@ export default function FaqPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <PageHeader
+        propertyAware
         image="slide3"
         position="40%"
         eyebrow="Good to know"

@@ -16,6 +16,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader
+        propertyAware
         image="slide1"
         position="62%"
         eyebrow="About us"

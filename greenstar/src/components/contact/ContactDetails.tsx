@@ -1,17 +1,23 @@
+'use client';
+
 import { PROPERTIES, SITE } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { ClockIcon, MailIcon, PhoneIcon, PinIcon } from '@/components/ui/Icons';
 import s from './ContactDetails.module.scss';
 
 export function ContactDetails() {
+  const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const orderedProperties = [selectedProperty, ...PROPERTIES.filter((property) => property.slug !== selectedProperty.slug)];
   return (
     <div className={s.wrap}>
-      <a href={SITE.phoneHref} className={s.card}>
+      <a href={selectedProperty.phoneHref} className={s.card}>
         <span className={s.icon}>
           <PhoneIcon size={22} />
         </span>
         <div>
-          <h3>Bookings</h3>
-          <p>{SITE.phone}</p>
+          <h3>{selectedProperty.name} bookings</h3>
+          <p>{selectedProperty.phone}</p>
         </div>
       </a>
 
@@ -25,7 +31,7 @@ export function ContactDetails() {
         </div>
       </a>
 
-      {PROPERTIES.map((p) => (
+      {orderedProperties.map((p) => (
         <a key={p.slug} href={p.mapsUrl} target="_blank" rel="noopener noreferrer" className={s.card}>
           <span className={s.icon}>
             <PinIcon size={22} />

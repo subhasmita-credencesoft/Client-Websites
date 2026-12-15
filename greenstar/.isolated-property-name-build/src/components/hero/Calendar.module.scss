@@ -1,0 +1,119 @@
+@use 'variables' as *;
+
+.card {
+  width: min(322px, calc(100vw - 32px));
+  padding: 18px 20px 14px;
+  color: $ink;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: $shadow-pop;
+  animation: drop 0.35s $out both;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.month {
+  font-family: $font-serif;
+  font-size: 20px;
+}
+
+.nav {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  transition: background 0.25s;
+
+  &:hover:not(:disabled) {
+    background: $peach-3;
+  }
+
+  &:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 34px);
+  justify-content: space-between;
+  row-gap: 2px;
+}
+
+.dow {
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: $ink-light;
+}
+
+.day {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: 9px;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover:not(:disabled):not(.start):not(.end) {
+    background: $peach-3;
+  }
+
+  &:disabled {
+    color: #cbc2c6;
+    cursor: default;
+  }
+
+  &.today:not(.start):not(.end)::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: $orange;
+  }
+
+  // days between check-in and check-out: pale peach band
+  &.range {
+    background: #fbe3d3;
+    border-radius: 0;
+    width: 100%;
+  }
+
+  &.start,
+  &.end {
+    color: #fff;
+    background: #000;
+  }
+}
+
+.hint {
+  margin-top: 10px;
+  font-size: 12px;
+  text-align: center;
+  color: $ink-light;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

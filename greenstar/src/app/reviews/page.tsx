@@ -14,6 +14,7 @@ export default function ReviewsPage() {
   return (
     <>
       <PageHeader
+        propertyAware
         image="slide1"
         position="62%"
         eyebrow="Guest reviews"

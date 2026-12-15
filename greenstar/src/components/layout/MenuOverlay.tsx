@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { bg } from '@/data/assets';
-import { ALL_PAGES, PROPERTIES, SITE } from '@/data/site';
+import { ALL_PAGES, bookingEngineLink, PROPERTIES, SITE } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
 import { PhoneIcon, PinIcon } from '@/components/ui/Icons';
 import s from './MenuOverlay.module.scss';
@@ -15,6 +16,9 @@ interface Props {
 
 /** Full-screen menu that opens with a circular reveal from the menu button. */
 export function MenuOverlay({ open, onClose }: Props) {
+  const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const bookingUrl = bookingEngineLink({ fromDate: booking.effectiveIn, toDate: booking.effectiveOut, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, selectedProperty.slug);
   const pathname = usePathname();
   return (
     <div id="site-menu" className={cx(s.menu, open && s.open)} aria-hidden={!open}>
@@ -34,6 +38,9 @@ export function MenuOverlay({ open, onClose }: Props) {
               <span className={s.blurb}>{page.blurb}</span>
             </Link>
           ))}
+          <a className={s.book} href={bookingUrl} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} onClick={onClose}>
+            Book {selectedProperty.name} <span aria-hidden="true">↗</span>
+          </a>
         </nav>
 
         <aside className={s.side}>

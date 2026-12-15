@@ -1,6 +1,10 @@
+ 'use client';
+
 import Link from 'next/link';
 import { img } from '@/data/assets';
-import { ATTRACTIONS } from '@/data/content';
+import { attractionsForProperty } from '@/data/content';
+import { PROPERTIES } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { Reveal } from '@/components/ui/Reveal';
 import { Tilt3D } from '@/components/ui/Tilt3D';
 import { ArrowRightIcon, PinIcon } from '@/components/ui/Icons';
@@ -16,10 +20,11 @@ interface Props {
 }
 
 export function ExploreSection({ limit, showAll = false, title = 'Explore around Bhubaneswar' }: Props) {
+  const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const isGuide = !limit;
-  const items = limit
-    ? ATTRACTIONS.slice(0, limit)
-    : ATTRACTIONS.filter((attraction) => attraction.slug !== 'sum-hospital');
+  const items = attractionsForProperty(selectedProperty.slug, isGuide || selectedProperty.slug === PROPERTIES[1].slug);
+  const visibleItems = limit ? items.slice(0, limit) : items;
 
   return (
     <section className={cx(s.section, isGuide && s.guide)} aria-labelledby="explore-title">
@@ -35,13 +40,13 @@ export function ExploreSection({ limit, showAll = false, title = 'Explore around
             </Link>
           )}
           {isGuide && (
-            <p className={s.intro}>Ancient caves, quiet hilltop views and the coast. Start with a place that fits your day.</p>
+            <p className={s.intro}>Distances and routes are from {selectedProperty.name}; check current directions before setting out.</p>
           )}
         </div>
       </Reveal>
 
       <div className={cx(s.grid, isGuide && s.full)}>
-        {items.map((attraction, index) => (
+        {visibleItems.map((attraction, index) => (
           <Reveal key={attraction.slug} delay={(index % 3) * 90} className={s.revealCard}>
             <Tilt3D maxTilt={isGuide ? 2 : 3.5}>
               <article className={cx(s.card, isGuide && s.editorialCard, isGuide && index === 0 && s.featured)}>
@@ -51,7 +56,7 @@ export function ExploreSection({ limit, showAll = false, title = 'Explore around
                 />
                 <div className={s.shade} />
                 <div className={s.cardTop}>
-                  {isGuide && <span className={s.index}>{String(index + 1).padStart(2, '0')} <i>/ {String(items.length).padStart(2, '0')}</i></span>}
+                  {isGuide && <span className={s.index}>{String(index + 1).padStart(2, '0')} <i>/ {String(visibleItems.length).padStart(2, '0')}</i></span>}
                   <span className={s.badge}><PinIcon size={12} /> {attraction.distance}</span>
                 </div>
                 <div className={s.body}>

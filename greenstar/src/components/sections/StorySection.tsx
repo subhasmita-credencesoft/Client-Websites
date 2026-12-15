@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { img } from '@/data/assets';
-import { STORY } from '@/data/experiences';
+import { AIRPORT_STORY, STORY } from '@/data/experiences';
+import { PROPERTIES } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { clamp, cx } from '@/lib/utils';
 import s from './StorySection.module.scss';
 
@@ -11,6 +13,9 @@ import s from './StorySection.module.scss';
  * page scrolls through a tall track; each quarter of the track brings the next scene.
  */
 export function StorySection() {
+  const booking = useBooking();
+  const isPremium = booking.propertySlug === PROPERTIES[1].slug;
+  const story = isPremium ? STORY : AIRPORT_STORY;
   const track = useRef<HTMLElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(0);
@@ -25,7 +30,7 @@ export function StorySection() {
       const total = Math.max(1, r.height - window.innerHeight);
       const p = clamp(-r.top / total, 0, 1);
       if (bar.current) bar.current.style.transform = `scaleY(${p})`;
-      setActive(Math.min(STORY.length - 1, Math.floor(p * STORY.length)));
+      setActive(Math.min(story.length - 1, Math.floor(p * story.length)));
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(apply);
@@ -38,12 +43,12 @@ export function StorySection() {
       window.removeEventListener('resize', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [story.length]);
 
   return (
-    <section ref={track} className={s.track} style={{ height: `${STORY.length * 95}vh` }} aria-labelledby="story-title">
+    <section ref={track} className={s.track} style={{ height: `${story.length * 95}vh` }} aria-labelledby="story-title">
       <div className={s.stage}>
-        {STORY.map((step, i) => (
+        {story.map((step, i) => (
           <div
             key={step.time}
             className={cx(s.scene, i === active && s.on)}
@@ -60,7 +65,7 @@ export function StorySection() {
           </h2>
 
           <div className={s.steps}>
-            {STORY.map((step, i) => (
+            {story.map((step, i) => (
               <article key={step.time} className={cx(s.step, i === active && s.on)} aria-hidden={i !== active}>
                 <span className={s.time}>{step.time}</span>
                 <h3 className={s.title}>{step.title}</h3>
@@ -75,7 +80,7 @@ export function StorySection() {
             <span ref={bar} className={s.fill} />
           </span>
           <ol className={s.dots}>
-            {STORY.map((step, i) => (
+            {story.map((step, i) => (
               <li key={step.time} className={cx(i === active && s.on, i < active && s.past)}>
                 {step.time}
               </li>

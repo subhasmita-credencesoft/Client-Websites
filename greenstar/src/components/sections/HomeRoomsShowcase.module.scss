@@ -79,6 +79,8 @@
 }
 
 .propertyOption {
+  min-width: 0;
+  max-width: 220px;
   padding: 8px 13px;
   border: 0;
   border-radius: 999px;
@@ -88,6 +90,9 @@
   font: inherit;
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
   transition: background 0.2s ease, color 0.2s ease;
 
   &:hover,
@@ -327,6 +332,9 @@
   .roomGrid { grid-template-columns: minmax(0, 1fr); }
   .cardMedia { height: clamp(220px, 65vw, 320px); }
   .cardBody { padding: 18px; }
+  .headActions { width: 100%; justify-content: flex-start; }
+  .propertySwitch { flex: 1; min-width: 0; justify-content: stretch; }
+  .propertyOption { flex: 1; max-width: none; padding: 8px 7px; font-size: 11px; }
 }
 
 // ───────── Skeleton ─────────

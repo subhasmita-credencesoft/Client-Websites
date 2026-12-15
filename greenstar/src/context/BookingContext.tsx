@@ -40,7 +40,8 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('property');
-    const saved = window.localStorage.getItem(PROPERTY_STORAGE_KEY);
+    let saved: string | null = null;
+    try { saved = window.localStorage.getItem(PROPERTY_STORAGE_KEY); } catch { /* Storage can be disabled in private browsing. */ }
     const initial = requested && PROPERTIES.some((property) => property.slug === requested)
       ? requested
       : saved;
@@ -67,7 +68,13 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   const setProperty = useCallback((slug: string) => {
     if (PROPERTIES.some((property) => property.slug === slug)) {
       setPropertySlug(slug);
-      window.localStorage.setItem(PROPERTY_STORAGE_KEY, slug);
+      try { window.localStorage.setItem(PROPERTY_STORAGE_KEY, slug); } catch { /* Keep the in-page selection usable without storage. */ }
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('property')) {
+        if (slug === PROPERTIES[0].slug) url.searchParams.delete('property');
+        else url.searchParams.set('property', slug);
+        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      }
     }
   }, []);
 

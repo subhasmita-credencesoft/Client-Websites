@@ -15,6 +15,7 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
+        propertyAware
         image="slide1"
         position="62%"
         eyebrow="Get in touch"

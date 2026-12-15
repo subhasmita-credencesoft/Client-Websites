@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { img } from '@/data/assets';
-import { GALLERY, GALLERY_CATEGORIES, type GalleryItem } from '@/data/gallery';
+import { GALLERY, GALLERY_CATEGORIES, galleryForProperty, type GalleryItem } from '@/data/gallery';
+import { PROPERTIES } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
 import { Lightbox } from '@/components/ui/Lightbox';
 import { Reveal } from '@/components/ui/Reveal';
@@ -16,10 +18,13 @@ interface Props {
 }
 
 export function GalleryGrid({ items = GALLERY, filterable = false }: Props) {
+  const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const [filter, setFilter] = useState<(typeof GALLERY_CATEGORIES)[number]>('All');
   const [open, setOpen] = useState<number | null>(null);
 
-  const visible = useMemo(() => (filter === 'All' ? items : items.filter((item) => item.cat === filter)), [items, filter]);
+  const propertyItems = useMemo(() => galleryForProperty(items, selectedProperty.slug), [items, selectedProperty.slug]);
+  const visible = useMemo(() => (filter === 'All' ? propertyItems : propertyItems.filter((item) => item.cat === filter)), [propertyItems, filter]);
   const lightboxItems = useMemo(
     () => visible.map((item) => ({ src: img(item.key, item.fullW), alt: item.label, caption: `${item.label} · ${item.cat}` })),
     [visible],

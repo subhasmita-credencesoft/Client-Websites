@@ -14,6 +14,7 @@ export default function PackagesPage() {
   return (
     <>
       <PageHeader
+        propertyAware
         image="propPremium"
         position="50%"
         eyebrow="Stay packages"

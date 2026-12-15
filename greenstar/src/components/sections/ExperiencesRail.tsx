@@ -4,6 +4,8 @@ import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import Link from 'next/link';
 import { img } from '@/data/assets';
 import { EXPERIENCES } from '@/data/experiences';
+import { PROPERTIES } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon } from '@/components/ui/Icons';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -11,6 +13,10 @@ import s from './ExperiencesRail.module.scss';
 
 /** Horizontal rail of experiences: drag with a mouse, swipe on touch, or use the arrows. */
 export function ExperiencesRail() {
+  const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
+  const items = isPremium ? EXPERIENCES : EXPERIENCES.filter((item) => item.slug !== 'sky-lantern');
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, startX: 0, scroll: 0, moved: false });
   const [dragging, setDragging] = useState(false);
@@ -55,7 +61,9 @@ export function ExperiencesRail() {
           id="experiences-title"
           eyebrow="Experiences"
           title="Make the most of Bhubaneswar"
-          lead="Caves, temples, a day at Wonderla, the coast and dinner at Sky Lantern. Here is how guests spend their days."
+          lead={isPremium
+            ? 'Caves, temples, a day at Wonderla, the coast and dinner at Sky Lantern. Here is how guests spend their days.'
+            : 'Caves, temples, a day at Wonderla and the coast. Here are easy outings to plan from Airport Road.'}
         />
         <div className={s.controls}>
           <button type="button" onClick={() => nudge(-1)} aria-label="Scroll left">
@@ -79,7 +87,7 @@ export function ExperiencesRail() {
         role="region"
         aria-label="Experiences, scrollable"
       >
-        {EXPERIENCES.map((item, i) => (
+        {items.map((item, i) => (
           <article key={item.slug} className={s.card}>
             <div
               className={s.photo}
@@ -88,7 +96,7 @@ export function ExperiencesRail() {
             <div className={s.shade} />
             <span className={s.no}>{String(i + 1).padStart(2, '0')}</span>
             <div className={s.body}>
-              <p className={s.tag}>{item.when}</p>
+              <p className={s.tag}>{isPremium ? item.when : `${item.when.split(' · ')[0]} · check route`}</p>
               <h3>{item.title}</h3>
               <p className={s.blurb}>{item.tag}</p>
             </div>

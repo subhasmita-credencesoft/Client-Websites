@@ -24,8 +24,8 @@ export default function HomePage() {
         image="slide2"
         position="55%"
         eyebrow="Airport · SUM Hospital, Bhubaneswar"
-        quote="Step off your flight. Step into comfort."
-        note="Free Wi-Fi, free parking and an in-house restaurant at both hotels."
+        quote="Find your place to stay. Step into comfort."
+        note="Choose the Airport Road hotel or the Premium hotel near SUM Hospital."
       />
       <GalleryPreview />
       <PackagesSection showAll />

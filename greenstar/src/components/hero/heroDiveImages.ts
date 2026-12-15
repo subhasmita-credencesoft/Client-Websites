@@ -26,3 +26,18 @@ export const HERO_DIVE_CHAPTERS = [
   { label: '02 | Thoughtful details', title: 'A warmer welcome.\nA little more ease.' },
   { label: '03 | Sky Lantern', title: 'Come together.\nStay a little longer.' },
 ];
+
+export const AIRPORT_HERO_DIVE_IMAGES: DiveImage[] = [
+  { key: 'propAirport', title: 'A calm stay by the airport', line: 'The Greenstar Inn | Forest Park', chapter: 0 },
+  { key: 'hotel1', title: 'Settle in and slow down', line: 'Classic room | Airport Road', chapter: 0 },
+  { key: 'hotel2', title: 'Comfort for the journey', line: 'Guest room | The Greenstar Inn', chapter: 0 },
+  { key: 'hotel3', title: 'Room to unwind', line: 'Suite room | Forest Park', chapter: 1 },
+  { key: 'hotel4', title: 'A warm welcome', line: 'The Greenstar Inn | Bhubaneswar', chapter: 1 },
+  { key: 'propAirport', title: 'Stay close to your flight', line: 'About 1 km from the airport', chapter: 2 },
+];
+
+export const AIRPORT_HERO_DIVE_CHAPTERS = [
+  { label: '01 | The airport stay', title: 'Arrive with ease.\nRest with comfort.' },
+  { label: '02 | A thoughtful stay', title: 'Space to settle.\nTime to recharge.' },
+  { label: '03 | Forest Park', title: 'A comfortable base.\nClose to the city.' },
+];

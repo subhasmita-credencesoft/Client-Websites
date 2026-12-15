@@ -183,7 +183,7 @@ export function HomeRoomsShowcase() {
                     aria-pressed={selectedProperty.slug === property.slug}
                     onClick={() => booking.setProperty(property.slug)}
                   >
-                    {property.short}
+                    {property.name}
                   </button>
                 ))}
               </div>

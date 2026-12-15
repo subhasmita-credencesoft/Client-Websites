@@ -1,7 +1,10 @@
+'use client';
+
 import Link from 'next/link';
 import { bg } from '@/data/assets';
 import { PACKAGES } from '@/data/packages';
-import { SITE, whatsappLink } from '@/data/site';
+import { PROPERTIES, whatsappLink } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { CheckIcon, ArrowRightIcon } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
 import { Tilt3D } from '@/components/ui/Tilt3D';
@@ -14,6 +17,10 @@ interface Props {
 }
 
 export function PackagesSection({ showAll = false, heading = true }: Props) {
+  const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
+  const packages = PACKAGES.filter((pkg) => pkg.slug !== (isPremium ? 'airport-stay' : 'hospital-stay'));
   return (
     <section className={s.section} aria-labelledby="packages-title">
       {heading && (
@@ -21,8 +28,8 @@ export function PackagesSection({ showAll = false, heading = true }: Props) {
           <SectionHeading
             id="packages-title"
             eyebrow="Stay packages"
-            title="Stays shaped around your trip"
-            lead="No fixed price tags here: rates change with the season, so ask the front desk for today's best offer."
+            title={`Stays at ${selectedProperty.name}`}
+            lead="No fixed price tags here: rates change with the season, so ask your selected hotel for today's best offer."
           />
           {showAll && (
             <Link href="/packages" className={s.more}>
@@ -33,11 +40,18 @@ export function PackagesSection({ showAll = false, heading = true }: Props) {
       )}
 
       <div className={s.grid}>
-        {PACKAGES.map((pkg, i) => (
+        {packages.map((pkg, i) => {
+          const image = pkg.slug === 'family-stay'
+            ? (isPremium ? 'premiumRoom02' : 'hotel2')
+            : pkg.slug === 'corporate-stay'
+              ? (isPremium ? 'premiumRoom03' : 'hotel3')
+              : pkg.image;
+          const message = `Hello ${selectedProperty.name}, I am interested in the ${pkg.name} package. Please share availability and rates.`;
+          return (
           <Reveal key={pkg.slug} delay={i * 90}>
             <Tilt3D maxTilt={3}>
             <article className={s.card}>
-              <div className={s.media} style={{ backgroundImage: bg(pkg.image, pkg.width) }}>
+              <div className={s.media} style={{ backgroundImage: bg(image, pkg.width) }}>
                 <span className={s.nights}>{pkg.nights}</span>
               </div>
               <div className={s.body}>
@@ -52,17 +66,18 @@ export function PackagesSection({ showAll = false, heading = true }: Props) {
                 </ul>
                 <a
                   className={s.cta}
-                  href={whatsappLink(`Hello ${SITE.name}, I am interested in the ${pkg.name} package. Please share availability and rates.`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={isPremium ? selectedProperty.phoneHref : whatsappLink(message)}
+                  target={isPremium ? undefined : '_blank'}
+                  rel={isPremium ? undefined : 'noopener noreferrer'}
                 >
-                  Ask for rates
+                  {isPremium ? 'Call for rates' : 'Ask for rates'}
                 </a>
               </div>
             </article>
             </Tilt3D>
           </Reveal>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

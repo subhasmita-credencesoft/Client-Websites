@@ -1,0 +1,147 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.section {
+  padding: clamp(40px, 6vw, 90px) $gutter 20px;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: stretch;
+
+  > * {
+    min-width: 0;
+  }
+
+  @include tablet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.eyebrow {
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: $ink-muted;
+}
+
+.title {
+  @include heading-serif(clamp(28px, 3vw, 44px));
+}
+
+.address {
+  margin-top: 16px;
+  max-width: 460px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: $ink-muted;
+}
+
+.points {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: 14.5px;
+
+  li {
+    position: relative;
+    padding-left: 22px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 8px;
+      height: 8px;
+      background: $orange;
+      border-radius: 50%;
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 24px;
+  font-size: 14.5px;
+  font-weight: 600;
+  border-radius: 999px;
+  transition: transform 0.3s $out, background 0.3s $out, color 0.3s $out;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.primary {
+  color: #fff;
+  background: $ink;
+}
+
+.secondary {
+  border: 1.4px solid $ink;
+}
+
+// stylised location card (no third-party map embed)
+.map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 24px;
+  text-align: center;
+  color: $ink;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.7), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(84, 64, 74, 0.06) 0 1px, transparent 1px 38px),
+    repeating-linear-gradient(90deg, rgba(84, 64, 74, 0.06) 0 1px, transparent 1px 38px),
+    $peach;
+  border-radius: 22px;
+  box-shadow: $shadow-card;
+
+  p {
+    margin-top: 12px;
+    font-family: $font-serif;
+    font-size: 24px;
+  }
+
+  small {
+    margin-top: 4px;
+    font-size: 13px;
+    color: $ink-muted;
+  }
+}
+
+.pin {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  color: #fff;
+  background: $ink;
+  border-radius: 50%;
+  box-shadow: 0 0 0 10px rgba(29, 26, 28, 0.1), 0 0 0 22px rgba(29, 26, 28, 0.05);
+}
+
+@include mobile {
+  .panel { gap: 24px; }
+  .actions { flex-direction: column; gap: 9px; margin-top: 20px; }
+  .primary, .secondary { width: 100%; justify-content: center; padding: 12px 18px; }
+  .map { min-height: 230px; border-radius: 16px; }
+}

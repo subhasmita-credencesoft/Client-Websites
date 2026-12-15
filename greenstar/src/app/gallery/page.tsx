@@ -14,6 +14,7 @@ export default function GalleryPage() {
   return (
     <>
       <PageHeader
+        propertyAware
         image="slide2"
         position="55%"
         eyebrow="Gallery"

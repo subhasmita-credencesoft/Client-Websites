@@ -24,6 +24,19 @@ export const ATTRACTIONS: Attraction[] = [
   { slug: 'konark', name: 'Konark Sun Temple', distance: '69.1 km · 1 hr 49 min', blurb: 'A UNESCO World Heritage chariot temple dedicated to the Sun, carved in stone.', imageKey: 'konark', imageWidth: 1200 },
 ];
 
+export function attractionsForProperty(propertySlug: string, includeSumHospital = false): Attraction[] {
+  const premium = propertySlug === 'the-greenstar-inn-premium';
+  return ATTRACTIONS
+    .filter((attraction) => includeSumHospital || attraction.slug !== 'sum-hospital')
+    .map((attraction) => {
+      if (premium) return attraction;
+      if (attraction.slug === 'sum-hospital') {
+        return { ...attraction, distance: 'Use map directions from Airport Road', blurb: 'SUM Hospital is outside the Airport Road neighbourhood. Check the route and travel time before setting out.' };
+      }
+      return { ...attraction, distance: 'Route from Airport Road', blurb: `${attraction.blurb} Check a map for the current route and travel time from The Greenstar Inn.` };
+    });
+}
+
 export type HighlightIcon = 'rail' | 'ac' | 'care' | 'cab' | 'food' | 'parking';
 
 export interface Highlight {

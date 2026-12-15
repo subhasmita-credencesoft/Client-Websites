@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { img } from '@/data/assets';
-import { HERO_DIVE_CHAPTERS, HERO_DIVE_IMAGES } from './heroDiveImages';
+import { PROPERTIES } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
+import { AIRPORT_HERO_DIVE_CHAPTERS, AIRPORT_HERO_DIVE_IMAGES, HERO_DIVE_CHAPTERS, HERO_DIVE_IMAGES } from './heroDiveImages';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import s from './EndlessDive.module.scss';
 
@@ -23,6 +25,10 @@ export function EndlessDive({ onReady, trackRef }: {
   trackRef: { current: HTMLElement | null };
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const booking = useBooking();
+  const isPremium = booking.propertySlug === PROPERTIES[1].slug;
+  const images = isPremium ? HERO_DIVE_IMAGES : AIRPORT_HERO_DIVE_IMAGES;
+  const chapters = isPremium ? HERO_DIVE_CHAPTERS : AIRPORT_HERO_DIVE_CHAPTERS;
   const reducedMotion = useReducedMotion();
   const reducedRef = useRef(reducedMotion);
   const onReadyRef = useRef(onReady);
@@ -41,7 +47,9 @@ export function EndlessDive({ onReady, trackRef }: {
   useEffect(() => {
     let cancelled = false;
     let revealed = false;
-    const loadedPhotos: Array<HTMLImageElement | null> = Array.from({ length: HERO_DIVE_IMAGES.length }, () => null);
+    setReady(false);
+    setActive(0);
+    const loadedPhotos: Array<HTMLImageElement | null> = Array.from({ length: images.length }, () => null);
 
     const revealReady = () => {
       if (cancelled || revealed) return;
@@ -64,7 +72,7 @@ export function EndlessDive({ onReady, trackRef }: {
     }, 900);
 
     const loadAllPhotos = async () => {
-      await Promise.all(HERO_DIVE_IMAGES.map(async (entry, index) => {
+      await Promise.all(images.map(async (entry, index) => {
         try {
           const photo = await loadPhoto(img(entry.key, 1800));
           if (cancelled) return;
@@ -91,7 +99,7 @@ export function EndlessDive({ onReady, trackRef }: {
       cancelled = true;
       window.clearTimeout(safetyTimer);
     };
-  }, []);
+  }, [images]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -104,7 +112,7 @@ export function EndlessDive({ onReady, trackRef }: {
       const range = Math.max(0, track.offsetHeight - (stickyStage?.offsetHeight ?? window.innerHeight));
       const trackStart = window.scrollY + track.getBoundingClientRect().top;
       const progress = range ? clamp((window.scrollY - trackStart) / range, 0, 1) : 0;
-      const sequencePosition = progress * (HERO_DIVE_IMAGES.length - 1);
+      const sequencePosition = progress * (images.length - 1);
       setActive(Math.round(sequencePosition));
     };
 
@@ -119,7 +127,7 @@ export function EndlessDive({ onReady, trackRef }: {
       window.removeEventListener('resize', syncToScroll);
       observer.disconnect();
     };
-  }, [trackRef]);
+  }, [trackRef, images.length]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -147,15 +155,15 @@ export function EndlessDive({ onReady, trackRef }: {
     };
   }, [reducedMotion]);
 
-  const current = HERO_DIVE_IMAGES[active] ?? HERO_DIVE_IMAGES[0];
-  const nextIndex = (active + 1) % HERO_DIVE_IMAGES.length;
-  const next = HERO_DIVE_IMAGES[nextIndex] ?? HERO_DIVE_IMAGES[0];
-  const chapter = HERO_DIVE_CHAPTERS[current.chapter] ?? HERO_DIVE_CHAPTERS[0];
+  const current = images[active] ?? images[0];
+  const nextIndex = (active + 1) % images.length;
+  const next = images[nextIndex] ?? images[0];
+  const chapter = chapters[current.chapter] ?? chapters[0];
   const lines = chapter.title.split('\n');
   const navigateToNext = () => {
     const track = trackRef.current;
     if (!track) return;
-    const count = HERO_DIVE_IMAGES.length;
+    const count = images.length;
     const nextPosition = (active + 1) % count;
     const stickyStage = track.firstElementChild as HTMLElement | null;
     const range = Math.max(0, track.offsetHeight - (stickyStage?.offsetHeight ?? window.innerHeight));
@@ -171,10 +179,10 @@ export function EndlessDive({ onReady, trackRef }: {
     <div
       ref={wrapRef}
       className={s.wrap}
-      style={{ backgroundImage: `url("${img(HERO_DIVE_IMAGES[0].key, 1800)}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+      style={{ backgroundImage: `url("${img(images[0].key, 1800)}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
     >
       <div className={s.imageStack} aria-hidden="true">
-        {HERO_DIVE_IMAGES.map((entry, index) => (
+        {images.map((entry, index) => (
           <div
             key={entry.key}
             className={s.photoLayer}
@@ -189,7 +197,7 @@ export function EndlessDive({ onReady, trackRef }: {
       <div className={s.glow} aria-hidden="true" />
       <div className={s.shade} aria-hidden="true" />
 
-      <p className={s.location}>THE GREENSTAR INN PREMIUM | BHUBANESWAR, ODISHA</p>
+      <p className={s.location}>{isPremium ? 'THE GREENSTAR INN PREMIUM | BHUBANESWAR, ODISHA' : 'THE GREENSTAR INN | AIRPORT ROAD, BHUBANESWAR'}</p>
 
       <div className={`${s.copy} ${ready ? s.visible : ''}`}>
         <p className={s.chapter}>{chapter.label}</p>
@@ -198,8 +206,8 @@ export function EndlessDive({ onReady, trackRef }: {
 
       <div className={`${s.ruler} ${ready ? s.visible : ''}`} aria-hidden="true">
         <span className={s.rulerLabel}>EXPLORE THE INN</span>
-        <span className={s.rulerLine}><i style={{ top: `${((active + 1) / HERO_DIVE_IMAGES.length) * 100}%` }} /></span>
-        <span className={s.rulerCount}>{String(active + 1).padStart(2, '0')} / {String(HERO_DIVE_IMAGES.length).padStart(2, '0')}</span>
+        <span className={s.rulerLine}><i style={{ top: `${((active + 1) / images.length) * 100}%` }} /></span>
+        <span className={s.rulerCount}>{String(active + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}</span>
       </div>
 
       <div className={`${s.cards} ${ready ? s.visible : ''}`}>
@@ -218,8 +226,8 @@ export function EndlessDive({ onReady, trackRef }: {
           <span className={s.arrow} aria-hidden="true">→</span>
         </button>
         <div className={s.stayCard}>
-          <strong>2 <small>stays</small></strong>
-          <span>Airport Road<br />Near SUM Hospital</span>
+          <strong>{isPremium ? 'Premium' : 'Airport'} <small>stay</small></strong>
+          <span>{isPremium ? 'Near SUM Hospital' : 'Forest Park · Bhubaneswar'}</span>
         </div>
       </div>
 

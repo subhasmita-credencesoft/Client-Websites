@@ -14,6 +14,7 @@ export default function HowToReachPage() {
   return (
     <>
       <PageHeader
+        propertyAware
         image="slide2"
         position="55%"
         eyebrow="Getting here"

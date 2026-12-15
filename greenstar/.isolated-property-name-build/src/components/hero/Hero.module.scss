@@ -1,0 +1,23 @@
+.wrap {
+  --hero-scroll-length: 200svh;
+  position: relative;
+  height: var(--hero-scroll-length);
+  min-height: 1500px;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 680px;
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    --hero-scroll-length: 300svh;
+    min-height: 1800px;
+  }
+
+  .stage { min-height: 580px; }
+}

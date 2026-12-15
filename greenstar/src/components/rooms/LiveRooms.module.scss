@@ -986,8 +986,10 @@
     gap: 14px;
   }
 
-  .propertySwitch { grid-template-columns: minmax(0, 1fr); }
-  .propertyTab { min-height: 54px; }
+  .propertySwitch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .propertyTab { min-width: 0; min-height: 58px; padding: 9px 10px; }
+  .propertyTab span,
+  .propertyTab small { overflow-wrap: anywhere; }
   .profileImage { min-height: 230px; }
   .profileFacts { grid-template-columns: minmax(0, 1fr); }
   .profileActions { flex-direction: column; .book, .detailsButton { width: 100%; } }

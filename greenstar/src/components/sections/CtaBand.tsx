@@ -20,7 +20,7 @@ export function CtaBand() {
   return (
     <section className={s.section}>
       <Reveal>
-        <div className={s.band} style={{ backgroundImage: bg('slide2', 1200) }}>
+        <div className={s.band} style={{ backgroundImage: bg(selectedProperty.slug === PROPERTIES[1].slug ? 'premiumRoom01' : 'hotel1', 1200) }}>
           <div className={s.overlay} />
           <div className={s.content}>
             <h2>Plan your stay in Bhubaneswar</h2>

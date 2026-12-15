@@ -20,7 +20,7 @@ export default function RoomsPage() {
         image="hotel3"
         width={1400}
         eyebrow="Two locations · Bhubaneswar"
-        quote="Five minutes from the runway. Moments from SUM Hospital."
+        quote="Choose the stay that brings you closer to what matters."
         note="Free Wi-Fi, free parking, air-conditioned rooms and an in-house restaurant at both hotels."
       />
       <FacilitiesGrid />

@@ -1,0 +1,133 @@
+@use 'variables' as *;
+
+.pre {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(165deg, #32242b 0%, #1d1519 60%, #171114 100%);
+  transition: transform 0.68s $ease, opacity 0.55s ease;
+  will-change: transform;
+
+  &.lift {
+    transform: translate3d(0, -100%, 0);
+    pointer-events: none;
+  }
+
+  // returning visitors in the same session never see it
+  :global(html[data-intro='seen']) & {
+    display: none !important;
+  }
+}
+
+.glow {
+  position: absolute;
+  width: min(52vw, 540px);
+  height: min(52vw, 540px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 148, 25, 0.22), rgba(247, 217, 198, 0.08) 45%, transparent 72%);
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.brandPill {
+  padding: 12px 22px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  animation: brand-in 0.7s $out both;
+}
+
+.logoImg {
+  display: block;
+  width: auto;
+  height: clamp(42px, 6vw, 58px);
+}
+
+.barTrack {
+  width: min(210px, 56vw);
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.barFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, $peach, $orange);
+  transform-origin: left;
+  animation: fill-bar 0.85s $out 0.05s both;
+}
+
+.sub {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(247, 217, 198, 0.86);
+  animation: fade-in 0.65s ease 0.18s both;
+}
+
+.rim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(247, 217, 198, 0.6), $orange, rgba(247, 217, 198, 0.6), transparent);
+}
+
+@keyframes brand-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fill-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pre {
+    display: none !important;
+  }
+}
