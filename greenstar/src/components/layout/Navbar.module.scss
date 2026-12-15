@@ -166,13 +166,14 @@
   justify-content: center;
   min-width: 0;
   min-height: 30px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: 999px;
   color: inherit;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
-  white-space: normal;
+  white-space: nowrap;
   transition: color 0.2s ease, background 0.2s ease;
 
   &:hover,
@@ -190,7 +191,7 @@
 
 @media (max-width: 480px) {
   .propertySwitch { width: clamp(148px, calc(100vw - 280px), 200px); flex: none; }
-  .propertyOption { flex: 1; min-height: 36px; padding: 3px 5px; font-size: 9px; }
+  .propertyOption { flex: 1; min-height: 36px; padding: 3px 5px; font-size: 10px; }
 }
 
 .host {
@@ -342,7 +343,7 @@
 @media (max-width: 480px) {
   .inner { gap: 8px; }
   .right { gap: 6px; }
-  .propertyOption { min-height: 34px; padding: 2px 4px; }
+  .propertyOption { min-height: 34px; padding: 2px 4px; font-size: 10px; }
   .avatar { display: none; }
   .pill { padding: 0 10px; }
   .book { height: 36px; padding: 0 10px; font-size: 11px; }
@@ -354,7 +355,7 @@
   .right { gap: 6px; }
   .book { display: none; }
   .propertySwitch { width: 142px; }
-  .propertyOption { padding: 2px 3px; }
+  .propertyOption { padding: 2px 3px; font-size: 10px; }
 
   .avatar {
     display: none;
