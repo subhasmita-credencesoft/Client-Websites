@@ -40,12 +40,13 @@ export function Footer() {
         <div className={s.col}>
           <h3>Find us</h3>
           {PROPERTIES.map((p) => (
-            <a key={p.slug} href={p.mapsUrl} target="_blank" rel="noopener noreferrer" className={s.row}>
-              <PinIcon size={16} />
-              <span>
-                {p.name}, {p.line1}, {p.line2}, Bhubaneswar {p.pin}
-              </span>
-            </a>
+            <div key={p.slug} className={s.propertyContact}>
+              <a href={p.mapsUrl} target="_blank" rel="noopener noreferrer" className={s.row}>
+                <PinIcon size={16} />
+                <span>{p.name}, {p.line1}, {p.line2}, Bhubaneswar, Odisha {p.pin}</span>
+              </a>
+              <a href={p.phoneHref} className={s.row}><PhoneIcon size={16} /><span>{p.phone} · Check-in {p.checkIn} · Check-out {p.checkOut}</span></a>
+            </div>
           ))}
           <a href={SITE.phoneHref} className={s.row}>
             <PhoneIcon size={16} />

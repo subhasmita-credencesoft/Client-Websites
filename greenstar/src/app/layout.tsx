@@ -18,16 +18,16 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   title: {
-    default: `${SITE.name}, Bhubaneswar | Book direct near the airport`,
+    default: `${SITE.name}, Bhubaneswar | Airport & SUM Hospital hotels`,
     template: `%s | ${SITE.name}, Bhubaneswar`,
   },
-  description: 'Book The Greenstar Inn on Airport Road, Bhubaneswar. Browse room types, check live rates, and reserve securely through our direct booking engine.',
+  description: 'Compare The Greenstar Inn near Bhubaneswar Airport and The Greenstar Inn Premium near SUM Hospital. View live rooms, facilities, rates and availability for both hotels.',
   keywords: ['The Greenstar Inn', 'The Greenstar Inn Premium', 'hotel near Bhubaneswar airport', 'hotel near SUM Hospital Bhubaneswar', 'budget hotel Bhubaneswar', 'Odisha'],
   openGraph: {
     type: 'website',
     siteName: SITE.name,
     title: `${SITE.name}, Airport Road, Bhubaneswar`,
-    description: 'Comfortable airport-side rooms with live rates and direct booking.',
+    description: 'Two comfortable Bhubaneswar hotels: one near the airport and one near SUM Hospital.',
     locale: 'en_IN',
     url: `${SITE.url}/`,
     images: [{ url: '/images/propAirport.jpeg', alt: `${SITE.name}, Airport Road, Bhubaneswar` }],
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: `${SITE.name}, Airport Road, Bhubaneswar`,
-    description: 'Comfortable airport-side rooms with live rates and direct booking.',
+    description: 'Two comfortable Bhubaneswar hotels: one near the airport and one near SUM Hospital.',
     images: ['/images/propAirport.jpeg'],
   },
   other: {
@@ -85,7 +85,7 @@ const structuredData = {
       name: p.name,
       description: SITE.description,
       telephone: p.phone,
-      email: SITE.email,
+      email: p.email,
       url: `${SITE.url}/`,
       logo: `${SITE.url}${img('logo', 207)}`,
       image: `${SITE.url}${img(index === 0 ? 'propAirport' : 'propPremium', 1200)}`,
@@ -112,7 +112,7 @@ const structuredData = {
       },
       potentialAction: {
         '@type': 'ReserveAction',
-        target: SITE.bookingEngineUrl,
+        target: p.bookingEngineUrl,
       },
       hasMap: p.mapsUrl,
       sameAs: [SITE.social.facebook, SITE.social.instagram],

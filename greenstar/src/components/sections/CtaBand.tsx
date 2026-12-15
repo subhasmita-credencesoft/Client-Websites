@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { bg } from '@/data/assets';
-import { SITE, bookingEngineLink } from '@/data/site';
+import { PROPERTIES, bookingEngineLink } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
 import { Reveal } from '@/components/ui/Reveal';
 import { PhoneIcon } from '@/components/ui/Icons';
@@ -10,12 +10,13 @@ import s from './CtaBand.module.scss';
 
 export function CtaBand() {
   const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const bookingUrl = bookingEngineLink({
     fromDate: booking.effectiveIn,
     toDate: booking.effectiveOut,
     noOfRooms: booking.roomCount,
     noOfPersons: booking.guests,
-  });
+  }, selectedProperty.slug);
   return (
     <section className={s.section}>
       <Reveal>
@@ -28,8 +29,8 @@ export function CtaBand() {
               <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className={s.call}>
                 Book now
               </a>
-              <a href={SITE.phoneHref} className={s.call}>
-                <PhoneIcon size={16} /> {SITE.phone}
+              <a href={selectedProperty.phoneHref} className={s.call}>
+                <PhoneIcon size={16} /> {selectedProperty.phone}
               </a>
               <Link href="/contact" className={s.ghost}>
                 Send an enquiry

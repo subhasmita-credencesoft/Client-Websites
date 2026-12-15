@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { PROPERTIES, SITE, whatsappLink } from '@/data/site';
+import { bookingEngineLink, PROPERTIES, SITE, whatsappLink } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { ChatIcon, CheckIcon } from '@/components/ui/Icons';
 import { cx } from '@/lib/utils';
 import s from './EnquiryForm.module.scss';
@@ -19,7 +20,11 @@ const INITIAL: FormState = { name: '', checkIn: '', checkOut: '', hotel: PROPERT
 
 /** No backend: the enquiry is composed into a WhatsApp message to the front desk. */
 export function EnquiryForm() {
-  const [form, setForm] = useState<FormState>(INITIAL);
+  const booking = useBooking();
+  const [form, setForm] = useState<FormState>(() => ({
+    ...INITIAL,
+    hotel: PROPERTIES.find((property) => property.slug === booking.propertySlug)?.name ?? PROPERTIES[0].name,
+  }));
   const [sent, setSent] = useState(false);
 
   const update =
@@ -31,6 +36,18 @@ export function EnquiryForm() {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
+    const property = PROPERTIES.find((item) => item.name === form.hotel) ?? PROPERTIES[0];
+    if (property.slug === PROPERTIES[1].slug) {
+      const bookingUrl = bookingEngineLink({
+        fromDate: form.checkIn || booking.effectiveIn,
+        toDate: form.checkOut || booking.effectiveOut,
+        noOfRooms: booking.roomCount,
+        noOfPersons: Number(form.guests) || booking.guests,
+      }, property.slug);
+      window.open(bookingUrl, '_blank', 'noopener,noreferrer');
+      setSent(true);
+      return;
+    }
     const lines = [
       `Hello ${SITE.name}, this is ${form.name || 'a guest'}.`,
       `Hotel: ${form.hotel}`,
@@ -92,12 +109,10 @@ export function EnquiryForm() {
 
       <button type="submit" className={cx(s.submit, sent && s.done)}>
         {sent ? (
-          <>
-            Opened WhatsApp <CheckIcon size={16} />
-          </>
+          <>{form.hotel === PROPERTIES[1].name ? 'Opened Premium booking' : 'Opened WhatsApp'} <CheckIcon size={16} /></>
         ) : (
           <>
-            <ChatIcon size={16} /> Send via WhatsApp
+            {form.hotel === PROPERTIES[1].name ? <><ChatIcon size={16} /> Book Premium online</> : <><ChatIcon size={16} /> Send via WhatsApp</>}
           </>
         )}
       </button>

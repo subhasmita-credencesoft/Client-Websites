@@ -14,8 +14,8 @@ export function AboutStory() {
           title="Comfort that does not cost the earth"
         />
         <p>
-          The Greenstar Inn runs two hotels in Bhubaneswar: The Greenstar Inn, about 500 m from Biju Patnaik International Airport, and The Greenstar Inn
-          Premium, near SUM Hospital and SOA University.
+          The Greenstar Inn runs two hotels in Bhubaneswar: The Greenstar Inn in Forest Park, about 1 km from Biju Patnaik International Airport, and The Greenstar Inn
+          Premium on SUM Hospital Road in Durga Madhab Nagar, Shampur.
         </p>
         <p>
           Both offer free, fast Wi-Fi, free parking, air-conditioned rooms with satellite TV, an in-house restaurant, power backup and CCTV. It is a simple,

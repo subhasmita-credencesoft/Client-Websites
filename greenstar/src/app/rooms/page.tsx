@@ -7,7 +7,7 @@ import { CtaBand } from '@/components/sections/CtaBand';
 
 export const metadata: Metadata = {
   title: 'Rooms',
-  description: 'View live room types, rates, and availability for The Greenstar Inn near Bhubaneswar Airport.',
+  description: 'Switch between The Greenstar Inn near Bhubaneswar Airport and The Greenstar Inn Premium near SUM Hospital. View live room types, facilities, rates and availability for either hotel.',
   alternates: { canonical: '/rooms/' },
 };
 

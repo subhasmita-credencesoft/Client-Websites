@@ -1,4 +1,4 @@
-import { PROPERTIES, SITE } from '@/data/site';
+import { PROPERTIES } from '@/data/site';
 import { Reveal } from '@/components/ui/Reveal';
 import { PhoneIcon, PinIcon } from '@/components/ui/Icons';
 import s from './LocationSection.module.scss';
@@ -20,8 +20,8 @@ export function LocationSection() {
             ))}
 
             <ul className={s.points}>
-              <li>The Greenstar Inn: about 500 m from Biju Patnaik International Airport.</li>
-              <li>The Greenstar Inn Premium: about 500 m from SUM Hospital.</li>
+              <li>The Greenstar Inn: about 1 km from Biju Patnaik International Airport.</li>
+              <li>The Greenstar Inn Premium: near SUM Hospital, with casual eateries within a 5-minute walk.</li>
               <li>Free parking at the hotels.</li>
             </ul>
 
@@ -31,9 +31,7 @@ export function LocationSection() {
                   <PinIcon size={16} /> {p.short}
                 </a>
               ))}
-              <a href={SITE.phoneHref} className={s.secondary}>
-                <PhoneIcon size={16} /> {SITE.phone}
-              </a>
+              {PROPERTIES.map((property) => <a key={property.slug} href={property.phoneHref} className={s.secondary}><PhoneIcon size={16} /> {property.short}: {property.phone}</a>)}
             </div>
           </div>
 

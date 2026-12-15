@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { img, type AssetKey } from '@/data/assets';
-import { bookingEngineLink } from '@/data/site';
+import { bookingEngineLink, PROPERTIES } from '@/data/site';
 import { MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, useBooking } from '@/context/BookingContext';
 import { addDaysKey, todayKey } from '@/lib/dates';
 import { cssVars, cx } from '@/lib/utils';
@@ -18,7 +18,7 @@ interface Scene {
 }
 
 const SCENES: Scene[] = [
-  { key: 'propAirport', label: 'Airport Road', area: '500 m from Airport', pos: '58%' },
+  { key: 'propAirport', label: 'Airport Road', area: '1 km from Airport', pos: '58%' },
   { key: 'hotel1', label: 'Classic Stay', area: 'Air-conditioned comfort', pos: '50%' },
   { key: 'hotel2', label: 'Saver Comfort', area: 'Quiet city rest', pos: '48%' },
   { key: 'hotel3', label: 'Suite Living', area: 'Extra space to unwind', pos: '50%' },
@@ -74,12 +74,13 @@ export function RoomsHero() {
 
   const fromDate = booking.checkIn ?? todayKey();
   const toDate = booking.checkOut ?? addDaysKey(fromDate, 1);
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const bookUrl = bookingEngineLink({
     fromDate,
     toDate,
     noOfRooms: booking.roomCount,
     noOfPersons: booking.guests,
-  });
+  }, selectedProperty.slug);
 
   const scrollToRooms = () => {
     const target = document.getElementById('rooms');
@@ -115,7 +116,7 @@ export function RoomsHero() {
           <div className={s.copy}>
             <p className={s.eyebrow}>
               <span className={s.pulse} aria-hidden="true" />
-              Live HotelMate inventory · Airport Road &amp; Shampur
+              Live rooms, rates and facilities for both hotels
             </p>
 
             <h1 className={s.title} aria-label={HEADLINE}>
@@ -131,13 +132,11 @@ export function RoomsHero() {
             </h1>
 
             <p className={s.lead}>
-              Real-time room categories, nightly rates, and instant rate plans for{' '}
-              <strong>The Greenstar Inn</strong> near Bhubaneswar Airport—plus direct enquiries for our{' '}
-              <strong>Premium</strong> property near SUM Hospital.
+              Live room categories, facilities, nightly rates, and rate plans for both Bhubaneswar hotels.
             </p>
 
             <div className={s.badges}>
-              <span><PinIcon size={13} /> 500 m from Airport</span>
+              <span><PinIcon size={13} /> 1 km from Airport</span>
               <span>Free Wi-Fi &amp; Parking</span>
               <span>In-house Restaurant</span>
               <span>24/7 Power Backup</span>

@@ -54,7 +54,7 @@ const FALLBACK_ROOMS: FallbackRoomSpec[] = [
       { key: 'airportPhoto3', desc: 'Suite seating area' },
       { key: 'airportPhoto4', desc: 'Reception lounge' },
     ],
-    highlights: ['500 m from Airport', 'Seating area', 'Power backup'],
+    highlights: ['1 km from Airport', 'Seating area', 'Power backup'],
     amenities: ['Air conditioning', 'Free fast Wi-Fi', 'Satellite TV', 'In-house restaurant', 'Free car parking', 'Geyser'],
   },
   {
@@ -85,7 +85,7 @@ const FALLBACK_ROOMS: FallbackRoomSpec[] = [
       { key: 'hotel1', desc: 'Classic Room' },
       { key: 'hotel2', desc: 'Room interior' },
     ],
-    highlights: ['3 min to Airport', 'Hot water geyser', 'In-house kitchen'],
+    highlights: ['About 1 km from Airport', 'Hot water geyser', 'In-house kitchen'],
     amenities: ['Air conditioning', 'Free Wi-Fi', 'Satellite TV', 'Free parking', 'Power backup'],
   },
   {
@@ -94,7 +94,7 @@ const FALLBACK_ROOMS: FallbackRoomSpec[] = [
     eyebrow: 'Airport Road · Day & Transit',
     badge: 'Flexible hours',
     hourly: true,
-    summary: 'Designed for short layovers, early morning arrivals, and daytime refreshes just 500 metres from Bhubaneswar Airport.',
+    summary: 'Designed for short layovers, early morning arrivals, and daytime refreshes just about 1 km from Bhubaneswar Airport.',
     guests: 2,
     images: [
       { key: 'hotelHourly', desc: 'Hourly Transit room' },
@@ -141,6 +141,8 @@ function buildFallbackRooms(): HotelMateRoom[] {
 
 export function LiveRooms({ compact = false }: { compact?: boolean }) {
   const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
   const fromDate = booking.checkIn ?? todayKey();
   const toDate = booking.checkOut ?? addDaysKey(fromDate, 1);
   const nights = Math.max(1, nightsBetween(fromDate, toDate));
@@ -159,22 +161,23 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    fetchHotelMateAvailability({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, controller.signal)
+    fetchHotelMateAvailability({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, controller.signal, selectedProperty.hotelmatePropertyId)
       .then(setResult)
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === 'AbortError') return;
         const message = error instanceof TypeError
           ? 'Live HotelMate feed is unreachable from this browser origin (CORS or offline).'
           : error instanceof Error ? error.message : 'Room availability could not be loaded.';
-        setResult({ property: 'The Greenstar Inn', fromDate, toDate, rooms: [], error: message });
+        setResult({ property: selectedProperty.name, fromDate, toDate, rooms: [], services: [], error: message });
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [fromDate, toDate, booking.guests, booking.roomCount, retry]);
+  }, [fromDate, toDate, booking.guests, booking.roomCount, retry, selectedProperty.hotelmatePropertyId, selectedProperty.name]);
 
   const fallbackRooms = useMemo(() => buildFallbackRooms(), []);
   const liveRooms = useMemo(() => result?.rooms ?? [], [result]);
-  const usingFallback = !loading && (Boolean(result?.error) || liveRooms.length === 0);
+  const usingFallback = !isPremium && !loading && (Boolean(result?.error) || liveRooms.length === 0);
+  const availabilityFailed = !loading && (Boolean(result?.error) || liveRooms.length === 0);
   const allRooms = usingFallback ? fallbackRooms : liveRooms;
 
   const visibleRooms = useMemo(() => {
@@ -184,9 +187,22 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
   }, [allRooms, filter]);
 
   const hasHourly = useMemo(() => allRooms.some((r) => r.hourly || r.dayTrip), [allRooms]);
-  const bookUrl = bookingEngineLink({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests });
+  const bookUrl = bookingEngineLink({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, selectedProperty.slug);
   const airportProperty = PROPERTIES[0];
   const premiumProperty = PROPERTIES[1];
+
+  useEffect(() => {
+    const requestedProperty = new URLSearchParams(window.location.search).get('property');
+    if (requestedProperty) booking.setProperty(requestedProperty);
+  }, [booking.setProperty]);
+
+  const selectProperty = (slug: string) => {
+    booking.setProperty(slug);
+    const url = new URL(window.location.href);
+    if (slug === PROPERTIES[0].slug) url.searchParams.delete('property');
+    else url.searchParams.set('property', slug);
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  };
 
   return (
     <section id="rooms" className={cx(s.section, compact && s.compact)} aria-labelledby="live-rooms-title">
@@ -195,26 +211,57 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
           <div className={s.header}>
             <div>
               <p className={s.eyebrow}>
-                <span className={cx(s.statusDot, usingFallback ? s.dotWarm : s.dotLive)} aria-hidden="true" />
-                {usingFallback ? 'Signature Room Collection · Airport Road' : 'Live HotelMate Inventory · Airport Road'}
+                <span className={cx(s.statusDot, availabilityFailed ? s.dotWarm : s.dotLive)} aria-hidden="true" />
+                {isPremium ? 'The Greenstar Inn Premium · SUM Hospital Road' : usingFallback ? 'Signature Room Collection · Airport Road' : 'Live HotelMate Inventory · Airport Road'}
               </p>
               <h2 id="live-rooms-title">
-                {compact ? 'Stay near the runway' : 'Suites & rooms curated for calm stays'}
+                {isPremium ? 'The Greenstar Inn Premium' : compact ? 'Stay near the runway' : 'Suites & rooms curated for calm stays'}
               </h2>
               <p className={s.lead}>
-                Every room includes air conditioning, high-speed Wi-Fi, free parking, power backup, and in-house dining.
+                {isPremium ? 'Explore Premium room categories, facilities, live availability and current rates.' : 'Every room includes air conditioning, high-speed Wi-Fi, free parking, power backup, and in-house dining.'}
               </p>
             </div>
             <div className={s.headerRight}>
               <span className={s.staySummary}>
                 {fmtShort(fromDate)} – {fmtShort(toDate)} · {nights} night{nights === 1 ? '' : 's'}
               </span>
-              <a className={s.engine} href={bookUrl} target="_blank" rel="noopener noreferrer">
-                Book on BookOne <span aria-hidden="true">↗</span>
+              <a className={s.engine} href={bookUrl} target="_blank" rel="noopener noreferrer" aria-label={`Book ${selectedProperty.name} on BookOne`}>
+                Book on BookOne
               </a>
             </div>
           </div>
         </Reveal>
+
+        <div className={s.propertySwitch} role="group" aria-label="Choose a Greenstar hotel">
+          {PROPERTIES.map((property) => (
+            <button key={property.slug} type="button" className={cx(s.propertyTab, property.slug === selectedProperty.slug && s.propertyTabActive)} aria-pressed={property.slug === selectedProperty.slug} onClick={() => selectProperty(property.slug)}>
+              <span>{property.name}</span><small>{property.area}</small>
+            </button>
+          ))}
+        </div>
+
+        <article className={s.propertyProfile} aria-label={`${selectedProperty.name} information`}>
+            <div className={s.profileImage} style={{ backgroundImage: bg(isPremium ? 'propPremium' : 'propAirport', 1400) }} />
+            <div className={s.profileContent}>
+              <p className={s.eyebrow}>{selectedProperty.area} · Bhubaneswar</p>
+              <h3>About this hotel</h3>
+              <p>{selectedProperty.about}</p>
+              <dl className={s.profileFacts}>
+                <div><dt>Check-in</dt><dd>{selectedProperty.checkIn}</dd></div>
+                <div><dt>Check-out</dt><dd>{selectedProperty.checkOut}</dd></div>
+                <div><dt>Address</dt><dd>{selectedProperty.line1}, {selectedProperty.line2}, Odisha {selectedProperty.pin}</dd></div>
+                <div><dt>{isPremium ? 'Health and safety' : 'Guest policy'}</dt><dd>{selectedProperty.features.join(', ')}</dd></div>
+                <div><dt>Email</dt><dd><a href={`mailto:${selectedProperty.email}`}>{selectedProperty.email}</a></dd></div>
+                {result?.property === selectedProperty.name && result.services.length > 0 && <div className={s.profileServices}><dt>Hotel facilities</dt><dd>{result.services.join(' · ')}</dd></div>}
+              </dl>
+              <div className={s.profileActions}>
+                <a className={s.book} href={bookUrl} target="_blank" rel="noopener noreferrer">Book this hotel online</a>
+                <a className={s.detailsButton} href={selectedProperty.phoneHref}><PhoneIcon size={14} /> {selectedProperty.phone}</a>
+                <a className={s.detailsButton} href={selectedProperty.mapsUrl} target="_blank" rel="noopener noreferrer"><PinIcon size={14} /> Directions</a>
+              </div>
+              <p className={s.inventoryNote}>Live room details and availability are shown below. Final rates and reservation are confirmed in the secure booking engine.</p>
+            </div>
+        </article>
 
         {/* Compact inline search row (shown on home or as quick modifier on /rooms) */}
         <div className={s.toolbar}>
@@ -340,6 +387,13 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
           </div>
         )}
 
+        {availabilityFailed && isPremium && (
+          <div className={s.notice} role="status">
+            <div><strong>Premium live rooms are temporarily unavailable</strong><p>{result?.error ?? 'HotelMate returned no rooms for these dates.'} You can retry or check the Premium booking engine directly.</p></div>
+            <div className={s.noticeActions}><button type="button" onClick={() => setRetry((value) => value + 1)}>Retry live sync</button><a href={bookUrl} target="_blank" rel="noopener noreferrer">Open Premium booking engine</a></div>
+          </div>
+        )}
+
         {!loading && (
           <div className={s.grid}>
             {visibleRooms.map((room, index) => {
@@ -358,6 +412,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                 noOfRooms: String(booking.roomCount),
                 noOfPersons: String(booking.guests),
               });
+              detailQuery.set('property', selectedProperty.slug);
               const detailsUrl = usingFallback ? bookUrl : `/room/?${detailQuery.toString()}`;
               const displayPrice = activePlan?.averagePerNight ?? room.price;
 
@@ -370,7 +425,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                         <img
                           key={`${room.id}-${currentPhoto.url}`}
                           src={currentPhoto.url}
-                          alt={currentPhoto.description || `${room.name} at The Greenstar Inn`}
+                          alt={currentPhoto.description || `${room.name} at ${selectedProperty.name}`}
                           className={cx(s.photo, s.photoActive)}
                           onError={(event) => {
                             const imgEl = event.currentTarget;
@@ -559,15 +614,15 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
           </div>
         )}
 
-        {!compact && (
+        {!compact && !isPremium && (
           <Reveal delay={100}>
             <aside className={s.propertyCompare} aria-label="Our two Bhubaneswar hotels">
               <div className={s.compareCard}>
                 <div className={s.compareMedia} style={{ backgroundImage: bg('propAirport', 1200) }}>
-                  <span className={s.compareBadge}><PinIcon size={12} /> 500 m from Airport</span>
+                  <span className={s.compareBadge}><PinIcon size={12} /> 1 km from Airport</span>
                 </div>
                 <div className={s.compareBody}>
-                  <p className={s.eyebrow}>Property 01 · Bhimpur, Unit-6</p>
+                  <p className={s.eyebrow}>Property 01 · Forest Park</p>
                   <h3>{airportProperty.name}</h3>
                   <p>{airportProperty.line1}, {airportProperty.line2}, Bhubaneswar {airportProperty.pin}.</p>
                   <div className={s.compareActions}>
@@ -583,23 +638,18 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
 
               <div className={s.compareCard}>
                 <div className={s.compareMedia} style={{ backgroundImage: bg('propPremium', 1200) }}>
-                  <span className={s.compareBadge}><PinIcon size={12} /> 500 m from SUM Hospital</span>
+                  <span className={s.compareBadge}><PinIcon size={12} /> Near SUM Hospital</span>
                 </div>
                 <div className={s.compareBody}>
                   <p className={s.eyebrow}>Property 02 · Shampur</p>
                   <h3>{premiumProperty.name}</h3>
                   <p>Featuring <strong>The Sky Lantern</strong> open-air restaurant. {premiumProperty.line1}, Bhubaneswar {premiumProperty.pin}.</p>
                   <div className={s.compareActions}>
-                    <a
-                      href={whatsappLink(`Hello ${SITE.name}, please share room availability and tariffs at ${premiumProperty.name} near SUM Hospital.`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={s.book}
-                    >
-                      <ChatIcon size={14} /> Enquire on WhatsApp
-                    </a>
+                    <Link href={`/rooms/?property=${premiumProperty.slug}`} className={s.book}>
+                      <ArrowRightIcon size={14} /> View hotel details
+                    </Link>
                     <a href={premiumProperty.phoneHref} className={s.detailsButton}>
-                      <PhoneIcon size={14} /> {premiumProperty.phone}
+                      <PhoneIcon size={14} /> Call {premiumProperty.phone}
                     </a>
                   </div>
                 </div>

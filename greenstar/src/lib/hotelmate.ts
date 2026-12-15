@@ -1,4 +1,4 @@
-const AVAILABILITY_ENDPOINT = 'https://api.thehotelmate.co/api/thm/checkAvailability/424';
+const AVAILABILITY_ENDPOINT = 'https://api.thehotelmate.co/api/thm/checkAvailability';
 
 type Value = string | number | null | undefined;
 interface RawPlan {
@@ -11,6 +11,7 @@ interface RawPlan {
 }
 interface RawNight {
   date?: string | null; noOfAvailable?: Value; status?: string | null; price?: Value; roomRatePlans?: RawPlan[] | null;
+  ratePlanCode?: string | null; ratePlanName?: string | null; description?: string | null; restriction?: string | null;
 }
 interface RawRoom {
   id?: number; name?: string | null; description?: string | null; roomOnlyPrice?: Value;
@@ -24,7 +25,11 @@ interface RawRoom {
   roomFacilities?: Array<{ name?: string | null }> | null; amenities?: Array<string | { name?: string | null }> | null;
   ratesAndAvailabilityDtos?: RawNight[] | null;
 }
-interface RawAvailability { name?: string | null; roomList?: RawRoom[] | null }
+interface RawAvailability {
+  name?: string | null;
+  roomList?: RawRoom[] | null;
+  propertyServicesList?: Array<{ name?: string | null }> | null;
+}
 interface Search { fromDate: string; toDate: string; noOfRooms: number; noOfPersons: number }
 
 export interface HotelMateNightRate { date: string; amount: number | null; status: string; available: number | null }
@@ -44,7 +49,7 @@ export interface HotelMateRoom {
   alias: string; businessProductName: string; badge: string; summary: string; highlights: string[]; featured: boolean;
   dayTrip: boolean; shared: boolean; extraChargePerPerson: number | null; minimumLengthOfStay: number | null; maximumLengthOfStay: number | null;
 }
-export interface HotelMateAvailability { property: string; fromDate: string; toDate: string; rooms: HotelMateRoom[] }
+export interface HotelMateAvailability { property: string; fromDate: string; toDate: string; rooms: HotelMateRoom[]; services: string[] }
 
 function plainText(value: Value) {
   return String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/\s+/g, ' ').trim();
@@ -74,7 +79,19 @@ function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
   const plans = new Map<string, Omit<HotelMateRatePlan, 'nightlyRates' | 'availableForStay' | 'total' | 'averagePerNight'> & { nightlyRates: HotelMateNightRate[] }>();
 
   for (const rate of stayRates) {
-    for (const rawPlan of rate.roomRatePlans ?? []) {
+    const rawPlans = rate.roomRatePlans?.length
+      ? rate.roomRatePlans
+      : rate.price !== null && rate.price !== undefined
+        ? [{
+          code: rate.ratePlanCode,
+          name: rate.ratePlanName || 'Room rate',
+          amount: rate.price,
+          status: rate.status,
+          description: rate.description,
+          restriction: rate.restriction,
+        }]
+        : [];
+    for (const rawPlan of rawPlans) {
       const name = plainText(rawPlan.name) || 'Room rate';
       const code = plainText(rawPlan.code) || name;
       const key = `${code}:${name}`;
@@ -156,8 +173,8 @@ function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
   };
 }
 
-export async function fetchHotelMateAvailability(search: Search, signal: AbortSignal): Promise<HotelMateAvailability> {
-  const url = new URL(AVAILABILITY_ENDPOINT);
+export async function fetchHotelMateAvailability(search: Search, signal: AbortSignal, propertyId: number): Promise<HotelMateAvailability> {
+  const url = new URL(`${AVAILABILITY_ENDPOINT}/${propertyId}`);
   url.search = new URLSearchParams({
     fromDate: search.fromDate,
     toDate: search.toDate,
@@ -182,5 +199,6 @@ export async function fetchHotelMateAvailability(search: Search, signal: AbortSi
     fromDate: search.fromDate,
     toDate: search.toDate,
     rooms: raw.roomList.map((room) => mapRoom(room, search, nights)),
+    services: (raw.propertyServicesList ?? []).map((service) => plainText(service.name)).filter(Boolean),
   };
 }

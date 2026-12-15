@@ -2,11 +2,13 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { addDaysKey, nightsBetween, todayKey } from '@/lib/dates';
+import { PROPERTIES } from '@/data/site';
 export const MAX_ADULTS = 6;
 export const MAX_CHILDREN = 4;
 export const MAX_ROOMS = 10;
 
 interface BookingApi {
+  propertySlug: string;
   /** raw selection from the search bar (null = not chosen yet) */
   checkIn: string | null;
   checkOut: string | null;
@@ -22,6 +24,7 @@ interface BookingApi {
   setAdults: (n: number) => void;
   setChildren: (n: number) => void;
   setRoomCount: (n: number) => void;
+  setProperty: (slug: string) => void;
 }
 
 const BookingContext = createContext<BookingApi | null>(null);
@@ -32,6 +35,7 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   const [adults, setAdultsState] = useState(2);
   const [kids, setKids] = useState(0);
   const [roomCount, setRoomCountState] = useState(1);
+  const [propertySlug, setPropertySlug] = useState(PROPERTIES[0].slug);
 
   const setDates = useCallback((i: string | null, o: string | null) => {
     setCheckIn(i);
@@ -50,12 +54,17 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
     setRoomCountState(Math.min(MAX_ROOMS, Math.max(1, n)));
   }, []);
 
+  const setProperty = useCallback((slug: string) => {
+    if (PROPERTIES.some((property) => property.slug === slug)) setPropertySlug(slug);
+  }, []);
+
   const value = useMemo<BookingApi>(() => {
     const effectiveIn = checkIn ?? todayKey();
     const effectiveOut = checkOut ?? addDaysKey(effectiveIn, 1);
     return {
       checkIn,
       checkOut,
+      propertySlug,
       adults,
       children: kids,
       roomCount,
@@ -67,8 +76,9 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
       setAdults,
       setChildren,
       setRoomCount,
+      setProperty,
     };
-  }, [checkIn, checkOut, adults, kids, roomCount, setDates, setAdults, setChildren, setRoomCount]);
+  }, [checkIn, checkOut, adults, kids, roomCount, propertySlug, setDates, setAdults, setChildren, setRoomCount, setProperty]);
 
   return <BookingContext.Provider value={value}>{content}</BookingContext.Provider>;
 }

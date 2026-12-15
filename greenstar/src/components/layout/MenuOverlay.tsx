@@ -43,9 +43,10 @@ export function MenuOverlay({ open, onClose }: Props) {
               <PhoneIcon size={16} /> {SITE.phone}
             </a>
             {PROPERTIES.map((p) => (
-              <p key={p.slug}>
-                <PinIcon size={16} /> {p.name}, {p.area}
-              </p>
+              <div key={p.slug}>
+                <p><PinIcon size={16} /> {p.name}, {p.area}</p>
+                <a href={p.phoneHref} tabIndex={open ? 0 : -1}><PhoneIcon size={16} /> {p.phone}</a>
+              </div>
             ))}
           </div>
         </aside>

@@ -1,13 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { SITE, whatsappLink } from '@/data/site';
+import { PROPERTIES, SITE, whatsappLink } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
-import { ChatIcon, ChevronDownIcon } from '@/components/ui/Icons';
+import { ChatIcon, ChevronDownIcon, PhoneIcon } from '@/components/ui/Icons';
 import s from './FloatingActions.module.scss';
 
 /** WhatsApp shortcut and back-to-top, revealed after the first screen. */
 export function FloatingActions() {
+  const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const airportSelected = selectedProperty.slug === PROPERTIES[0].slug;
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -29,12 +33,12 @@ export function FloatingActions() {
       </button>
       <a
         className={s.chat}
-        href={whatsappLink(`Hello ${SITE.name}, I would like to know more about rooms and rates.`)}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={airportSelected ? whatsappLink(`Hello ${SITE.name}, I would like to know more about rooms and rates.`) : selectedProperty.phoneHref}
+        target={airportSelected ? '_blank' : undefined}
+        rel={airportSelected ? 'noopener noreferrer' : undefined}
       >
-        <ChatIcon size={18} />
-        <span>Chat with us</span>
+        {airportSelected ? <ChatIcon size={18} /> : <PhoneIcon size={18} />}
+        <span>{airportSelected ? 'Chat with us' : 'Call Premium'}</span>
       </a>
     </div>
   );

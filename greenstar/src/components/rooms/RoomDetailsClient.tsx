@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, useBooking } from '@/context/BookingContext';
 import { img } from '@/data/assets';
-import { bookingEngineLink } from '@/data/site';
+import { bookingEngineLink, PROPERTIES } from '@/data/site';
 import { addDaysKey, todayKey } from '@/lib/dates';
 import { fetchHotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
 import { getRoomPhotos } from '@/lib/roomPhotos';
@@ -29,11 +29,13 @@ function dateLabel(date: string) {
 
 export function RoomDetailsClient() {
   const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const reducedMotion = useReducedMotion();
   const initialBookingRef = useRef(booking);
-  const { setDates, setRoomCount, setAdults, setChildren } = booking;
+  const { setDates, setRoomCount, setAdults, setChildren, setProperty } = booking;
   const [roomId, setRoomId] = useState<number | null>(null);
   const [allRooms, setAllRooms] = useState<HotelMateRoom[]>([]);
+  const [propertyServices, setPropertyServices] = useState<string[]>([]);
   const [search, setSearch] = useState<Search | null>(null);
   const [guestsDraft, setGuestsDraft] = useState('');
   const [roomsDraft, setRoomsDraft] = useState('');
@@ -47,6 +49,8 @@ export function RoomDetailsClient() {
   useEffect(() => {
     const fallback = initialBookingRef.current;
     const params = new URLSearchParams(window.location.search);
+    const requestedProperty = params.get('property') ?? fallback.propertySlug;
+    setProperty(requestedProperty);
     const parsedId = Number(params.get('id'));
     setRoomId(Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null);
     const fromDate = validDate(params.get('fromDate')) ? params.get('fromDate')! : fallback.checkIn ?? todayKey();
@@ -62,16 +66,17 @@ export function RoomDetailsClient() {
     setRoomCount(noOfRooms);
     setAdults(Math.min(noOfPersons, MAX_ADULTS));
     setChildren(Math.min(MAX_CHILDREN, Math.max(0, noOfPersons - MAX_ADULTS)));
-  }, [setDates, setRoomCount, setAdults, setChildren]);
+  }, [setDates, setRoomCount, setAdults, setChildren, setProperty]);
 
   useEffect(() => {
     if (!search) return;
     const controller = new AbortController();
     setLoading(true);
     setError('');
-    fetchHotelMateAvailability(search, controller.signal)
+    fetchHotelMateAvailability(search, controller.signal, selectedProperty.hotelmatePropertyId)
       .then((result) => {
         setAllRooms(result.rooms);
+        setPropertyServices(result.services);
         const match = (roomId !== null ? result.rooms.find((item) => item.id === roomId) : null) ?? result.rooms[0] ?? null;
         setRoom(match);
         setImageIndex(0);
@@ -86,18 +91,13 @@ export function RoomDetailsClient() {
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [search, roomId, retry]);
+  }, [search, roomId, retry, selectedProperty.hotelmatePropertyId]);
 
   const galleryImages = useMemo(() => {
     if (room) return getRoomPhotos(room);
-    return [
-      { url: img('propAirport', 1600), description: 'The Greenstar Inn, Airport Road', fallback: img('propAirport', 1600) },
-      { url: img('hotel1', 1400), description: 'Guest room interior', fallback: img('hotel1', 1400) },
-      { url: img('hotel2', 1400), description: 'Comfortable seating and lighting', fallback: img('hotel2', 1400) },
-      { url: img('hotel3', 1400), description: 'Suite bedroom', fallback: img('hotel3', 1400) },
-      { url: img('airportPhoto4', 1400), description: 'Reception lounge', fallback: img('airportPhoto4', 1400) },
-    ];
-  }, [room]);
+    const cover = img(selectedProperty.slug === PROPERTIES[1].slug ? 'propPremium' : 'propAirport', 1600);
+    return [{ url: cover, description: selectedProperty.name, fallback: cover }];
+  }, [room, selectedProperty]);
 
   useEffect(() => {
     if (reducedMotion || galleryImages.length <= 1 || lightboxIndex !== null) return;
@@ -130,6 +130,7 @@ export function RoomDetailsClient() {
     if (search) {
       const q = new URLSearchParams({
         id: String(nextId),
+        property: selectedProperty.slug,
         fromDate: search.fromDate,
         toDate: search.toDate,
         noOfRooms: String(search.noOfRooms),
@@ -141,8 +142,8 @@ export function RoomDetailsClient() {
 
   const safeGalleryIdx = imageIndex % galleryImages.length;
   const currentHeroPhoto = galleryImages[safeGalleryIdx] ?? galleryImages[0];
-  const selectedAlt = currentHeroPhoto?.description || room?.name || 'The Greenstar Inn guest room';
-  const bookUrl = search ? bookingEngineLink(search) : bookingEngineLink();
+  const selectedAlt = currentHeroPhoto?.description || room?.name || `${selectedProperty.name} guest room`;
+  const bookUrl = search ? bookingEngineLink(search, selectedProperty.slug) : bookingEngineLink(undefined, selectedProperty.slug);
   const roomSoldOut = room && ((room.available !== null && room.available < (search?.noOfRooms ?? 1)) || room.availabilityStatus?.toLowerCase() === 'closed');
   const heroTitle = room?.name ?? (loading ? 'Loading your room' : 'Explore our rooms');
   const titleWords = heroTitle.split(' ');
@@ -151,7 +152,7 @@ export function RoomDetailsClient() {
     () => galleryImages.map((image, i) => ({
       src: image.url,
       alt: image.description || `${heroTitle} photo ${i + 1}`,
-      caption: image.description || `${heroTitle} · The Greenstar Inn`,
+      caption: image.description || `${heroTitle} - ${selectedProperty.name}`,
     })),
     [galleryImages, heroTitle],
   );
@@ -180,14 +181,14 @@ export function RoomDetailsClient() {
         <div className={s.heroShell}>
           <div className={s.topline}>
             <Link href="/rooms/" className={s.backLink}>← All rooms</Link>
-            <span>The Greenstar Inn · Airport Road</span>
+            <span>{selectedProperty.name} - {selectedProperty.area}</span>
           </div>
 
           <div className={s.heroMain}>
             <div className={s.heroContent}>
               <p className={s.eyebrow}>
                 <span className={cx(s.dot, roomSoldOut ? s.dotClosed : s.dotOpen)} aria-hidden="true" />
-                {room ? (room.businessProductName || 'Airport Road · Live Room') : 'HotelMate Live Inventory'}
+                {room ? (room.businessProductName || `${selectedProperty.area} live room`) : `${selectedProperty.name} live inventory`}
                 {room?.hourly ? ' · Flexible hourly stay' : ''}
               </p>
 
@@ -205,7 +206,7 @@ export function RoomDetailsClient() {
 
               <p className={s.heroLead}>
                 {room
-                  ? (room.summary || room.description || `Comfortable, air-conditioned stay in the ${room.name} at The Greenstar Inn near Bhubaneswar Airport.`)
+                  ? (room.summary || room.description || `Comfortable, air-conditioned stay in the ${room.name} at ${selectedProperty.name}.`)
                   : 'Fetching real-time room details, photo gallery, amenities and nightly rate plans from HotelMate.'}
               </p>
 
@@ -308,6 +309,7 @@ export function RoomDetailsClient() {
             <div>
               <button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button>
               <Link href="/rooms/">Browse rooms</Link>
+              <a href={bookUrl} target="_blank" rel="noopener noreferrer">Open {selectedProperty.name} booking engine</a>
             </div>
           </div>
         )}
@@ -319,7 +321,7 @@ export function RoomDetailsClient() {
                 <section className={s.section}>
                   <p className={s.kicker}>Room overview</p>
                   <h2>A comfortable stay, with the details made clear.</h2>
-                  <p className={s.copy}>{room.description || room.summary || `Stay in the ${room.name} at The Greenstar Inn, Airport Road, Bhubaneswar.`}</p>
+                  <p className={s.copy}>{room.description || room.summary || `Stay in the ${room.name} at ${selectedProperty.name}, Bhubaneswar.`}</p>
                   {room.highlights.length > 0 && <ul className={s.highlights}>{room.highlights.map((item) => <li key={item}><span>✦</span>{item}</li>)}</ul>}
                 </section>
               </Reveal>
@@ -328,6 +330,7 @@ export function RoomDetailsClient() {
                 <section className={s.section}>
                   <p className={s.kicker}>Everything in the room</p>
                   <h2>Facilities &amp; room details</h2>
+                  {propertyServices.length > 0 && <div className={s.propertyServices}><h3>Hotel facilities and services</h3><ul className={s.facilities}>{propertyServices.map((service) => <li key={service}>{service}</li>)}</ul></div>}
                   {room.amenities.length > 0 ? <ul className={s.facilities}>{room.amenities.map((item) => <li key={item}><span aria-hidden="true">✓</span>{item}</li>)}</ul> : <p className={s.muted}>HotelMate has not supplied a facilities list for this room.</p>}
                   <dl className={s.detailGrid}>
                     <div><dt>Room type</dt><dd>{room.alias || room.businessProductName || room.name}</dd></div>

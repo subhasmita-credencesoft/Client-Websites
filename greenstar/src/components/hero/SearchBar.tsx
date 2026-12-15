@@ -5,14 +5,14 @@ import { useBooking } from '@/context/BookingContext';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { fmtShort } from '@/lib/dates';
 import { cx } from '@/lib/utils';
-import { bookingEngineLink } from '@/data/site';
+import { bookingEngineLink, PROPERTIES } from '@/data/site';
 import { CalendarIcon, PeopleIcon, PinIcon, SendIcon } from '@/components/ui/Icons';
 import { Calendar } from './Calendar';
 import { GuestsPopover } from './GuestsPopover';
 import s from './SearchBar.module.scss';
 
 type FieldId = 'dest' | 'in' | 'out' | 'guests';
-type PopoverId = 'calendar' | 'guests' | null;
+type PopoverId = 'property' | 'calendar' | 'guests' | null;
 
 export function SearchBar({ ready }: { ready: boolean }) {
   const booking = useBooking();
@@ -20,6 +20,7 @@ export function SearchBar({ ready }: { ready: boolean }) {
   const [open, setOpen] = useState<PopoverId>(null);
   const [activeField, setActiveField] = useState<FieldId>('in');
   const rootRef = useRef<HTMLDivElement>(null);
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
 
   const close = useCallback(() => setOpen(null), []);
   useClickOutside(rootRef, close, open !== null);
@@ -40,12 +41,13 @@ export function SearchBar({ ready }: { ready: boolean }) {
 
   const goToBooking = () => {
     setOpen(null);
+    const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
     const url = bookingEngineLink({
       fromDate: booking.effectiveIn,
       toDate: booking.effectiveOut,
       noOfRooms: booking.roomCount,
       noOfPersons: booking.guests,
-    });
+    }, selectedProperty.slug);
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
@@ -54,11 +56,20 @@ export function SearchBar({ ready }: { ready: boolean }) {
   return (
     <div ref={rootRef} className={cx(s.search, ready && s.ready)}>
       <div className={s.bar} role="search" aria-label="Find a room">
-        <button type="button" className={cx(fieldClass('dest'), s.wide)} onClick={() => setActiveField('dest')}>
+        <button
+          type="button"
+          className={cx(fieldClass('dest'), s.wide)}
+          aria-haspopup="dialog"
+          aria-expanded={open === 'property'}
+          onClick={() => {
+            setActiveField('dest');
+            setOpen(open === 'property' ? null : 'property');
+          }}
+        >
           <PinIcon size={16} />
           <span className={s.text}>
-            <span className={s.label}>Bhubaneswar</span>
-            <span className={s.sub}>Airport · SUM Hospital</span>
+            <span className={s.label}>{selectedProperty.name}</span>
+            <span className={s.sub}>{selectedProperty.area} · Bhubaneswar</span>
           </span>
         </button>
 
@@ -113,11 +124,41 @@ export function SearchBar({ ready }: { ready: boolean }) {
           </span>
         </button>
 
-        <button type="button" className={s.send} aria-label="Book now" onClick={goToBooking}>
+        <button type="button" className={s.send} aria-label={`Book ${selectedProperty.name}`} onClick={goToBooking}>
           <SendIcon size={18} />
-          <span className={s.sendText}>Book now</span>
+          <span className={s.sendText}>Book {selectedProperty.short}</span>
         </button>
       </div>
+
+      {open === 'property' && (
+        <div className={cx(s.anchor, s.propertyAnchor)} role="dialog" aria-label="Choose a hotel">
+          <div className={s.propertyPanel}>
+            <p className={s.propertyHeading}>Choose your hotel</p>
+            {PROPERTIES.map((property) => {
+              const selected = property.slug === selectedProperty.slug;
+              return (
+                <button
+                  key={property.slug}
+                  type="button"
+                  className={cx(s.propertyChoice, selected && s.propertyChoiceSelected)}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    booking.setProperty(property.slug);
+                    setOpen(null);
+                  }}
+                >
+                  <PinIcon size={17} />
+                  <span className={s.propertyText}>
+                    <strong>{property.name}</strong>
+                    <small>{property.area} · {property.line2}</small>
+                  </span>
+                  {selected && <span className={s.selectedMark} aria-label="Selected">✓</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {open === 'calendar' && (
         <div className={s.anchor}>

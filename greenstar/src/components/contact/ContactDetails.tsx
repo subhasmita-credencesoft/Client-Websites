@@ -33,7 +33,10 @@ export function ContactDetails() {
           <div>
             <h3>{p.name}</h3>
             <p>
-              {p.line1}, {p.line2}, Bhubaneswar {p.pin}
+              {p.line1}, {p.line2}, Bhubaneswar, Odisha {p.pin}<br />
+              Check-in {p.checkIn} · Check-out {p.checkOut}<br />
+              Call {p.phone}<br />
+              {p.email}
             </p>
           </div>
         </a>
@@ -55,7 +58,7 @@ export function ContactDetails() {
         </span>
         <div>
           <h3>Check-in</h3>
-          <p>Please confirm check-in and check-out times when you reserve. Call or WhatsApp the front desk with your dates.</p>
+          <p>Check-in starts at 12:00 PM. Check-out is 11:00 AM at The Greenstar Inn and 10:00 AM at The Greenstar Inn Premium.</p>
         </div>
       </div>
     </div>

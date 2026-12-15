@@ -1,6 +1,6 @@
 # The Green Star Inn · Bhubaneswar
 
-Premium, animated Next.js 14 website for The Green Star Inn and The Greenstar Inn Premium. Airport Road room inventory is loaded from HotelMate on the server; the booking CTAs open the supplied BookOne booking engine.
+Premium, animated Next.js 14 website for The Green Star Inn and The Greenstar Inn Premium. Both properties' room inventories are loaded from HotelMate in the browser; booking CTAs open the matching BookOne booking engine.
 
 ## Run locally
 
@@ -19,16 +19,16 @@ All hotel and room photos used by the site are included in `public/images`. To r
 
 ## Live rooms and booking
 
-- The room list, date-specific rates, inventory, room descriptions, capacities, amenities, and rate plans are fetched directly from HotelMate in the browser.
-- Direct endpoint: `https://api.thehotelmate.co/api/thm/checkAvailability/424`. HotelMate must allow requests from the website domain (CORS).
+- Both hotel room lists, date-specific rates, inventory, descriptions, capacities, amenities, and rate plans are fetched directly from HotelMate in the browser.
+- The Airport Road property uses HotelMate id `424`; The Greenstar Inn Premium uses id `425`. The matching endpoints are `https://api.thehotelmate.co/api/thm/checkAvailability/424` and `https://api.thehotelmate.co/api/thm/checkAvailability/425`. HotelMate must allow requests from the website domain (CORS).
 - Search fields passed to HotelMate are `fromDate`, `toDate`, `noOfRooms`, and `noOfPersons`.
-- Book Now buttons open the direct [BookOne engine](https://bookone.io/the-green-star-inn-airport-rd?bookingEngine=true).
-- The HotelMate property id in the direct request is `424`.
+- Airport Road Book Now opens [its BookOne engine](https://bookone.io/the-green-star-inn-airport-rd?bookingEngine=true).
+- Premium Book Now opens [its BookOne engine](https://bookone.io/the-greenstar-inn-premium?bookingEngine=true).
 
 ## Content sources
 
 - Official hotel site: contact details, property locations, nearby attractions, and Premium property content.
-- HotelMate property record: Airport Road room types, live availability/rates, facilities, and room images.
+- HotelMate property records: both hotels' room types, live availability/rates, facilities, and room images.
 - Public ratings are manually maintained in `src/components/sections/PlatformRatings.tsx` and should be refreshed before publishing changes.
 
 ## Main content files
@@ -40,4 +40,4 @@ All hotel and room photos used by the site are included in `public/images`. To r
 - `src/lib/hotelmate.ts` — direct HotelMate availability request and room/rate-plan mapping
 - `src/components/rooms/LiveRooms.tsx` — live search controls and room cards
 
-The availability API covers the Airport Road property (id 424). The Premium property's details remain on the official site's static content until its own booking inventory is supplied.
+The availability APIs cover Airport Road property id 424 and Premium property id 425. Each property's room details, facilities, availability, and rates are loaded from its matching HotelMate record.

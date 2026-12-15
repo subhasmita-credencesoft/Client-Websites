@@ -14,9 +14,9 @@ export interface Attraction {
  * Please confirm opening hours before you travel.
  */
 export const ATTRACTIONS: Attraction[] = [
-  { slug: 'sum-hospital', name: 'SUM Hospital', distance: '500 m · 3 min', blurb: 'One of the city\'s large hospitals, a few minutes from The Greenstar Inn Premium. Handy for patients and families.', imageKey: 'sumHospital', imageWidth: 1200 },
-  { slug: 'khandagiri-caves', name: 'Khandagiri Caves', distance: '6.3 km · 15 min', blurb: 'Rock-cut caves on twin hills with ancient carvings and wide views over the city.', imageKey: 'khandagiri', imageWidth: 1200 },
-  { slug: 'lingaraj-temple', name: 'Lingaraj Temple', distance: '10.2 km · 27 min', blurb: 'The grandest temple of Bhubaneswar, an 11th-century Kalinga-style Shiva temple in the old city.', imageKey: 'lingaraj', imageWidth: 1200 },
+  { slug: 'sum-hospital', name: 'SUM Hospital', distance: 'Near The Greenstar Inn Premium', blurb: 'A nearby hospital for patients and families staying at The Greenstar Inn Premium.', imageKey: 'sumHospital', imageWidth: 1200 },
+  { slug: 'khandagiri-caves', name: 'Udayagiri and Khandagiri Caves', distance: 'About 4 km from the Premium hotel', blurb: 'Rock-cut caves on twin hills with ancient carvings and wide views over the city.', imageKey: 'khandagiri', imageWidth: 1200 },
+  { slug: 'lingaraj-temple', name: 'Lingaraja Temple', distance: 'About 10 km from the Premium hotel', blurb: 'An 11th-century Kalinga-style Shiva temple in Bhubaneswar’s old city.', imageKey: 'lingaraj', imageWidth: 1200 },
   { slug: 'dhauli-shanti-stupa', name: 'Dhauli Shanti Stupa', distance: '19.5 km · 42 min', blurb: 'A white peace pagoda on a hill beside the Ashokan edicts, calm at sunrise and sunset.', imageKey: 'dhauli', imageWidth: 1200 },
   { slug: 'nandankanan', name: 'Nandankanan', distance: '20.6 km · 33 min', blurb: 'A zoological park and botanical garden in a forest, known for its white tigers and a lake safari.', imageKey: 'nandankanan', imageWidth: 1200 },
   { slug: 'wonderla', name: 'Wonderla Amusement Park', distance: '23.9 km · 38 min', blurb: 'Rides and water slides for a lively family day out.', imageKey: 'wonderla', imageWidth: 1200 },
@@ -33,8 +33,8 @@ export interface Highlight {
 }
 
 export const HIGHLIGHTS: Highlight[] = [
-  { icon: 'cab', title: 'By the airport', text: 'The Greenstar Inn is about 500 m from Biju Patnaik International Airport, ideal for early flights.' },
-  { icon: 'care', title: 'Near SUM Hospital', text: 'The Premium hotel is about 500 m from SUM Hospital, a short walk for patients and families.' },
+  { icon: 'cab', title: 'By the airport', text: 'The Greenstar Inn is about 1 km from Biju Patnaik International Airport, ideal for early flights.' },
+  { icon: 'care', title: 'Near SUM Hospital', text: 'The Premium hotel is on SUM Hospital Road, a convenient base for patients and families.' },
   { icon: 'food', title: 'In-house restaurant', text: 'Eat on site, including the Sky Lantern open-air restaurant at the Premium hotel.' },
   { icon: 'parking', title: 'Free Wi-Fi and parking', text: 'Free, fast Wi-Fi and free car parking at both hotels, with power backup and CCTV.' },
 ];

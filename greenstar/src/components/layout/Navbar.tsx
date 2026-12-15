@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { NAV_LINKS, SITE, bookingEngineLink } from '@/data/site';
+import { NAV_LINKS, PROPERTIES, SITE, bookingEngineLink } from '@/data/site';
 import { img } from '@/data/assets';
 import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
@@ -13,12 +13,13 @@ import s from './Navbar.module.scss';
 
 export function Navbar() {
   const booking = useBooking();
+  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const bookingUrl = bookingEngineLink({
     fromDate: booking.effectiveIn,
     toDate: booking.effectiveOut,
     noOfRooms: booking.roomCount,
     noOfPersons: booking.guests,
-  });
+  }, selectedProperty.slug);
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -75,8 +76,8 @@ export function Navbar() {
           </nav>
 
           <div className={s.right}>
-            <a href={SITE.phoneHref} className={s.host}>
-              Call {SITE.phone}
+            <a href={selectedProperty.phoneHref} className={s.host}>
+              Call {selectedProperty.phone}
             </a>
             <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className={s.book}>
               Book now

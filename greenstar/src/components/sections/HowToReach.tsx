@@ -9,19 +9,19 @@ const ROUTES = [
     icon: 'rail',
     title: 'By rail',
     lead: 'Bhubaneswar Railway Station',
-    text: 'About 3.9 km (12 minutes) from The Greenstar Inn and about 8.5 km (20 minutes) from the Premium hotel, according to our website. Take a cab or auto, and allow extra time at peak hours.',
+    text: 'About 3.9 km (12 minutes) from The Greenstar Inn and about 9 km from The Greenstar Inn Premium, according to our website. Take a cab or auto, and allow extra time at peak hours.',
   },
   {
     icon: 'air',
     title: 'By air',
     lead: 'Biju Patnaik International Airport',
-    text: 'The Greenstar Inn is about 500 m (3 minutes) from the airport. The Premium hotel is about 7.5 km (19 minutes) away. Check flight schedules with your airline.',
+    text: 'The Greenstar Inn is about 1 km from Biju Patnaik International Airport. Contact The Greenstar Inn Premium on SUM Hospital Road for directions from the airport.',
   },
   {
     icon: 'road',
     title: 'By road',
-    lead: 'Bhimpur, Unit-6 · Shampur',
-    text: 'The Greenstar Inn is at Plot No. 223/8, Bhimpur, Unit-6. The Premium hotel is at Plot No. 789/1328, Lane 4, Shampur, near SUM Hospital. Free parking is available.',
+    lead: 'Forest Park · Durga Madhab Nagar, Shampur',
+    text: 'The Greenstar Inn is at Plot No. 223/8, Forest Park, near Biju Patnaik International Airport. The Premium hotel is at Plot No. 789/1328, near SUM Hospital Road, Durga Madhab Nagar, Shampur. Free parking is available.',
   },
 ] as const;
 

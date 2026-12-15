@@ -187,6 +187,85 @@
   gap: 8px;
 }
 
+.propertySwitch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 7px;
+  border: 1px solid rgba(29, 26, 28, .1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .82);
+}
+
+.propertyTab {
+  display: grid;
+  gap: 4px;
+  min-height: 62px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  color: $ink-muted;
+  text-align: left;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+
+  span { font-size: 14px; font-weight: 700; }
+  small { font-size: 12px; }
+
+  &:hover { border-color: rgba(84, 64, 74, .2); }
+}
+
+.propertyTabActive {
+  color: #fff;
+  background: $ink;
+  small { color: rgba(255, 255, 255, .75); }
+}
+
+.propertyProfile {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  overflow: hidden;
+  margin-bottom: 28px;
+  border: 1px solid rgba(29, 26, 28, .08);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(45, 29, 31, .09);
+}
+
+.profileImage {
+  min-height: 430px;
+  background-position: center;
+  background-size: cover;
+}
+
+.profileContent {
+  padding: clamp(24px, 4vw, 48px);
+  h3 { font-family: $font-serif; font-size: clamp(28px, 3vw, 40px); font-weight: 400; }
+  > p:not(.eyebrow) { margin-top: 10px; color: $ink-muted; font-size: 15px; line-height: 1.7; }
+}
+
+.profileFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 20px;
+  margin-top: 24px;
+  div { min-width: 0; }
+  dt { margin-bottom: 4px; color: $ink-muted; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  dd { color: $ink; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+}
+
+.profileServices { grid-column: 1 / -1; }
+
+.profileActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+  .book, .detailsButton { width: auto; }
+}
+
+.inventoryNote { font-size: 12px !important; }
+
 .tab {
   padding: 9px 18px;
   border: 1.4px solid rgba(29, 26, 28, .2);
@@ -896,6 +975,9 @@
   .propertyCompare {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .propertyProfile { grid-template-columns: minmax(0, 1fr); }
+  .profileImage { min-height: 300px; }
 }
 
 @include mobile {
@@ -908,6 +990,12 @@
     align-items: flex-start;
     gap: 14px;
   }
+
+  .propertySwitch { grid-template-columns: minmax(0, 1fr); }
+  .propertyTab { min-height: 54px; }
+  .profileImage { min-height: 230px; }
+  .profileFacts { grid-template-columns: minmax(0, 1fr); }
+  .profileActions { flex-direction: column; .book, .detailsButton { width: 100%; } }
 
   // Hide booking input bar on mobile view; keep filter tabs and direct booking links
   .dateRow {

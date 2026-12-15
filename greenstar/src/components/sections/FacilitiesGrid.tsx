@@ -19,8 +19,9 @@ const FACILITIES: Array<{ icon: AmenityKey; title: string; text: string }> = [
 const GOOD_TO_KNOW = [
   'Rooms have a geyser for hot water.',
   'Both hotels are listed as couple friendly. Please carry valid ID for every guest.',
-  'The Greenstar Inn near the airport is marked for Indian nationals only on some listings; please confirm if you are a foreign guest.',
-  'Please confirm check-in and check-out times when you book. Early check-in and late check-out depend on availability and may be charged.',
+  'The Greenstar Inn near the airport is for Indian nationals only.',
+  'Check-in starts at 12:00 PM. Check-out is 11:00 AM at The Greenstar Inn and 10:00 AM at The Greenstar Inn Premium. Early check-in and late check-out depend on availability.',
+  'The Greenstar Inn Premium lists enhanced cleaning measures.',
   'Read the Refunds & Cancellation Policy on the hotel website before you book.',
 ];
 

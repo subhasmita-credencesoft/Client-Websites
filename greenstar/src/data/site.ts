@@ -14,7 +14,14 @@ export interface Property {
   pin: string;
   phone: string;
   phoneHref: string;
+  email: string;
+  hotelmatePropertyId: number;
+  bookingEngineUrl: string;
   mapsUrl: string;
+  about: string;
+  checkIn: string;
+  checkOut: string;
+  features: string[];
 }
 
 export const PROPERTIES: Property[] = [
@@ -23,24 +30,38 @@ export const PROPERTIES: Property[] = [
     name: 'The Greenstar Inn',
     short: 'Airport',
     area: 'Near the airport',
-    line1: 'Plot No. 223/8, Bhimpur, Unit-6',
+    line1: 'Plot No. 223/8, Forest Park',
     line2: 'Near Biju Patnaik International Airport',
-    pin: '751020',
+    pin: '751001',
     phone: '+91 95830 58480',
     phoneHref: 'tel:+919583058480',
-    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=The+Greenstar+Inn+Bhimpur+Unit-6+Bhubaneswar',
+    email: 'info@thegreenstarinn.com',
+    hotelmatePropertyId: 424,
+    bookingEngineUrl: 'https://bookone.io/the-green-star-inn-airport-rd?bookingEngine=true',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=The+Greenstar+Inn+Plot+223%2F8+Forest+Park+Bhubaneswar',
+    about: 'Catering to Indian nationals only, this casual budget hotel is in Bhubaneswar’s leafy Forest Park district. Biju Patnaik Park is a 16-minute walk away, and Biju Patnaik International Airport is about 1 km away.',
+    checkIn: '12:00 PM',
+    checkOut: '11:00 AM',
+    features: ['Indian nationals only'],
   },
   {
     slug: 'the-greenstar-inn-premium',
     name: 'The Greenstar Inn Premium',
     short: 'SUM Hospital',
     area: 'Near SUM Hospital',
-    line1: 'Plot No. 789/1328, Lane 4, Shampur',
-    line2: 'Near SUM Hospital',
+    line1: 'Plot No. 7QPF+MP, Sum Hospital Road',
+    line2: 'Shampur Sum Road',
     pin: '751003',
     phone: '+91 82490 93974',
     phoneHref: 'tel:+918249093974',
-    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=The+Greenstar+Inn+Premium+Durgamadhab+Nagar+Bhubaneswar',
+    email: 'thegreenstarinnsum@gmail.com',
+    hotelmatePropertyId: 425,
+    bookingEngineUrl: 'https://bookone.io/the-greenstar-inn-premium?bookingEngine=true',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=The+Greenstar+Inn+Premium+7QPF%2BMP+Sum+Hospital+Road+Shampur+Odisha+751003',
+    about: 'Less than a 5-minute walk from casual eateries, this budget hotel is about 4 km from the Udayagiri and Khandagiri Caves, 10 km from Lingaraja Temple, and 9 km from Bhubaneswar railway station.',
+    checkIn: '12:00 PM',
+    checkOut: '10:00 AM',
+    features: ['Enhanced cleaning'],
   },
 ];
 
@@ -49,9 +70,9 @@ export const SITE = {
   shortName: 'Greenstar',
   tagline: 'Budget-friendly comfort in Bhubaneswar, by the airport and near SUM Hospital',
   description:
-    'The Greenstar Inn offers comfortable airport-side accommodation in Bhubaneswar with air-conditioned rooms, Wi-Fi, restaurant service and direct online booking.',
+    'The Greenstar Inn offers two comfortable Bhubaneswar stays: near Biju Patnaik International Airport and near SUM Hospital, with air-conditioned rooms, Wi-Fi and restaurant service.',
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.thegreenstarinn.com',
-  bookingEngineUrl: 'https://bookone.io/the-green-star-inn-airport-rd?bookingEngine=true',
+  bookingEngineUrl: PROPERTIES[0].bookingEngineUrl,
   // booking line (also the WhatsApp number)
   phone: '+91 95830 58480',
   phoneHref: 'tel:+919583058480',
@@ -67,8 +88,8 @@ export const SITE = {
   },
   // primary address (the Premium property, listed first on the hotel website's booking form)
   address: {
-    line1: 'Plot No. 789/1328, Lane 4, Shampur',
-    line2: 'Near SUM Hospital',
+    line1: 'Plot No. 7QPF+MP, Sum Hospital Road',
+    line2: 'Shampur Sum Road',
     area: 'Shampur',
     city: 'Bhubaneswar',
     state: 'Odisha',
@@ -87,8 +108,9 @@ export interface BookingSearchParams {
 }
 
 /** Keep the BookOne entry URL and carry the same search values used by HotelMate. */
-export function bookingEngineLink(params?: BookingSearchParams): string {
-  const url = new URL(BOOKING_ENGINE_URL);
+export function bookingEngineLink(params?: BookingSearchParams, propertySlug = PROPERTIES[0].slug): string {
+  const property = PROPERTIES.find((item) => item.slug === propertySlug) ?? PROPERTIES[0];
+  const url = new URL(property.bookingEngineUrl);
   if (params) {
     url.searchParams.set('fromDate', params.fromDate);
     url.searchParams.set('toDate', params.toDate);

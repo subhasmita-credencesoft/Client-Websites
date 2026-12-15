@@ -18,7 +18,7 @@ export default function HowToReachPage() {
         position="55%"
         eyebrow="Getting here"
         title="How to reach"
-        lead="500 m from the airport and a short drive from the railway station. Here is the easiest way to reach us."
+        lead="Find The Greenstar Inn in Forest Park or The Greenstar Inn Premium on SUM Hospital Road."
       />
       <HowToReach />
       <LocationSection />
