@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
 import { Tilt3D } from '@/components/ui/Tilt3D';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import s from './LiveRooms.module.scss';
 
 type AvailabilityResult = HotelMateAvailability & { error?: string };
@@ -141,6 +142,7 @@ function buildFallbackRooms(): HotelMateRoom[] {
 
 export function LiveRooms({ compact = false }: { compact?: boolean }) {
   const booking = useBooking();
+  const reducedMotion = useReducedMotion();
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
   const fromDate = booking.checkIn ?? todayKey();
@@ -185,6 +187,24 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
     if (filter === 'overnight') return allRooms.filter((r) => !r.hourly);
     return allRooms;
   }, [allRooms, filter]);
+
+  useEffect(() => {
+    if (reducedMotion || loading || !visibleRooms.length) return;
+    const timer = window.setInterval(() => {
+      setSlideMap((current) => {
+        const next = { ...current };
+        let changed = false;
+        for (const room of visibleRooms) {
+          const photoCount = getRoomPhotos(room, selectedProperty.slug).length;
+          if (photoCount < 2) continue;
+          next[room.id] = ((current[room.id] ?? 0) + 1) % photoCount;
+          changed = true;
+        }
+        return changed ? next : current;
+      });
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [loading, reducedMotion, selectedProperty.slug, visibleRooms]);
 
   const hasHourly = useMemo(() => allRooms.some((r) => r.hourly || r.dayTrip), [allRooms]);
   const bookUrl = bookingEngineLink({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, selectedProperty.slug);

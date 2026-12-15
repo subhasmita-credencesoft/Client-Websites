@@ -11,6 +11,7 @@ import { getRoomPhotos } from '@/lib/roomPhotos';
 import { cx, formatINR } from '@/lib/utils';
 import { ArrowRightIcon, CheckIcon, PinIcon, PhoneIcon } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import s from './HomeRoomsShowcase.module.scss';
 
 interface ShowcaseFallback {
@@ -103,10 +104,12 @@ export function HomeRoomsShowcase() {
   const fromDate = booking.checkIn ?? todayKey();
   const toDate = booking.checkOut ?? addDaysKey(fromDate, 1);
   const nights = Math.max(1, nightsBetween(fromDate, toDate));
+  const reducedMotion = useReducedMotion();
 
   const [rooms, setRooms] = useState<HotelMateRoom[]>([]);
   const [loading, setLoading] = useState(true);
   const [liveError, setLiveError] = useState(false);
+  const [photoIndices, setPhotoIndices] = useState<Record<number, number>>({});
 
   useEffect(() => {
     const controller = new AbortController();
@@ -129,6 +132,24 @@ export function HomeRoomsShowcase() {
   const fallbackRooms = useMemo(() => toFallbackRooms(), []);
   const usingFallback = airportSelected && !loading && (liveError || rooms.length === 0);
   const list = usingFallback ? fallbackRooms : rooms;
+
+  useEffect(() => {
+    if (reducedMotion || !list.length) return;
+    const timer = window.setInterval(() => {
+      setPhotoIndices((current) => {
+        const next = { ...current };
+        let changed = false;
+        for (const room of list) {
+          const photoCount = getRoomPhotos(room, selectedProperty.slug).length;
+          if (photoCount < 2) continue;
+          next[room.id] = ((current[room.id] ?? 0) + 1) % photoCount;
+          changed = true;
+        }
+        return changed ? next : current;
+      });
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [list, reducedMotion, selectedProperty.slug]);
 
   const bookUrl = bookingEngineLink({
     fromDate,
@@ -198,7 +219,9 @@ export function HomeRoomsShowcase() {
         ) : (
           <div className={s.roomGrid}>
             {list.map((room, index) => {
-              const photo = getRoomPhotos(room, selectedProperty.slug)[0];
+              const photos = getRoomPhotos(room, selectedProperty.slug);
+              const photoIndex = (photoIndices[room.id] ?? 0) % photos.length;
+              const photo = photos[photoIndex];
               const soldOut = (room.available !== null && room.available < booking.roomCount) || room.availabilityStatus === 'Closed';
               const detailQuery = new URLSearchParams({
                 id: String(room.id),
@@ -215,6 +238,7 @@ export function HomeRoomsShowcase() {
                   <article className={s.roomCard}>
                     <div className={s.cardMedia}>
                       <img
+                        key={`${room.id}-${photo.url}`}
                         src={photo.url}
                         alt={photo.description || `${room.name} at ${selectedProperty.name}`}
                         className={s.cardPhoto}
@@ -232,7 +256,7 @@ export function HomeRoomsShowcase() {
                       </span>
                       <span className={s.cardBadge}>{room.badge || `${selectedProperty.short} · ${String(index + 1).padStart(2, '0')}`}</span>
                       <div className={s.cardImageTitle}>
-                        <small>{room.businessProductName || selectedProperty.area}</small>
+                        <small>PHOTO {String(photoIndex + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small>
                         <h3>{room.name}</h3>
                       </div>
                     </div>
