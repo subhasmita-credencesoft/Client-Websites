@@ -1,0 +1,55 @@
+@use 'variables' as *;
+
+@mixin tablet {
+  @media (max-width: $bp-tablet) {
+    @content;
+  }
+}
+
+@mixin mobile {
+  @media (max-width: $bp-mobile) {
+    @content;
+  }
+}
+
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin gutter-padding {
+  padding-left: $gutter;
+  padding-right: $gutter;
+}
+
+@mixin heading-serif($size: clamp(26px, 2.45vw, 36px)) {
+  font-family: $font-serif;
+  font-weight: 400;
+  font-size: $size;
+  line-height: 1.15;
+  letter-spacing: 0.005em;
+  color: $ink;
+  margin: 0;
+}
+
+@mixin pill-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 22px;
+  border: 1.4px solid $ink;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: $ink;
+  background: transparent;
+  transition: background 0.3s $out, color 0.3s $out;
+
+  @include hover {
+    background: $ink;
+    color: #fff;
+  }
+}

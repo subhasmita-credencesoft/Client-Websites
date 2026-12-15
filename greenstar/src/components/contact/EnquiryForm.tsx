@@ -1,0 +1,106 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { PROPERTIES, SITE, whatsappLink } from '@/data/site';
+import { ChatIcon, CheckIcon } from '@/components/ui/Icons';
+import { cx } from '@/lib/utils';
+import s from './EnquiryForm.module.scss';
+
+interface FormState {
+  name: string;
+  checkIn: string;
+  checkOut: string;
+  hotel: string;
+  guests: string;
+  message: string;
+}
+
+const INITIAL: FormState = { name: '', checkIn: '', checkOut: '', hotel: PROPERTIES[0].name, guests: '2', message: '' };
+
+/** No backend: the enquiry is composed into a WhatsApp message to the front desk. */
+export function EnquiryForm() {
+  const [form, setForm] = useState<FormState>(INITIAL);
+  const [sent, setSent] = useState(false);
+
+  const update =
+    (key: keyof FormState) =>
+    (event: { target: { value: string } }) => {
+      setForm((f) => ({ ...f, [key]: event.target.value }));
+      setSent(false);
+    };
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const lines = [
+      `Hello ${SITE.name}, this is ${form.name || 'a guest'}.`,
+      `Hotel: ${form.hotel}`,
+      form.checkIn && `Check-in: ${form.checkIn}`,
+      form.checkOut && `Check-out: ${form.checkOut}`,
+      `Guests: ${form.guests}`,
+      form.message && `\n${form.message}`,
+    ].filter(Boolean);
+    window.open(whatsappLink(lines.join('\n')), '_blank', 'noopener,noreferrer');
+    setSent(true);
+  };
+
+  return (
+    <form className={s.form} onSubmit={onSubmit}>
+      <h2 className={s.title}>Send an enquiry</h2>
+
+      <label className={s.field}>
+        <span>Your name</span>
+        <input type="text" value={form.name} onChange={update('name')} required autoComplete="name" />
+      </label>
+
+      <label className={s.field}>
+        <span>Hotel</span>
+        <select value={form.hotel} onChange={update('hotel')}>
+          {PROPERTIES.map((p) => (
+            <option key={p.slug} value={p.name}>
+              {p.name} ({p.short})
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div className={s.two}>
+        <label className={s.field}>
+          <span>Check in</span>
+          <input type="date" value={form.checkIn} onChange={update('checkIn')} />
+        </label>
+        <label className={s.field}>
+          <span>Check out</span>
+          <input type="date" value={form.checkOut} min={form.checkIn || undefined} onChange={update('checkOut')} />
+        </label>
+      </div>
+
+      <label className={s.field}>
+        <span>Guests</span>
+        <select value={form.guests} onChange={update('guests')}>
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className={s.field}>
+        <span>Message</span>
+        <textarea rows={4} value={form.message} onChange={update('message')} placeholder="Special requests, number of rooms…" />
+      </label>
+
+      <button type="submit" className={cx(s.submit, sent && s.done)}>
+        {sent ? (
+          <>
+            Opened WhatsApp <CheckIcon size={16} />
+          </>
+        ) : (
+          <>
+            <ChatIcon size={16} /> Send via WhatsApp
+          </>
+        )}
+      </button>
+    </form>
+  );
+}

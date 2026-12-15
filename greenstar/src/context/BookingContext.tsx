@@ -1,0 +1,80 @@
+'use client';
+
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { addDaysKey, nightsBetween, todayKey } from '@/lib/dates';
+export const MAX_ADULTS = 6;
+export const MAX_CHILDREN = 4;
+export const MAX_ROOMS = 10;
+
+interface BookingApi {
+  /** raw selection from the search bar (null = not chosen yet) */
+  checkIn: string | null;
+  checkOut: string | null;
+  adults: number;
+  children: number;
+  roomCount: number;
+  /** values with sensible defaults, used by the booking card */
+  effectiveIn: string;
+  effectiveOut: string;
+  nights: number;
+  guests: number;
+  setDates: (checkIn: string | null, checkOut: string | null) => void;
+  setAdults: (n: number) => void;
+  setChildren: (n: number) => void;
+  setRoomCount: (n: number) => void;
+}
+
+const BookingContext = createContext<BookingApi | null>(null);
+
+export function BookingProvider({ children: content }: { children: ReactNode }) {
+  const [checkIn, setCheckIn] = useState<string | null>(null);
+  const [checkOut, setCheckOut] = useState<string | null>(null);
+  const [adults, setAdultsState] = useState(2);
+  const [kids, setKids] = useState(0);
+  const [roomCount, setRoomCountState] = useState(1);
+
+  const setDates = useCallback((i: string | null, o: string | null) => {
+    setCheckIn(i);
+    setCheckOut(o);
+  }, []);
+
+  const setAdults = useCallback((n: number) => {
+    setAdultsState(Math.min(MAX_ADULTS, Math.max(1, n)));
+  }, []);
+
+  const setChildren = useCallback((n: number) => {
+    setKids(Math.min(MAX_CHILDREN, Math.max(0, n)));
+  }, []);
+
+  const setRoomCount = useCallback((n: number) => {
+    setRoomCountState(Math.min(MAX_ROOMS, Math.max(1, n)));
+  }, []);
+
+  const value = useMemo<BookingApi>(() => {
+    const effectiveIn = checkIn ?? todayKey();
+    const effectiveOut = checkOut ?? addDaysKey(effectiveIn, 1);
+    return {
+      checkIn,
+      checkOut,
+      adults,
+      children: kids,
+      roomCount,
+      effectiveIn,
+      effectiveOut,
+      nights: Math.max(1, nightsBetween(effectiveIn, effectiveOut)),
+      guests: adults + kids,
+      setDates,
+      setAdults,
+      setChildren,
+      setRoomCount,
+    };
+  }, [checkIn, checkOut, adults, kids, roomCount, setDates, setAdults, setChildren, setRoomCount]);
+
+  return <BookingContext.Provider value={value}>{content}</BookingContext.Provider>;
+}
+
+export function useBooking(): BookingApi {
+  const ctx = useContext(BookingContext);
+  if (!ctx) throw new Error('useBooking must be used inside <BookingProvider>');
+  return ctx;
+}

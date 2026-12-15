@@ -1,0 +1,23 @@
+@use 'variables' as *;
+
+.reveal {
+  min-width: 0;
+  max-width: 100%;
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.985);
+  transition: opacity 0.85s $out, transform 0.85s $out;
+  will-change: opacity, transform;
+}
+
+.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,23 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.wrap {
+  min-height: 70vh;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 $gutter 48px;
+}
+
+.home,
+.rooms {
+  @include pill-outline;
+}
+
+.home {
+  color: #fff;
+  background: $ink;
+}

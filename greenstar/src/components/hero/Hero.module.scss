@@ -1,0 +1,11 @@
+@use 'variables' as *;
+
+.wrap {
+  position: relative;
+  height: 100vh;
+  min-height: 680px;
+}
+
+@media (max-width: 640px) {
+  .wrap { min-height: 580px; height: 100svh; }
+}

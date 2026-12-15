@@ -1,0 +1,128 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(24, 16, 20, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: fade 0.35s ease both;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: min(1200px, 100%);
+  margin: 0;
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 12px;
+  animation: zoom 0.6s $out both;
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.close,
+.nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  transition: background 0.25s, transform 0.3s $out;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.26);
+    transform: scale(1.08);
+  }
+}
+
+.close {
+  top: 20px;
+  right: 20px;
+}
+
+.nav {
+  top: 50%;
+  margin-top: -24px;
+
+  @include mobile {
+    top: auto;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+    margin-top: 0;
+  }
+}
+
+@include mobile {
+  .overlay {
+    padding: 14px;
+  }
+
+  .image {
+    max-height: 66svh;
+  }
+
+  .caption {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+
+  .close {
+    top: 14px;
+    right: 14px;
+    width: 42px;
+    height: 42px;
+  }
+}
+
+.prev {
+  left: 20px;
+}
+
+.next {
+  right: 20px;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

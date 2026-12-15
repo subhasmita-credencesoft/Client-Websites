@@ -1,0 +1,218 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.search {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(156px, 18vh, 200px);
+  z-index: 20;
+  width: min(980px, calc(100% - clamp(40px, 19vw, 340px)));
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s $out, transform 0.9s $out;
+
+  &.ready {
+    opacity: 1;
+    transform: none;
+  }
+
+  @include tablet {
+    width: min(760px, calc(100% - 40px));
+    bottom: clamp(148px, 18vh, 188px);
+  }
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 82px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 22px 60px rgba(20, 12, 16, 0.28);
+
+  @include tablet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 22px;
+  }
+
+  @include mobile {
+    gap: 6px;
+    padding: 10px;
+    border-radius: 20px;
+  }
+}
+
+.field {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  height: 60px;
+  padding: 0 14px;
+  text-align: left;
+  color: $ink;
+  border-radius: 14px;
+  background: transparent;
+  transition: background 0.25s $out, box-shadow 0.25s $out;
+
+  & + &::before {
+    content: '';
+    position: absolute;
+    left: -2px;
+    top: 14px;
+    bottom: 14px;
+    width: 1px;
+    background: rgba(29, 26, 28, 0.1);
+  }
+
+  svg {
+    flex: none;
+    color: $mauve;
+  }
+
+  &:hover,
+  &.raised {
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(120, 70, 60, 0.12);
+
+    &::before {
+      opacity: 0;
+    }
+  }
+
+  @include tablet {
+    height: 58px;
+    padding: 0 12px;
+
+    & + &::before {
+      display: none;
+    }
+  }
+
+  @include mobile {
+    height: 54px;
+    gap: 8px;
+    padding: 0 10px;
+  }
+}
+
+.wide {
+  flex: 1.25 1 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  font-size: clamp(15px, 1.3vw, 17.5px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @include mobile {
+    font-size: 14.5px;
+  }
+}
+
+.sub {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: $ink-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @include mobile {
+    font-size: 11.5px;
+  }
+}
+
+.send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 128px;
+  height: 54px;
+  margin-left: 6px;
+  padding: 0 20px;
+  color: #fff;
+  background: $ink;
+  border-radius: 16px;
+  transition: transform 0.25s $out, background 0.25s $out, box-shadow 0.25s $out;
+
+  &:hover {
+    transform: translateY(-2px);
+    background: $mauve;
+    box-shadow: 0 10px 24px rgba(84, 64, 74, 0.3);
+  }
+
+  @include tablet {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 48px;
+    margin: 4px 0 0;
+    border-radius: 14px;
+  }
+
+  @include mobile {
+    height: 46px;
+  }
+}
+
+.sendText {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// Open upward into open sky so popovers never clip or cover bottom hero cards
+.anchor {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 30;
+  transform: translateX(-50%);
+}
+
+.anchorRight {
+  left: auto;
+  right: 12px;
+  transform: none;
+
+  @include tablet {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 360px) {
+  .label { font-size: 13px; }
+  .sub { font-size: 11px; }
+  .field { gap: 6px; padding: 0 8px; }
+  .field svg { width: 14px; height: 14px; }
+}

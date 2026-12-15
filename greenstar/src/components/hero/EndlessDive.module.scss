@@ -1,0 +1,312 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.wrap {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 680px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: #171417;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.dragging .canvas { cursor: grabbing; }
+
+.glow {
+  position: absolute;
+  top: 10%;
+  right: 12%;
+  z-index: -1;
+  width: min(46vw, 560px);
+  height: min(46vw, 560px);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.36;
+  background: radial-gradient(circle, rgba(243, 148, 25, 0.34), rgba(247, 217, 198, 0.1) 46%, transparent 72%);
+  filter: blur(64px);
+  transform: translate3d(calc(var(--px, 0px) * -1.4), calc(var(--py, 0px) * -1.4), 0);
+  transition: transform 0.5s $out;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(23, 18, 22, .57) 0%, rgba(23, 18, 22, .17) 24%, transparent 43%),
+    linear-gradient(0deg, rgba(23, 18, 22, .72) 0%, rgba(23, 18, 22, .2) 38%, transparent 65%);
+}
+
+.location {
+  position: absolute;
+  top: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .24em;
+  text-align: center;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .36);
+  white-space: nowrap;
+}
+
+.copy,
+.cards,
+.ruler {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .8s $out, transform .8s $out;
+}
+
+.visible { opacity: 1; transform: translate3d(calc(var(--px, 0px) * 0.45), calc(var(--py, 0px) * 0.45), 0); }
+
+.copy {
+  position: absolute;
+  left: $gutter;
+  bottom: clamp(270px, 31vh, 330px);
+  z-index: 2;
+  max-width: min(44vw, 560px);
+  text-shadow: 0 4px 32px rgba(0, 0, 0, .38);
+}
+
+.chapter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.chapter::before { content: ''; width: 28px; height: 1px; background: currentColor; opacity: .8; }
+
+.copy h1 {
+  margin: 0;
+  font-size: clamp(44px, 5.2vw, 82px);
+  font-weight: 700;
+  line-height: .96;
+  letter-spacing: -.045em;
+  perspective: 900px;
+}
+
+.copy h1 span { display: block; animation: headline-in .82s $out both; }
+.copy h1 span + span { animation-delay: 90ms; }
+
+.ruler {
+  position: absolute;
+  top: 27%;
+  right: 2.5vw;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  writing-mode: vertical-rl;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .5);
+}
+
+.rulerLine {
+  position: relative;
+  width: 1px;
+  height: clamp(120px, 25vh, 220px);
+  background: rgba(255, 255, 255, .52);
+}
+
+.rulerLine::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+  background: repeating-linear-gradient(to bottom, transparent 0 11px, rgba(255, 255, 255, .62) 11px 12px);
+}
+
+.rulerLine i {
+  position: absolute;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #f4a15e;
+  box-shadow: 0 0 14px rgba(255, 207, 157, .9);
+  transform: translate(-50%, -50%);
+  transition: top .5s $out;
+}
+
+.cards {
+  position: absolute;
+  right: $gutter;
+  bottom: 34px;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.nextCard,
+.stayCard {
+  min-height: 96px;
+  border: 0;
+  border-radius: 17px;
+  color: #201b1c;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, .45);
+}
+
+.nextCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 310px;
+  padding: 11px 42px 11px 11px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .25s $out, box-shadow .25s $out;
+}
+
+.nextCard:hover { transform: translateY(-4px); box-shadow: 0 24px 52px -18px rgba(0, 0, 0, .52); }
+
+.nextPhoto {
+  flex: none;
+  width: 76px;
+  height: 72px;
+  border-radius: 11px;
+  background-color: $peach-2;
+  background-position: center;
+  background-size: cover;
+}
+
+.nextCopy { display: grid; min-width: 0; gap: 4px; }
+.nextCopy small { color: #8d8586; font-size: 9px; font-weight: 700; letter-spacing: .18em; }
+.nextCopy strong { overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.nextCopy em { overflow: hidden; color: #6f6869; font-size: 10px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  color: #fff;
+  background: #211d1e;
+  font-size: 13px;
+  transition: transform .25s $out;
+  transform: translateY(-50%);
+}
+
+.nextCard:hover .arrow { transform: translate(3px, calc(-50% - 3px)); }
+
+.stayCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 142px;
+  padding: 14px 16px;
+}
+
+.stayCard strong { font-size: 30px; font-variant-numeric: tabular-nums; line-height: 1; }
+.stayCard strong small { color: #383233; font-size: 13px; font-weight: 500; }
+.stayCard > span { margin-top: 7px; color: #777071; font-size: 10px; line-height: 1.45; }
+
+.hint {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, .88);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  pointer-events: none;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .4);
+  animation: hint-in .6s $out both;
+}
+
+.hint small { opacity: .68; font-size: 8px; letter-spacing: .14em; }
+
+.mouse {
+  position: relative;
+  width: 16px;
+  height: 24px;
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 9px;
+}
+
+.mouse i { position: absolute; top: 5px; left: 50%; width: 2px; height: 4px; border-radius: 2px; background: #fff; transform: translateX(-50%); animation: scroll-dot 1.5s ease-in-out infinite; }
+
+@include tablet {
+  .ruler { display: none; }
+  .hint { display: none; }
+  .copy { bottom: clamp(315px, 35vh, 370px); max-width: min(72vw, 520px); }
+  .cards { right: 20px; gap: 9px; }
+  .nextCard { width: 270px; }
+  .arrow { right: 10px; }
+  .stayCard { width: 126px; }
+}
+
+@include mobile {
+  .wrap { min-height: 580px; height: 100svh; }
+  .location { top: 82px; max-width: calc(100% - 32px); font-size: 9px; letter-spacing: .16em; white-space: normal; line-height: 1.4; }
+  .copy { top: auto; right: 16px; bottom: 122px; left: 16px; max-width: 440px; }
+  .chapter { margin-bottom: 10px; font-size: 10px; }
+  .copy h1 { font-size: clamp(36px, 10.5vw, 52px); }
+  .cards { right: 16px; bottom: 20px; left: 16px; gap: 9px; }
+  .nextCard { flex: 1; width: auto; min-width: 0; min-height: 76px; gap: 8px; padding: 8px 27px 8px 8px; border-radius: 13px; }
+  .nextPhoto { width: 56px; height: 58px; border-radius: 9px; }
+  .nextCopy { gap: 3px; }
+  .nextCopy small { font-size: 7px; }
+  .nextCopy strong { font-size: 11px; }
+  .nextCopy em { font-size: 8px; }
+  .arrow { width: 21px; height: 21px; right: 7px; font-size: 11px; }
+  .stayCard { flex: none; width: 114px; min-height: 76px; padding: 10px 11px; border-radius: 13px; }
+  .stayCard strong { font-size: 24px; }
+  .stayCard strong small { font-size: 11px; }
+  .stayCard > span { margin-top: 5px; font-size: 8px; }
+}
+
+@media (max-width: 360px) {
+  .copy { bottom: 114px; }
+  .cards { right: 14px; left: 14px; }
+  .stayCard { width: 100px; }
+  .nextPhoto { width: 48px; height: 54px; }
+  .nextCopy em { max-width: 100px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy h1 span, .mouse i { animation: none; }
+}
+
+:global(html[data-intro-playing='1']) {
+  .copy h1 span {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes headline-in { from { opacity: .35; transform: translate3d(0, 18px, -18px) rotateX(12deg); } to { opacity: 1; transform: none; } }
+@keyframes hint-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scroll-dot { 0%, 100% { opacity: 0; transform: translate(-50%, 0); } 35% { opacity: 1; } 70% { opacity: 0; transform: translate(-50%, 8px); } }
