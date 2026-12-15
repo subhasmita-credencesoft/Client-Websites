@@ -254,8 +254,8 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
 
         <div className={s.propertySwitch} role="group" aria-label="Choose a Greenstar hotel">
           {PROPERTIES.map((property) => (
-            <button key={property.slug} type="button" className={cx(s.propertyTab, property.slug === selectedProperty.slug && s.propertyTabActive)} aria-pressed={property.slug === selectedProperty.slug} onClick={() => selectProperty(property.slug)}>
-              <span>{property.name}</span><small>{property.area}</small>
+            <button key={property.slug} type="button" className={cx(s.propertyTab, property.slug === selectedProperty.slug && s.propertyTabActive)} aria-label={property.name} title={property.name} aria-pressed={property.slug === selectedProperty.slug} onClick={() => selectProperty(property.slug)}>
+              <span>{property.short}</span><small>{property.area}</small>
             </button>
           ))}
         </div>

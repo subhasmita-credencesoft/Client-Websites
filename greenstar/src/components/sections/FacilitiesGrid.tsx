@@ -60,7 +60,7 @@ export function FacilitiesGrid() {
       <SectionHeading
         id="facilities-title"
         eyebrow={`${selectedProperty.name} · Facilities`}
-        title={`Facilities at ${selectedProperty.short === 'Airport' ? 'The Greenstar Inn' : 'The Greenstar Inn Premium'}`}
+        title={`Facilities at ${selectedProperty.name}`}
         lead={`View facilities and room amenities for ${selectedProperty.name}, sourced from its HotelMate property record.`}
       />
 

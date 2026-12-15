@@ -161,12 +161,14 @@
 }
 
 .propertyOption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
   min-height: 30px;
   padding: 0 10px;
   border-radius: 999px;
   color: inherit;
-  font-size: 11px;
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
@@ -187,8 +189,8 @@
 }
 
 @media (max-width: 480px) {
-  .propertySwitch { width: calc(100vw - 168px); max-width: 240px; }
-  .propertyOption { flex: 1; padding: 3px 5px; font-size: 9px; }
+  .propertySwitch { width: clamp(148px, calc(100vw - 280px), 200px); flex: none; }
+  .propertyOption { flex: 1; min-height: 36px; padding: 3px 5px; font-size: 9px; }
 }
 
 .host {
@@ -340,7 +342,7 @@
 @media (max-width: 480px) {
   .inner { gap: 8px; }
   .right { gap: 6px; }
-  .propertyOption { min-height: 30px; padding: 0 6px; font-size: 9px; }
+  .propertyOption { min-height: 34px; padding: 2px 4px; }
   .avatar { display: none; }
   .pill { padding: 0 10px; }
   .book { height: 36px; padding: 0 10px; font-size: 11px; }
@@ -351,7 +353,8 @@
   .left { min-width: 0; }
   .right { gap: 6px; }
   .book { display: none; }
-  .propertyOption { padding: 0 5px; font-size: 9px; }
+  .propertySwitch { width: 142px; }
+  .propertyOption { padding: 2px 3px; }
 
   .avatar {
     display: none;

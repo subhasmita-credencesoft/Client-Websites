@@ -28,7 +28,7 @@ export const PROPERTIES: Property[] = [
   {
     slug: 'the-greenstar-inn',
     name: 'The Greenstar Inn',
-    short: 'Airport',
+    short: 'Greenstar Inn',
     area: 'Near the airport',
     line1: 'Plot No. 223/8, Forest Park',
     line2: 'Near Biju Patnaik International Airport',
@@ -47,7 +47,7 @@ export const PROPERTIES: Property[] = [
   {
     slug: 'the-greenstar-inn-premium',
     name: 'The Greenstar Inn Premium',
-    short: 'SUM Hospital',
+    short: 'Greenstar Inn Premium',
     area: 'Near SUM Hospital',
     line1: 'Plot No. 789/1328, near SUM Hospital Road, Durga Madhab Nagar',
     line2: 'Shampur, Sampur',

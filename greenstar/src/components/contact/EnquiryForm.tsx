@@ -83,7 +83,7 @@ export function EnquiryForm() {
         }}>
           {PROPERTIES.map((p) => (
             <option key={p.slug} value={p.name}>
-              {p.name} ({p.short})
+              {p.name}
             </option>
           ))}
         </select>

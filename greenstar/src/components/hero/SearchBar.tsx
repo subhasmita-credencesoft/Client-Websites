@@ -126,7 +126,7 @@ export function SearchBar({ ready }: { ready: boolean }) {
 
         <button type="button" className={s.send} aria-label={`Book ${selectedProperty.name}`} onClick={goToBooking}>
           <SendIcon size={18} />
-          <span className={s.sendText}>Book {selectedProperty.name}</span>
+          <span className={s.sendText}>Book {selectedProperty.short}</span>
         </button>
       </div>
 

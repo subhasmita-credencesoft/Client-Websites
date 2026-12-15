@@ -181,9 +181,11 @@ export function HomeRoomsShowcase() {
                     type="button"
                     className={cx(s.propertyOption, selectedProperty.slug === property.slug && s.propertyOptionActive)}
                     aria-pressed={selectedProperty.slug === property.slug}
+                    aria-label={property.name}
+                    title={property.name}
                     onClick={() => booking.setProperty(property.slug)}
                   >
-                    {property.name}
+                    {property.short}
                   </button>
                 ))}
               </div>

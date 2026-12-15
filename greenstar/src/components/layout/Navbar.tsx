@@ -83,9 +83,11 @@ export function Navbar() {
                   type="button"
                   className={cx(s.propertyOption, property.slug === selectedProperty.slug && s.propertyOptionActive)}
                   aria-pressed={property.slug === selectedProperty.slug}
+                  aria-label={property.name}
+                  title={property.name}
                   onClick={() => booking.setProperty(property.slug)}
                 >
-                  {property.name}
+                  {property.slug === 'the-greenstar-inn' ? 'Airport' : 'SUM Hospital'}
                 </button>
               ))}
             </div>
