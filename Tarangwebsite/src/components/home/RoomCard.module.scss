@@ -138,6 +138,31 @@
   z-index: 2;
 }
 
+.availabilityBadge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: rgba(16, 185, 129, 0.9);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  z-index: 2;
+}
+
+.availDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
 .cardContent {
   padding: clamp(16px, 3vw, 22px);
   display: flex;

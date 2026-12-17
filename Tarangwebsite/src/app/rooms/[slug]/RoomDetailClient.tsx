@@ -33,7 +33,9 @@ import {
   getTomorrowDateString,
   formatDateToYYYYMMDD,
   generateBookingEngineUrl,
+  getGstPercentageForAmount,
 } from '@/services/hotelApi';
+import type { ApiRatePlan } from '@/types/hotelApi';
 import RoomCard from '@/components/home/RoomCard';
 import styles from './RoomDetailClient.module.scss';
 
@@ -68,14 +70,15 @@ export default function RoomDetailClient({
   similarRooms: propSimilarRooms,
   initialSimilarRooms = [],
 }: Props) {
-  const { rooms, loading } = useHotelRooms({
+  const { rooms, loading, updateDates, updateGuests } = useHotelRooms({
     initialRooms: initialRoom ? [initialRoom, ...initialSimilarRooms] : undefined,
   });
 
+  // Prefer live API room once fetched so availability, rate plans, and prices reflect selected dates
   const room =
+    (slug ? getRoomBySlugOrId(slug, rooms) : undefined) ||
     propRoom ||
-    initialRoom ||
-    (slug ? getRoomBySlugOrId(slug, rooms) : undefined);
+    initialRoom;
 
   const similarRooms =
     propSimilarRooms && propSimilarRooms.length > 0
@@ -90,6 +93,7 @@ export default function RoomDetailClient({
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(2);
+  const [selectedPlanCode, setSelectedPlanCode] = useState<string>('BASE');
 
   useEffect(() => {
     const today = getTodayDateString();
@@ -97,6 +101,15 @@ export default function RoomDetailClient({
     setCheckIn(today);
     setCheckOut(getTomorrowDateString());
   }, []);
+
+  const ratePlans: ApiRatePlan[] = useMemo(() => {
+    return Array.isArray(room?.ratePlans) ? room.ratePlans : [];
+  }, [room?.ratePlans]);
+
+  const selectedPlan = useMemo(() => {
+    if (selectedPlanCode === 'BASE') return null;
+    return ratePlans.find((p) => p.code === selectedPlanCode) || null;
+  }, [ratePlans, selectedPlanCode]);
 
   // Nights calculation with NaN and empty-date protection
   const nights = useMemo(() => {
@@ -110,19 +123,60 @@ export default function RoomDetailClient({
     return diff > 0 ? diff : 1;
   }, [checkIn, checkOut]);
 
-  const roomPrice =
+  const baseRoomPrice =
     room && Number.isFinite(room.price) && room.price > 0 ? room.price : 0;
-  const totalPrice = roomPrice * nights;
+  const activeNightlyPrice =
+    selectedPlan && Number.isFinite(selectedPlan.amount) && selectedPlan.amount > 0
+      ? selectedPlan.amount
+      : baseRoomPrice;
+
+  const baseIncludedGuests = Math.max(1, room?.minGuests || 2);
+  const extraGuestCount = Math.max(0, guests - baseIncludedGuests);
+  const extraChargePerPerson =
+    selectedPlan &&
+    typeof selectedPlan.extraChargePerPerson === 'number' &&
+    Number.isFinite(selectedPlan.extraChargePerPerson)
+      ? selectedPlan.extraChargePerPerson
+      : typeof room?.extraChargePerPerson === 'number' &&
+        Number.isFinite(room.extraChargePerPerson)
+      ? room.extraChargePerPerson
+      : 0;
+  const extraGuestTotal = extraGuestCount * extraChargePerPerson * nights;
+
+  const roomSubtotal = activeNightlyPrice * nights;
+  const totalBeforeTax = roomSubtotal + extraGuestTotal;
+  const perNightEffective = nights > 0 ? totalBeforeTax / nights : totalBeforeTax;
+  const gstPercent = getGstPercentageForAmount(perNightEffective, room?.taxSlabs);
+  const gstAmount = Math.round(totalBeforeTax * (gstPercent / 100));
+  const grandTotal = totalBeforeTax + gstAmount;
 
   const handleCheckInChange = (val: string) => {
     setCheckIn(val);
+    let nextOut = checkOut;
     if (val && checkOut && val >= checkOut) {
       const next = new Date(`${val}T00:00:00`);
       if (Number.isFinite(next.getTime())) {
         next.setDate(next.getDate() + 1);
-        setCheckOut(formatDateToYYYYMMDD(next));
+        nextOut = formatDateToYYYYMMDD(next);
+        setCheckOut(nextOut);
       }
     }
+    if (val && nextOut && nextOut > val) {
+      updateDates(val, nextOut);
+    }
+  };
+
+  const handleCheckOutChange = (val: string) => {
+    setCheckOut(val);
+    if (checkIn && val && val > checkIn) {
+      updateDates(checkIn, val);
+    }
+  };
+
+  const handleGuestsChange = (val: number) => {
+    const safeGuests = Number.isFinite(val) && val > 0 ? val : 1;
+    setGuests(safeGuests);
+    updateGuests(safeGuests, 1);
   };
 
   const bookingUrl =
@@ -134,12 +188,21 @@ export default function RoomDetailClient({
           children: 0,
           rooms: 1,
           roomId: room.id,
+          ratePlanCode: selectedPlan?.code,
         })
-      : generateBookingEngineUrl(room ? { roomId: room.id } : undefined);
+      : generateBookingEngineUrl(
+          room ? { roomId: room.id, ratePlanCode: selectedPlan?.code } : undefined
+        );
 
   const whatsappMessage = room
     ? encodeURIComponent(
-        `Hello Tarangan Resort! I would like to book the *${room.title}* from ${checkIn} to ${checkOut} (${nights} nights) for ${guests} guests. Please confirm availability!`
+        `Hello Tarangan Resort! I would like to book the *${room.title}*${
+          selectedPlan ? ` (${selectedPlan.name})` : ''
+        } from ${checkIn} to ${checkOut} (${nights} night${
+          nights > 1 ? 's' : ''
+        }) for ${guests} guests. Estimated Total: ₹${grandTotal.toLocaleString(
+          'en-IN'
+        )}. Please confirm availability!`
       )
     : '';
 
@@ -206,6 +269,13 @@ export default function RoomDetailClient({
       : ['/images/hero/hero-drone-sunset.jpg'];
   const safeFeatures = Array.isArray(room.features) ? room.features : [];
   const safeAmenities = Array.isArray(room.amenities) ? room.amenities : [];
+  const safeServices = Array.isArray(room.propertyServices) ? room.propertyServices : [];
+  const availableCount =
+    typeof room.noOfAvailable === 'number' && Number.isFinite(room.noOfAvailable)
+      ? room.noOfAvailable
+      : room.inventoryCount;
+  const totalCount = room.inventoryCount || availableCount || 1;
+  const availStatus = room.availabilityStatus || 'Open';
   const safeIndex = activeImageIndex < safeImages.length ? activeImageIndex : 0;
   const currentImage = safeImages[safeIndex] || '/images/hero/hero-drone-sunset.jpg';
 
@@ -347,7 +417,7 @@ export default function RoomDetailClient({
 
             {/* Full Room Description */}
             <div className={styles.contentSection}>
-              <h2 className={styles.sectionTitle}>About this Cottage</h2>
+              <h2 className={styles.sectionTitle}>About this {room.businessProductName || 'Cottage'}</h2>
               {typeof room.fullDescription === 'string' &&
               /<[a-z][\s\S]*>/i.test(room.fullDescription) ? (
                 <div
@@ -360,6 +430,79 @@ export default function RoomDetailClient({
                 </p>
               )}
             </div>
+
+            {/* All Live Rate Plans from Hotel API */}
+            {ratePlans.length > 0 && (
+              <div className={styles.contentSection}>
+                <h3 className={styles.subTitle}>
+                  Available Rate Plans &amp; Packages ({ratePlans.length})
+                </h3>
+                <div className={styles.ratePlansList}>
+                  {ratePlans.map((plan) => {
+                    const isSelected = selectedPlanCode === plan.code;
+                    return (
+                      <div
+                        key={plan.code}
+                        role="button"
+                        tabIndex={0}
+                        className={`${styles.ratePlanCard} ${
+                          isSelected ? styles.ratePlanSelected : ''
+                        }`}
+                        onClick={() =>
+                          setSelectedPlanCode(isSelected ? 'BASE' : plan.code)
+                        }
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedPlanCode(isSelected ? 'BASE' : plan.code);
+                          }
+                        }}
+                      >
+                        <div className={styles.ratePlanInfo}>
+                          <div className={styles.ratePlanHeader}>
+                            <h4 className={styles.ratePlanName}>{plan.name}</h4>
+                            <span className={styles.ratePlanCode}>{plan.code}</span>
+                            <span className={styles.ratePlanStatus}>
+                              {plan.status || 'Open'}
+                            </span>
+                          </div>
+                          <div className={styles.ratePlanMeta}>
+                            <span>
+                              Occupancy: {plan.minimumOccupancy ?? 1}–{plan.maximumOccupancy ?? room.maxGuests} Guests
+                            </span>
+                            {typeof plan.extraChargePerPerson === 'number' &&
+                              plan.extraChargePerPerson > 0 && (
+                                <span>
+                                  Extra Guest: +₹{plan.extraChargePerPerson.toLocaleString('en-IN')}/night
+                                </span>
+                              )}
+                            {plan.effectiveDate && plan.expiryDate && (
+                              <span>
+                                Valid: {plan.effectiveDate} to {plan.expiryDate}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className={styles.ratePlanPriceCol}>
+                          <div className={styles.ratePlanAmount}>
+                            ₹{Number(plan.amount || baseRoomPrice).toLocaleString('en-IN')}
+                            <span> / night</span>
+                          </div>
+                          <span
+                            className={`${styles.selectPlanBtn} ${
+                              isSelected ? styles.selectPlanBtnActive : ''
+                            }`}
+                          >
+                            {isSelected ? 'Selected ✓' : 'Select Plan'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Key Features Bullet List */}
             <div className={styles.contentSection}>
@@ -376,7 +519,7 @@ export default function RoomDetailClient({
 
             {/* Amenities Grid */}
             <div className={styles.contentSection}>
-              <h3 className={styles.subTitle}>Included Amenities</h3>
+              <h3 className={styles.subTitle}>Included Room Facilities</h3>
               <div className={styles.amenitiesGrid}>
                 {safeAmenities.map((am, i) => (
                   <div key={i} className={styles.amenityCard}>
@@ -400,21 +543,52 @@ export default function RoomDetailClient({
               </div>
             </div>
 
+            {/* Property Services & Resort Inclusions from API */}
+            {safeServices.length > 0 && (
+              <div className={styles.contentSection}>
+                <h3 className={styles.subTitle}>Resort Facilities &amp; Nearby Services</h3>
+                <div className={styles.servicesTagGrid}>
+                  {safeServices.map((srv, idx) => (
+                    <span key={`${srv.name}-${idx}`} className={styles.serviceTag}>
+                      <CheckCircle2 size={13} color="#10B981" />
+                      <span>{srv.name}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Check-In / Check-Out Policies */}
             <div className={styles.contentSection}>
-              <h3 className={styles.subTitle}>Stay Policies</h3>
-              <div className={styles.policyGrid}>
-                <div className={styles.policyItem}>
-                  <strong>Check-in:</strong> {RESORT_DATA.policies.checkInTime}
+              <h3 className={styles.subTitle}>Stay Policies &amp; Details</h3>
+              <div className={styles.policyBox}>
+                <div className={styles.policyRow}>
+                  <strong>Check-in:</strong>
+                  <span>{RESORT_DATA.policies.checkInTime}</span>
                 </div>
-                <div className={styles.policyItem}>
-                  <strong>Check-out:</strong> {RESORT_DATA.policies.checkOutTime}
+                <div className={styles.policyRow}>
+                  <strong>Check-out:</strong>
+                  <span>{RESORT_DATA.policies.checkOutTime}</span>
                 </div>
-                <div className={styles.policyItem}>
-                  <strong>Pets:</strong> {RESORT_DATA.policies.petPolicy}
+                <div className={styles.policyRow}>
+                  <strong>Booking Restriction:</strong>
+                  <span>{room.restriction || 'None'}</span>
                 </div>
-                <div className={styles.policyItem}>
-                  <strong>Cancellation:</strong> {RESORT_DATA.policies.cancellation}
+                <div className={styles.policyRow}>
+                  <strong>Extra Person Fee:</strong>
+                  <span>
+                    {extraChargePerPerson > 0
+                      ? `₹${extraChargePerPerson.toLocaleString('en-IN')} / night (beyond ${baseIncludedGuests} guests)`
+                      : 'Included up to max occupancy'}
+                  </span>
+                </div>
+                <div className={styles.policyRow}>
+                  <strong>Pets:</strong>
+                  <span>{RESORT_DATA.policies.petPolicy}</span>
+                </div>
+                <div className={styles.policyRow}>
+                  <strong>Cancellation:</strong>
+                  <span>{RESORT_DATA.policies.cancellation}</span>
                 </div>
               </div>
             </div>
@@ -424,20 +598,31 @@ export default function RoomDetailClient({
           <div className={styles.rightCol}>
             <div className={styles.bookingCard}>
               {/* Header Price */}
-              <div className={styles.priceHeader}>
+              <div className={styles.priceRow}>
                 <div>
-                  <span className={styles.currency}>₹</span>
-                  <span className={styles.amount}>{roomPrice.toLocaleString('en-IN')}</span>
+                  <span className={styles.priceNumber}>
+                    ₹{activeNightlyPrice.toLocaleString('en-IN')}
+                  </span>
                   <span className={styles.perNight}> / night</span>
                 </div>
-                <div className={styles.ratingBadge}>
+                <div className={styles.ratingBrief}>
                   <Star size={14} fill="#F7C325" color="#F7C325" />
-                  <span>{room.rating}</span>
+                  <strong>{room.rating}</strong>
+                  <span>({room.reviewsCount})</span>
                 </div>
               </div>
 
+              <div className={styles.availPillRow}>
+                <span>
+                  {loading
+                    ? 'Checking live inventory...'
+                    : `${availableCount} of ${totalCount} rooms available (${availStatus})`}
+                </span>
+                {room.availabilityDate && <span>{room.availabilityDate}</span>}
+              </div>
+
               {/* Date Inputs */}
-              <div className={styles.datePickerGrid}>
+              <div className={styles.dateSelectorBox}>
                 <div className={styles.dateField}>
                   <label>
                     <Calendar size={13} /> Check-In
@@ -456,10 +641,35 @@ export default function RoomDetailClient({
                   <input
                     type="date"
                     value={checkOut}
-                    onChange={(e) => setCheckOut(e.target.value)}
+                    min={checkIn || minDate || undefined}
+                    onChange={(e) => handleCheckOutChange(e.target.value)}
                   />
                 </div>
               </div>
+
+              {/* Rate Plan Selector */}
+              {ratePlans.length > 0 && (
+                <div className={styles.guestSelector}>
+                  <label>
+                    <Sparkles size={14} /> Rate Plan
+                  </label>
+                  <select
+                    value={selectedPlanCode}
+                    onChange={(e) => setSelectedPlanCode(e.target.value)}
+                    aria-label="Select rate plan"
+                  >
+                    <option value="BASE">
+                      Base Room Tariff — ₹{baseRoomPrice.toLocaleString('en-IN')}/night
+                    </option>
+                    {ratePlans.map((plan) => (
+                      <option key={plan.code} value={plan.code}>
+                        {plan.name} ({plan.code}) — ₹
+                        {Number(plan.amount || baseRoomPrice).toLocaleString('en-IN')}/night
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className={styles.guestSelector}>
                 <label>
@@ -467,11 +677,17 @@ export default function RoomDetailClient({
                 </label>
                 <select
                   value={guests}
-                  onChange={(e) => setGuests(parseInt(e.target.value, 10))}
+                  onChange={(e) => handleGuestsChange(parseInt(e.target.value, 10))}
                 >
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                  {Array.from(
+                    { length: Math.max(4, room.maxGuests || 4) },
+                    (_, idx) => idx + 1
+                  ).map((n) => (
                     <option key={n} value={n}>
-                      {n} Guest{n > 1 ? 's' : ''} {n > room.maxGuests ? '(Extra charge)' : ''}
+                      {n} Guest{n > 1 ? 's' : ''}{' '}
+                      {n > baseIncludedGuests && extraChargePerPerson > 0
+                        ? `(+₹${extraChargePerPerson}/night)`
+                        : ''}
                     </option>
                   ))}
                 </select>
@@ -481,27 +697,31 @@ export default function RoomDetailClient({
               <div className={styles.calcBox}>
                 <div className={styles.calcRow}>
                   <span>
-                    ₹{roomPrice.toLocaleString('en-IN')} × {nights} night{nights > 1 ? 's' : ''}
+                    ₹{activeNightlyPrice.toLocaleString('en-IN')} × {nights} night
+                    {nights > 1 ? 's' : ''}
                   </span>
-                  <span>₹{totalPrice.toLocaleString('en-IN')}</span>
+                  <span>₹{roomSubtotal.toLocaleString('en-IN')}</span>
                 </div>
+                {extraGuestTotal > 0 && (
+                  <div className={styles.calcRow}>
+                    <span>
+                      Extra Guest ({extraGuestCount} × ₹{extraChargePerPerson.toLocaleString('en-IN')} × {nights})
+                    </span>
+                    <span>₹{extraGuestTotal.toLocaleString('en-IN')}</span>
+                  </div>
+                )}
                 <div className={styles.calcRow}>
-                  <span>Taxes & GST (12%)</span>
-                  <span>₹{Math.round(totalPrice * 0.12).toLocaleString('en-IN')}</span>
+                  <span>Taxes &amp; GST ({gstPercent}%)</span>
+                  <span>₹{gstAmount.toLocaleString('en-IN')}</span>
                 </div>
                 <div className={styles.calcTotal}>
                   <span>Total Estimated</span>
-                  <strong>
-                    ₹{(totalPrice + Math.round(totalPrice * 0.12)).toLocaleString('en-IN')}
-                  </strong>
+                  <strong>₹{grandTotal.toLocaleString('en-IN')}</strong>
                 </div>
               </div>
 
               {/* Book Button */}
-              <a
-                href={bookingUrl}
-                className={styles.bookNowBtn}
-              >
+              <a href={bookingUrl} className={styles.bookNowBtn}>
                 Book Now Online
               </a>
 
@@ -516,15 +736,24 @@ export default function RoomDetailClient({
                 <span>Reserve via WhatsApp</span>
               </a>
 
-              {/* Direct Desk Call */}
-              <a href={`tel:${RESORT_DATA.phone}`} className={styles.callDeskBtn}>
-                <Phone size={14} />
-                <span>Call Desk: {RESORT_DATA.formattedPhone}</span>
-              </a>
+              <div className={styles.bookingAssurance}>
+                <div className={styles.assureItem}>
+                  <CheckCircle2 size={13} color="#10B981" />
+                  <span>Zero hidden fees • Verified Direct Resort Rates</span>
+                </div>
+                <div className={styles.assureItem}>
+                  <ShieldCheck size={13} color="#10B981" />
+                  <span>Instant Booking Confirmation via BookOne</span>
+                </div>
+              </div>
 
-              <p className={styles.noCardNeeded}>
-                ✓ Zero hidden fees • Verified Direct Resort Rates • 24/7 Confirmation
-              </p>
+              {/* Direct Desk Call */}
+              <div className={styles.helpRow}>
+                <span>Need quick help?</span>
+                <a href={`tel:${RESORT_DATA.phone.replace(/\s+/g, '')}`}>
+                  <Phone size={13} /> {RESORT_DATA.formattedPhone}
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -532,7 +761,13 @@ export default function RoomDetailClient({
         {/* Similar Recommended Rooms */}
         {similarRooms.length > 0 && (
           <div className={styles.similarSection}>
-            <h3 className={styles.similarHeading}>Other Recommended Cottages</h3>
+            <div className={styles.similarHeader}>
+              <h3 className={styles.similarTitle}>Other Recommended Cottages</h3>
+              <Link href="/rooms" className={styles.viewAllRoomsLink}>
+                <span>View All Rooms</span>
+                <ArrowRight size={15} />
+              </Link>
+            </div>
             <div className={styles.similarGrid}>
               {similarRooms.map((simRoom) => (
                 <RoomCard key={simRoom.id} room={simRoom} />

@@ -1,5 +1,7 @@
 // Domain Type Definitions for Tarangan Resort Architecture
 
+import type { ApiRatePlan, ApiTaxSlab, ApiPropertyService } from './hotelApi';
+
 export interface AmenityItem {
   icon: string;
   label: string;
@@ -32,7 +34,18 @@ export interface Room {
   isFeatured?: boolean;
   inventoryCount: number;
   noOfAvailable?: number;
-  ratePlans?: any[];
+  noOfBooked?: number;
+  noOfOnHold?: number;
+  availabilityStatus?: string;
+  restriction?: string;
+  availabilityDate?: string;
+  minStay?: number;
+  maxStay?: number;
+  extraChargePerPerson?: number;
+  businessProductName?: string;
+  ratePlans?: ApiRatePlan[];
+  taxSlabs?: ApiTaxSlab[];
+  propertyServices?: ApiPropertyService[];
   rawApiData?: any;
 }
 

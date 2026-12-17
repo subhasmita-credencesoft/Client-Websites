@@ -27,6 +27,12 @@ export default function RoomCard({ room }: RoomCardProps) {
     typeof room.bedType === 'string' && room.bedType.trim()
       ? room.bedType.split('+')[0].trim()
       : 'King Size Bed';
+  const ratePlansCount = Array.isArray(room.ratePlans) ? room.ratePlans.length : 0;
+  const availableCount =
+    typeof room.noOfAvailable === 'number' && Number.isFinite(room.noOfAvailable)
+      ? room.noOfAvailable
+      : room.inventoryCount;
+  const availStatus = room.availabilityStatus || 'Open';
 
   return (
     <div className={styles.card}>
@@ -71,8 +77,16 @@ export default function RoomCard({ room }: RoomCardProps) {
           </button>
         </div>
 
-        {/* Category Tag */}
+        {/* Category & Live Availability Badges */}
         <div className={styles.categoryBadge}>{room.category}</div>
+        {availableCount > 0 && (
+          <div className={styles.availabilityBadge}>
+            <span className={styles.availDot} />
+            <span>
+              {availableCount} Left • {availStatus}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Card Info Details */}
@@ -107,8 +121,14 @@ export default function RoomCard({ room }: RoomCardProps) {
         {/* Key Features Chips */}
         <div className={styles.featuresChips}>
           <span className={styles.chip}>{safeBedLabel}</span>
-          <span className={styles.chip}>{room.sizeSqFt || 320} sq.ft</span>
-          <span className={styles.chip}>Free Wi-Fi</span>
+          <span className={styles.chip}>
+            {availableCount}/{room.inventoryCount || availableCount} Rooms
+          </span>
+          {ratePlansCount > 0 ? (
+            <span className={styles.chip}>{ratePlansCount} Rate Plans</span>
+          ) : (
+            <span className={styles.chip}>Free Wi-Fi</span>
+          )}
         </div>
 
         {/* Action Row */}

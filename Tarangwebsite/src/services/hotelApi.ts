@@ -1,5 +1,11 @@
 import { Room, AmenityItem } from '@/types';
-import { ApiRoom, HotelApiResponse, AvailabilityQueryParams } from '@/types/hotelApi';
+import {
+  ApiRoom,
+  ApiRatePlan,
+  ApiTaxSlab,
+  HotelApiResponse,
+  AvailabilityQueryParams,
+} from '@/types/hotelApi';
 
 // Configuration from Environment Variables with resilient defaults
 export const HOTEL_API_CONFIG = {
@@ -128,8 +134,33 @@ export function formatImageUrl(url?: string | null): string {
   }
 }
 
+// Compute applicable GST percentage from API tax slabs (e.g., 5% <= 7500, 18% > 7500)
+export function getGstPercentageForAmount(
+  perNightAmount: number,
+  taxSlabs?: ApiTaxSlab[]
+): number {
+  const amount = Number.isFinite(perNightAmount) && perNightAmount > 0 ? perNightAmount : 0;
+  if (Array.isArray(taxSlabs) && taxSlabs.length > 0) {
+    const matched = taxSlabs.find(
+      (s) =>
+        s &&
+        Number.isFinite(s.minAmount) &&
+        Number.isFinite(s.maxAmount) &&
+        amount >= s.minAmount &&
+        amount <= s.maxAmount
+    );
+    if (matched && Number.isFinite(matched.percentage)) {
+      return matched.percentage;
+    }
+  }
+  return amount > 7500 ? 18 : 5;
+}
+
 // Transform raw API room into typed frontend Room
-export function transformApiRoomToRoom(apiRoom: ApiRoom): Room {
+export function transformApiRoomToRoom(
+  apiRoom: ApiRoom,
+  propertyContext?: HotelApiResponse | null
+): Room {
   const roomName = safeString(apiRoom?.name, 'Deluxe Room').trim() || 'Deluxe Room';
   const roomId = apiRoom?.id != null ? String(apiRoom.id) : slugifyRoomName(roomName) || 'room';
   const numericId = safeNumber(apiRoom?.id, 1);
@@ -175,6 +206,9 @@ export function transformApiRoomToRoom(apiRoom: ApiRoom): Room {
   const minGuests = Math.max(1, safeNumber(apiRoom?.minimumOccupancy, 1));
   const noOfChild = Math.max(0, safeNumber(apiRoom?.noOfChild, 0));
   const noOfRooms = Math.max(1, safeNumber(apiRoom?.noOfRooms, 2));
+  const totalNoRooms = Math.max(noOfRooms, safeNumber(rateDto?.totalNoRooms, noOfRooms));
+  const minStay = Math.max(1, safeNumber(apiRoom?.minimumLengthOfStay, 1));
+  const maxStay = Math.max(minStay, safeNumber(apiRoom?.maximumLengthOfStay, 999));
 
   const category = inferCategory(roomName);
   const bedType = inferBedType(roomName, maxGuests);
@@ -184,6 +218,35 @@ export function transformApiRoomToRoom(apiRoom: ApiRoom): Room {
   if (features.length === 0) {
     features.push('Air Conditioning', 'Private Bathroom', 'High-Speed Wi-Fi', 'Room Service');
   }
+
+  // Normalize all room rate plans from API
+  const rawRatePlans = Array.isArray(rateDto?.roomRatePlans) ? rateDto.roomRatePlans : [];
+  const ratePlans: ApiRatePlan[] = rawRatePlans
+    .filter((plan) => plan && typeof plan === 'object' && plan.active !== false)
+    .map((plan) => ({
+      ...plan,
+      code: safeString(plan.code, 'STD'),
+      name: safeString(plan.name, 'Standard Plan'),
+      amount: safeNumber(plan.amount, price),
+      currencyCode: safeString(plan.currencyCode, 'INR'),
+      minimumOccupancy: safeNumber(plan.minimumOccupancy, 1),
+      maximumOccupancy: safeNumber(plan.maximumOccupancy, maxGuests),
+      minimumLengthOfStay: safeNumber(plan.minimumLengthOfStay, minStay),
+      maximumLengthOfStay: safeNumber(plan.maximumLengthOfStay, maxStay),
+      extraChargePerPerson: safeNumber(plan.extraChargePerPerson, 0),
+      extraChargePerChild: safeNumber(plan.extraChargePerChild, 0),
+      status: safeString(plan.status, 'Open'),
+    }));
+
+  const taxSlabs = Array.isArray(propertyContext?.taxDetails?.[0]?.taxSlabsList)
+    ? propertyContext?.taxDetails?.[0]?.taxSlabsList
+    : undefined;
+
+  const propertyServices = Array.isArray(propertyContext?.propertyServicesList)
+    ? propertyContext.propertyServicesList.filter(
+        (srv) => srv && typeof srv.name === 'string' && srv.name.trim().length > 0
+      )
+    : [];
 
   return {
     id: roomId,
@@ -208,9 +271,23 @@ export function transformApiRoomToRoom(apiRoom: ApiRoom): Room {
     features,
     amenities,
     isFeatured: true,
-    inventoryCount: noOfRooms,
-    noOfAvailable: rateDto?.noOfAvailable != null ? safeNumber(rateDto.noOfAvailable, noOfRooms) : noOfRooms,
-    ratePlans: Array.isArray(rateDto?.roomRatePlans) ? rateDto.roomRatePlans : [],
+    inventoryCount: totalNoRooms,
+    noOfAvailable: rateDto?.noOfAvailable != null ? safeNumber(rateDto.noOfAvailable, totalNoRooms) : totalNoRooms,
+    noOfBooked: rateDto?.noOfBooked != null ? safeNumber(rateDto.noOfBooked, 0) : 0,
+    noOfOnHold: rateDto?.noOfOnHold != null ? safeNumber(rateDto.noOfOnHold, 0) : 0,
+    availabilityStatus: safeString(rateDto?.status, 'Open'),
+    restriction: safeString(rateDto?.restriction, 'None'),
+    availabilityDate: safeString(rateDto?.date, ''),
+    minStay,
+    maxStay,
+    extraChargePerPerson:
+      apiRoom?.extraChargePerPerson != null
+        ? safeNumber(apiRoom.extraChargePerPerson, 0)
+        : ratePlans[0]?.extraChargePerPerson || 0,
+    businessProductName: safeString(apiRoom?.businessProductName, 'Room'),
+    ratePlans,
+    taxSlabs,
+    propertyServices,
     rawApiData: apiRoom,
   };
 }
@@ -305,7 +382,7 @@ export async function fetchAvailableRooms(
       for (const rawRoom of data.roomList) {
         if (!rawRoom || typeof rawRoom !== 'object') continue;
         try {
-          transformed.push(transformApiRoomToRoom(rawRoom));
+          transformed.push(transformApiRoomToRoom(rawRoom, data));
         } catch (itemErr) {
           console.warn('Skipping malformed room entry from Hotel API:', itemErr);
         }
@@ -327,6 +404,7 @@ export function generateBookingEngineUrl(options?: {
   children?: number;
   rooms?: number;
   roomId?: string;
+  ratePlanCode?: string;
 }): string {
   const baseUrl = HOTEL_API_CONFIG.bookingEngineUrl;
   try {
@@ -392,6 +470,9 @@ export function generateBookingEngineUrl(options?: {
 
     if (options?.roomId) {
       url.searchParams.set('room', options.roomId);
+    }
+    if (options?.ratePlanCode) {
+      url.searchParams.set('ratePlanCode', options.ratePlanCode);
     }
 
     return url.toString();

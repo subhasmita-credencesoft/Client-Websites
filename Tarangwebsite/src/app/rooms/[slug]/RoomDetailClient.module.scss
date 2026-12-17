@@ -621,6 +621,168 @@
 }
 
 // Similar Rooms
+.ratePlansList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ratePlanCard {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 16px 18px;
+  border: 1.5px solid rgba(18, 38, 32, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: $color-gold;
+    box-shadow: 0 6px 18px rgba(18, 38, 32, 0.06);
+  }
+
+  &.ratePlanSelected {
+    border-color: $color-forest-ink;
+    background: #FDF9F4;
+    box-shadow: 0 8px 22px rgba(18, 38, 32, 0.09);
+  }
+
+  @include mobile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.ratePlanInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ratePlanHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ratePlanName {
+  font-family: var(--font-cinzel), var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: $color-forest-ink;
+  margin: 0;
+}
+
+.ratePlanCode {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(197, 154, 120, 0.16);
+  color: $color-gold-dark;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ratePlanStatus {
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ratePlanMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 12px;
+  color: $color-muted-ink;
+}
+
+.ratePlanPriceCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+
+  @include mobile {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.ratePlanAmount {
+  font-family: var(--font-cinzel), var(--font-serif);
+  font-size: 20px;
+  font-weight: 800;
+  color: $color-forest-ink;
+
+  span {
+    font-family: var(--font-sans), sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: $color-muted-ink;
+  }
+}
+
+.selectPlanBtn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid $color-forest-ink;
+  color: $color-forest-ink;
+  background: transparent;
+  transition: all 0.2s ease;
+
+  &.selectPlanBtnActive {
+    background: $color-forest-ink;
+    color: #FFFFFF;
+  }
+}
+
+.servicesTagGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.serviceTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 38, 32, 0.08);
+  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: $color-slate-ink;
+}
+
+.availPillRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #065F46;
+}
+
 .similarSection {
   margin-top: 70px;
   border-top: 1px solid #E5DCD3;

@@ -33,6 +33,8 @@ export interface ApiRatePlan {
   extraChargePerChild?: number;
   extraChargePerChild3To5yrs?: number;
   noOfChildren?: number;
+  minimumLengthOfStay?: number;
+  maximumLengthOfStay?: number;
   status?: string;
 }
 
@@ -49,7 +51,35 @@ export interface ApiRateDto {
   roomId: number;
   propertyId: number;
   status: string;
+  restriction?: string | null;
   roomRatePlans?: ApiRatePlan[];
+}
+
+export interface ApiTaxSlab {
+  minAmount: number;
+  maxAmount: number;
+  percentage: number;
+}
+
+export interface ApiTaxDetail {
+  name: string;
+  percentage: number;
+  country?: string;
+  state?: string;
+  taxableAmount?: number;
+  taxAmount?: number;
+  taxSlabsList?: ApiTaxSlab[];
+}
+
+export interface ApiPropertyService {
+  id?: number | null;
+  organisationId?: number;
+  name: string;
+  description?: string | null;
+  logoUrl?: string | null;
+  imageUrl?: string | null;
+  businessType?: string;
+  serviceType?: string;
 }
 
 export interface ApiRoom {
@@ -65,9 +95,12 @@ export interface ApiRoom {
   pricePerNight?: number | null;
   minimumOccupancy: number;
   maximumOccupancy: number;
+  minimumLengthOfStay?: number;
+  maximumLengthOfStay?: number;
   noOfChild?: number;
   extraChargePerPerson?: number | null;
   noOfRooms: number;
+  businessProductName?: string | null;
   roomDetails?: string | null;
   imageList: ApiImage[];
   ratesAndAvailabilityDtos?: ApiRateDto[];
@@ -88,6 +121,8 @@ export interface HotelApiResponse {
   propertyStatus?: string;
   seoFriendlyName?: string;
   roomList: ApiRoom[];
+  taxDetails?: ApiTaxDetail[];
+  propertyServicesList?: ApiPropertyService[];
   minimumOccupancy?: number;
   maximumOccupancy?: number;
   minimumRoooPrice?: number;
