@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Phone, MessageCircle, Menu, X, CalendarCheck, MapPin, Sparkles } from 'lucide-react';
 import { RESORT_DATA } from '@/data/resortData';
+import { HOTEL_API_CONFIG } from '@/services/hotelApi';
 import styles from './Navbar.module.scss';
 
 export default function Navbar() {
@@ -131,15 +132,15 @@ export default function Navbar() {
               <span className={styles.whatsappText}>WhatsApp</span>
             </a>
 
-            <Link
-              href="/booking"
+            <a
+              href={HOTEL_API_CONFIG.bookingEngineUrl}
               className={styles.bookNowBtn}
               title="Book Online - Tarangan Booking Engine"
               aria-label="Book Online"
             >
               <CalendarCheck size={16} />
               <span className={styles.bookNowText}>Book Now</span>
-            </Link>
+            </a>
 
             {/* Mobile Hamburger Toggle */}
             <button
@@ -221,14 +222,14 @@ export default function Navbar() {
                 <Phone size={16} />
                 <span>Call {RESORT_DATA.phone}</span>
               </a>
-              <Link
-                href="/booking"
+              <a
+                href={HOTEL_API_CONFIG.bookingEngineUrl}
                 className={styles.mobileBookBtn}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <CalendarCheck size={16} />
                 <span>Book Direct & Save</span>
-              </Link>
+              </a>
             </div>
           </div>
         </div>

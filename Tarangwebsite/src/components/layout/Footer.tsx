@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { RESORT_DATA } from '@/data/resortData';
 import { useHotelRooms } from '@/hooks/useHotelRooms';
+import { HOTEL_API_CONFIG } from '@/services/hotelApi';
 import styles from './Footer.module.scss';
 
 export default function Footer() {
@@ -100,7 +101,7 @@ export default function Footer() {
                 <Link href="/rooms">View All Accommodations</Link>
               </li>
               <li>
-                <Link href="/booking">Check Rates & Availability</Link>
+                <a href={HOTEL_API_CONFIG.bookingEngineUrl}>Check Rates & Availability</a>
               </li>
             </ul>
           </div>
@@ -166,7 +167,7 @@ export default function Footer() {
             </p>
 
             <a
-              href="https://bookone.io/Tarangan-Resort?bookingEngine=True"
+              href={HOTEL_API_CONFIG.bookingEngineUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.footerBookBtn}

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Heart, Star, Users, Maximize2, Waves, ArrowUpRight } from 'lucide-react';
 import { Room } from '@/data/roomsData';
+import { generateBookingEngineUrl } from '@/services/hotelApi';
 import styles from './RoomCard.module.scss';
 
 interface RoomCardProps {
@@ -116,12 +117,12 @@ export default function RoomCard({ room }: RoomCardProps) {
             <span>View Details</span>
             <ArrowUpRight size={15} />
           </Link>
-          <Link
-            href={`/booking?room=${room.id}`}
+          <a
+            href={generateBookingEngineUrl({ roomId: room.id })}
             className={styles.bookBtn}
           >
             Reserve
-          </Link>
+          </a>
         </div>
       </div>
     </div>

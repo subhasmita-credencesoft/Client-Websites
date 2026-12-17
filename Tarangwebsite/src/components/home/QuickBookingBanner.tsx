@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { Phone, MessageCircle, CalendarCheck, Sparkles, ShieldCheck } from 'lucide-react';
 import { RESORT_DATA } from '@/data/resortData';
+import { HOTEL_API_CONFIG } from '@/services/hotelApi';
 import styles from './QuickBookingBanner.module.scss';
 
 export default function QuickBookingBanner() {
@@ -38,13 +38,13 @@ export default function QuickBookingBanner() {
           </div>
 
           <div className={styles.actionButtons}>
-            <Link
-              href="/booking"
+            <a
+              href={HOTEL_API_CONFIG.bookingEngineUrl}
               className={styles.primaryBtn}
             >
               <CalendarCheck size={18} />
               <span>Book Online Instant</span>
-            </Link>
+            </a>
 
             <a
               href={`https://wa.me/${RESORT_DATA.whatsapp}?text=${encodeURIComponent(

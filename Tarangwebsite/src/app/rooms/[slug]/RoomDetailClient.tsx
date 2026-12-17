@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   Heart,
   Star,
@@ -32,6 +31,7 @@ import { useHotelRooms } from '@/hooks/useHotelRooms';
 import {
   getTodayDateString,
   getTomorrowDateString,
+  formatDateToYYYYMMDD,
   generateBookingEngineUrl,
 } from '@/services/hotelApi';
 import RoomCard from '@/components/home/RoomCard';
@@ -68,7 +68,6 @@ export default function RoomDetailClient({
   similarRooms: propSimilarRooms,
   initialSimilarRooms = [],
 }: Props) {
-  const router = useRouter();
   const { rooms, loading } = useHotelRooms({
     initialRooms: initialRoom ? [initialRoom, ...initialSimilarRooms] : undefined,
   });
@@ -90,17 +89,10 @@ export default function RoomDetailClient({
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(2);
-  const [isBooked, setIsBooked] = useState(false);
-  const bookTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setCheckIn(getTodayDateString());
     setCheckOut(getTomorrowDateString());
-    return () => {
-      if (bookTimerRef.current) {
-        clearTimeout(bookTimerRef.current);
-      }
-    };
   }, []);
 
   // Nights calculation with NaN and empty-date protection
@@ -119,20 +111,28 @@ export default function RoomDetailClient({
     room && Number.isFinite(room.price) && room.price > 0 ? room.price : 0;
   const totalPrice = roomPrice * nights;
 
-  const handleBookNow = () => {
-    if (!room) return;
-    setIsBooked(true);
-    if (bookTimerRef.current) {
-      clearTimeout(bookTimerRef.current);
+  const handleCheckInChange = (val: string) => {
+    setCheckIn(val);
+    if (val && checkOut && val >= checkOut) {
+      const next = new Date(`${val}T00:00:00`);
+      if (Number.isFinite(next.getTime())) {
+        next.setDate(next.getDate() + 1);
+        setCheckOut(formatDateToYYYYMMDD(next));
+      }
     }
-    bookTimerRef.current = setTimeout(() => {
-      router.push(
-        `/booking?room=${encodeURIComponent(room.id)}&checkIn=${encodeURIComponent(
-          checkIn
-        )}&checkOut=${encodeURIComponent(checkOut)}&adults=${guests}`
-      );
-    }, 300);
   };
+
+  const bookingUrl =
+    checkIn && checkOut && room
+      ? generateBookingEngineUrl({
+          checkIn,
+          checkOut,
+          adults: guests,
+          children: 0,
+          rooms: 1,
+          roomId: room.id,
+        })
+      : generateBookingEngineUrl(room ? { roomId: room.id } : undefined);
 
   const whatsappMessage = room
     ? encodeURIComponent(
@@ -442,7 +442,8 @@ export default function RoomDetailClient({
                   <input
                     type="date"
                     value={checkIn}
-                    onChange={(e) => setCheckIn(e.target.value)}
+                    min={checkIn || undefined}
+                    onChange={(e) => handleCheckInChange(e.target.value)}
                   />
                 </div>
                 <div className={styles.dateField}>
@@ -494,13 +495,12 @@ export default function RoomDetailClient({
               </div>
 
               {/* Book Button */}
-              <button
-                type="button"
-                className={`${styles.bookNowBtn} ${isBooked ? styles.bookedSuccess : ''}`}
-                onClick={handleBookNow}
+              <a
+                href={bookingUrl}
+                className={styles.bookNowBtn}
               >
-                {isBooked ? 'Proceeding to Reservation ✓' : 'Book Now Online'}
-              </button>
+                Book Now Online
+              </a>
 
               {/* WhatsApp Quick Direct Button */}
               <a

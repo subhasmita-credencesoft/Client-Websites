@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import Link from 'next/link';
 import {
   Calendar,
   Users,
@@ -16,6 +15,7 @@ import { useClickOutside } from '@/hooks';
 import {
   getTodayDateString,
   getTomorrowDateString,
+  formatDateToYYYYMMDD,
   generateBookingEngineUrl,
   HOTEL_API_CONFIG,
 } from '@/services/hotelApi';
@@ -130,12 +130,27 @@ export default function HeroCinematic() {
     };
   }, []);
 
+  const handleCheckInChange = (val: string) => {
+    setCheckIn(val);
+    if (val && checkOut && val >= checkOut) {
+      const next = new Date(`${val}T00:00:00`);
+      if (Number.isFinite(next.getTime())) {
+        next.setDate(next.getDate() + 1);
+        setCheckOut(formatDateToYYYYMMDD(next));
+      }
+    }
+  };
+
   const bookingHref =
     checkIn && checkOut
-      ? `/booking?checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(
-          checkOut
-        )}&adults=${adults}&children=${children}`
-      : `/booking?adults=${adults}&children=${children}`;
+      ? generateBookingEngineUrl({
+          checkIn,
+          checkOut,
+          adults,
+          children,
+          rooms: 1,
+        })
+      : HOTEL_API_CONFIG.bookingEngineUrl;
 
   const slide = SLIDES[currentSlide];
 
@@ -197,13 +212,13 @@ export default function HeroCinematic() {
 
         {/* Mobile Quick Book CTA Button (shown when booking bar is hidden) */}
         <div className={styles.mobileHeroCtaWrap}>
-          <Link
+          <a
             href={bookingHref}
             className={styles.mobileHeroBookBtn}
           >
             <span>Book Online (Best Rates)</span>
             <ArrowRight size={16} />
-          </Link>
+          </a>
         </div>
       </div>
 
@@ -259,7 +274,7 @@ export default function HeroCinematic() {
                 type="date"
                 value={checkIn}
                 min={minDate || undefined}
-                onChange={(e) => setCheckIn(e.target.value)}
+                onChange={(e) => handleCheckInChange(e.target.value)}
                 className={styles.dateInput}
                 aria-label="Check-in date"
               />
@@ -386,14 +401,14 @@ export default function HeroCinematic() {
           </div>
 
           {/* Search / Book CTA */}
-          <Link
+          <a
             href={bookingHref}
             className={styles.searchSubmitBtn}
             title="Check Room Availability & Rates"
           >
             <span>Check Rates</span>
             <ArrowRight size={18} />
-          </Link>
+          </a>
         </div>
       </div>
     </section>
