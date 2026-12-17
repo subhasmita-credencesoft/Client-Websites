@@ -2,11 +2,10 @@
 
 import React, { useEffect } from 'react';
 import { ExternalLink, Sparkles } from 'lucide-react';
+import { HOTEL_API_CONFIG } from '@/services/hotelApi';
 import styles from './BookingPage.module.scss';
 
-const BOOKING_URL =
-  process.env.NEXT_PUBLIC_BOOKING_ENGINE_URL ||
-  'https://bookone.io/Tarangan-Resort?bookingEngine=True';
+const BOOKING_URL = HOTEL_API_CONFIG.bookingEngineUrl;
 
 export default function BookingPage() {
   useEffect(() => {

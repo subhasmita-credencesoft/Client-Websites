@@ -86,12 +86,15 @@ export default function RoomDetailClient({
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
+  const [minDate, setMinDate] = useState('');
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(2);
 
   useEffect(() => {
-    setCheckIn(getTodayDateString());
+    const today = getTodayDateString();
+    setMinDate(today);
+    setCheckIn(today);
     setCheckOut(getTomorrowDateString());
   }, []);
 
@@ -442,7 +445,7 @@ export default function RoomDetailClient({
                   <input
                     type="date"
                     value={checkIn}
-                    min={checkIn || undefined}
+                    min={minDate || undefined}
                     onChange={(e) => handleCheckInChange(e.target.value)}
                   />
                 </div>

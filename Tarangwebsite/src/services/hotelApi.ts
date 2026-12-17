@@ -319,22 +319,81 @@ export async function fetchAvailableRooms(
   return [];
 }
 
-// Dynamic Booking Engine URL generator with dates and guest params
+// Dynamic Booking Engine URL generator matching BookOne query parameters
 export function generateBookingEngineUrl(options?: {
   checkIn?: string;
   checkOut?: string;
   adults?: number;
   children?: number;
+  rooms?: number;
   roomId?: string;
 }): string {
   const baseUrl = HOTEL_API_CONFIG.bookingEngineUrl;
   try {
     const url = new URL(baseUrl);
-    if (options?.checkIn) url.searchParams.set('checkIn', options.checkIn);
-    if (options?.checkOut) url.searchParams.set('checkOut', options.checkOut);
-    if (options?.adults) url.searchParams.set('adults', options.adults.toString());
-    if (options?.children) url.searchParams.set('children', options.children.toString());
-    if (options?.roomId) url.searchParams.set('room', options.roomId);
+
+    const parseIsoParts = (dateStr?: string): [string, string, string] | null => {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+      const [y, m, d] = dateStr.split('-');
+      return [y, String(parseInt(m, 10)), String(parseInt(d, 10))];
+    };
+
+    const inParts = parseIsoParts(options?.checkIn);
+    const outParts = parseIsoParts(options?.checkOut);
+
+    if (inParts) {
+      url.searchParams.set('checkinDay', inParts[2]);
+      url.searchParams.set('checkinMonth', inParts[1]);
+      url.searchParams.set('checkinYear', inParts[0]);
+    }
+
+    if (outParts && options?.checkOut) {
+      url.searchParams.set('checkoutDay', outParts[2]);
+      url.searchParams.set('checkoutMonth', outParts[1]);
+      url.searchParams.set('checkoutYear', outParts[0]);
+      url.searchParams.set('checkOut', options.checkOut);
+      url.searchParams.set('toDate', options.checkOut);
+      url.searchParams.set('date_to', options.checkOut);
+    }
+
+    let nights = 1;
+    if (options?.checkIn && options?.checkOut) {
+      const d1 = new Date(`${options.checkIn}T00:00:00`);
+      const d2 = new Date(`${options.checkOut}T00:00:00`);
+      const t1 = d1.getTime();
+      const t2 = d2.getTime();
+      if (Number.isFinite(t1) && Number.isFinite(t2)) {
+        const diff = Math.round((t2 - t1) / (1000 * 60 * 60 * 24));
+        if (diff > 0) nights = diff;
+      }
+    }
+
+    const numAdults =
+      typeof options?.adults === 'number' && Number.isFinite(options.adults) && options.adults > 0
+        ? Math.floor(options.adults)
+        : 1;
+    const numChildren =
+      typeof options?.children === 'number' && Number.isFinite(options.children) && options.children >= 0
+        ? Math.floor(options.children)
+        : 0;
+    const numGuests = numAdults + numChildren;
+    const numRooms =
+      typeof options?.rooms === 'number' && Number.isFinite(options.rooms) && options.rooms > 0
+        ? Math.floor(options.rooms)
+        : 1;
+
+    if (options?.checkIn || options?.checkOut || options?.adults !== undefined) {
+      url.searchParams.set('nights', String(nights));
+      url.searchParams.set('numGuests', String(numGuests));
+      url.searchParams.set('numAdults', String(numAdults));
+      url.searchParams.set('Children', String(numChildren));
+      url.searchParams.set('rooms', String(numRooms));
+    }
+
+    if (options?.roomId) {
+      url.searchParams.set('room', options.roomId);
+    }
+
     return url.toString();
   } catch {
     return baseUrl;
