@@ -2,101 +2,185 @@
 @use '@/styles/mixins' as *;
 
 .notFoundSection {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --px: 0px;
+  --py: 0px;
+
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
   width: 100%;
-  background-color: #06110c;
+  background-color: #050f0a;
   background-image:
-    radial-gradient(circle at 50% 44%, rgba(22, 68, 45, 0.55) 0%, rgba(7, 20, 14, 0.92) 55%, #040b08 100%);
+    radial-gradient(circle at 50% 42%, rgba(24, 78, 50, 0.52) 0%, rgba(6, 18, 13, 0.94) 58%, #030906 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 110px 20px 70px;
+  padding: 108px 20px 70px;
   overflow: hidden;
   color: #ffffff;
 
   @include mobile {
-    padding: 94px 16px 60px;
+    padding: 92px 16px 60px;
   }
 }
 
 .bgPhoto {
   position: absolute;
-  inset: 0;
+  inset: -4%;
   background-image: url('/images/hero/hero-palm-pathway.jpg');
   background-size: cover;
   background-position: center;
-  opacity: 0.22;
-  filter: saturate(1.15) contrast(1.1) brightness(0.65);
-  transform: scale(1.04);
+  opacity: 0.24;
+  filter: saturate(1.18) contrast(1.12) brightness(0.62);
+  transform: translate3d(calc(var(--px) * -0.45), calc(var(--py) * -0.45), 0) scale(1.06);
+  transition: transform 0.2s ease-out;
   pointer-events: none;
   z-index: 0;
+}
+
+.bgAurora {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%) translate3d(calc(var(--px) * -0.25), calc(var(--py) * -0.25), 0);
+  background: radial-gradient(
+    circle,
+    rgba(60, 179, 113, 0.22) 0%,
+    rgba(197, 154, 120, 0.08) 38%,
+    transparent 70%
+  );
+  filter: blur(45px);
+  animation: auroraPulse 9s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .bgVignette {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at center, rgba(8, 28, 19, 0.25) 0%, rgba(4, 11, 8, 0.88) 72%, #030906 100%),
-    linear-gradient(180deg, rgba(4, 11, 8, 0.72) 0%, rgba(4, 11, 8, 0.2) 45%, rgba(4, 11, 8, 0.85) 100%);
+    radial-gradient(ellipse at center, rgba(6, 22, 15, 0.16) 0%, rgba(3, 10, 7, 0.88) 72%, #020705 100%),
+    linear-gradient(180deg, rgba(3, 10, 7, 0.72) 0%, rgba(3, 10, 7, 0.15) 45%, rgba(3, 10, 7, 0.88) 100%);
   pointer-events: none;
   z-index: 1;
 }
 
-.centerStage {
-  position: relative;
+/* 4DX Depth Particles */
+.particleField {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   z-index: 2;
+  transform: translate3d(calc(var(--px) * 0.65), calc(var(--py) * 0.65), 0);
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(247, 217, 198, 0.95) 0%, rgba(78, 201, 107, 0.4) 60%, transparent 100%);
+  box-shadow: 0 0 14px rgba(197, 154, 120, 0.55);
+  animation: floatParticle 8s ease-in-out infinite;
+  opacity: 0;
+}
+
+/* True 3D Perspective Stage */
+.perspectiveViewport {
+  position: relative;
+  z-index: 3;
   width: 100%;
-  max-width: 820px;
+  max-width: 860px;
+  perspective: 1100px;
+  display: flex;
+  justify-content: center;
+}
+
+.scene3D {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  will-change: transform;
 }
 
-/* Layered 404 Typography + Botanical Leaves */
 .codeStage {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 28px;
-  margin-bottom: 10px;
+  padding: 14px 32px;
+  margin-bottom: 12px;
   user-select: none;
+  transform-style: preserve-3d;
 
   @include mobile {
-    padding: 8px 12px;
+    padding: 8px 14px;
   }
+}
+
+.layerBack {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(calc(var(--px) * -0.5), calc(var(--py) * -0.5), -65px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.layerMid {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: translate3d(0, 0, 12px);
+  z-index: 2;
+  animation: float3D 6.5s ease-in-out infinite;
+}
+
+.layerFront {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(calc(var(--px) * 0.85), calc(var(--py) * 0.85), 70px);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.flippedLeaf {
+  transform: scaleX(-1);
 }
 
 .leafBackLeft {
   position: absolute;
-  left: -46px;
-  top: -18px;
-  width: clamp(130px, 24vw, 250px);
+  left: -56px;
+  top: -22px;
+  width: clamp(120px, 23vw, 245px);
   height: auto;
-  z-index: 1;
-  opacity: 0.92;
-  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.65));
-  pointer-events: none;
+  opacity: 0.9;
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.7));
+  transform-origin: bottom right;
+  animation: leafSwayA 7.2s ease-in-out infinite;
 
   @include mobile {
     left: -26px;
-    top: -10px;
+    top: -12px;
   }
 }
 
 .leafBackTop {
   position: absolute;
   top: -42px;
-  right: 18%;
-  width: clamp(120px, 20vw, 210px);
+  right: 17%;
+  width: clamp(110px, 19vw, 205px);
   height: auto;
-  z-index: 1;
-  opacity: 0.88;
-  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6));
-  pointer-events: none;
+  opacity: 0.86;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.65));
+  transform-origin: bottom center;
+  animation: leafSwayFlipped 8.4s ease-in-out infinite;
 
   @include mobile {
     top: -22px;
@@ -105,24 +189,43 @@
 
 .errorCode {
   position: relative;
-  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(104px, 23vw, 225px);
+  font-size: clamp(104px, 23vw, 228px);
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.04em;
   color: #ffffff;
-  text-shadow:
-    0 22px 55px rgba(0, 0, 0, 0.72),
-    0 4px 16px rgba(0, 0, 0, 0.45);
   margin: 0;
 }
 
+/* 3D Extruded Digit Stack */
 .digit {
+  position: relative;
   display: inline-block;
+  color: #ffffff;
+  text-shadow:
+    0 1px 0 #d5ded9,
+    0 2px 0 #bcc9c2,
+    0 3px 0 #9eb0a6,
+    0 4px 0 #82978c,
+    0 5px 0 #667c70,
+    0 6px 0 #4d6357,
+    0 18px 34px rgba(0, 0, 0, 0.72),
+    0 30px 60px rgba(0, 0, 0, 0.6);
+  transition: transform 0.3s ease;
+
+  &:nth-child(1) {
+    animation: digitBreath 5.6s ease-in-out infinite;
+  }
+  &:nth-child(2) {
+    animation: digitBreath 5.6s ease-in-out 0.35s infinite;
+  }
+  &:nth-child(3) {
+    animation: digitBreath 5.6s ease-in-out 0.7s infinite;
+  }
 }
 
 .leafFrontCenter {
@@ -131,9 +234,9 @@
   bottom: -24px;
   width: clamp(74px, 13vw, 145px);
   height: auto;
-  z-index: 3;
-  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.78));
-  pointer-events: none;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.82));
+  transform-origin: bottom center;
+  animation: leafSwayA 6.2s ease-in-out 0.3s infinite;
 
   @include mobile {
     left: 29%;
@@ -147,9 +250,9 @@
   bottom: -18px;
   width: clamp(86px, 15vw, 165px);
   height: auto;
-  z-index: 3;
-  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.8));
-  pointer-events: none;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.84));
+  transform-origin: bottom left;
+  animation: leafSwayFlipped 6.8s ease-in-out 0.5s infinite;
 
   @include mobile {
     right: -14px;
@@ -160,12 +263,13 @@
 .headline {
   position: relative;
   z-index: 4;
+  transform: translate3d(0, 0, 26px);
   font-family: var(--font-sans), sans-serif;
   font-size: clamp(12px, 1.5vw, 15px);
   font-weight: 600;
   letter-spacing: 2.2px;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.92);
   margin: 18px 0 10px;
   max-width: 560px;
   line-height: 1.6;
@@ -174,8 +278,9 @@
 .subtext {
   position: relative;
   z-index: 4;
+  transform: translate3d(0, 0, 20px);
   font-size: clamp(13.5px, 1.4vw, 15px);
-  color: rgba(247, 217, 198, 0.78);
+  color: rgba(247, 217, 198, 0.8);
   max-width: 480px;
   line-height: 1.6;
   margin: 0 0 28px;
@@ -184,11 +289,13 @@
 .glassHomeBtn {
   position: relative;
   z-index: 4;
+  transform: translate3d(0, 0, 36px);
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 196px;
-  padding: 13px 32px;
+  min-width: 204px;
+  padding: 13px 34px;
   background: rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -197,22 +304,39 @@
   color: #ffffff;
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   text-decoration: none;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-  transition: all 0.25s ease;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 
   &:hover {
-    background: rgba(197, 154, 120, 0.28);
+    background: rgba(197, 154, 120, 0.3);
     border-color: $color-gold-light;
-    transform: translateY(-2px);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    transform: translate3d(0, -2px, 42px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
   }
+}
+
+.btnSheen {
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  animation: sheenSweep 4.8s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .quickLinks {
   position: relative;
   z-index: 4;
+  transform: translate3d(0, 0, 18px);
   margin-top: 26px;
   display: flex;
   align-items: center;
@@ -220,10 +344,10 @@
   flex-wrap: wrap;
   gap: 10px 16px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.64);
 
   a {
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.82);
     text-decoration: none;
     transition: color 0.2s ease;
 
@@ -236,4 +360,89 @@
 
 .sep {
   opacity: 0.35;
+}
+
+@keyframes float3D {
+  0%, 100% {
+    transform: translate3d(0, 0px, 12px);
+  }
+  50% {
+    transform: translate3d(0, -8px, 24px);
+  }
+}
+
+@keyframes digitBreath {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.015);
+  }
+}
+
+@keyframes leafSwayA {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(3.2deg) translate3d(3px, -4px, 0);
+  }
+}
+
+@keyframes leafSwayFlipped {
+  0%, 100% {
+    transform: scaleX(-1) rotate(-6deg);
+  }
+  50% {
+    transform: scaleX(-1) rotate(-2.5deg) translate3d(-3px, -3px, 0);
+  }
+}
+
+@keyframes auroraPulse {
+  0% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+@keyframes floatParticle {
+  0%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.75);
+  }
+  30%, 70% {
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(8px, -18px, 0) scale(1.15);
+  }
+}
+
+@keyframes sheenSweep {
+  0%, 60% {
+    left: -120%;
+  }
+  100% {
+    left: 160%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene3D,
+  .layerMid,
+  .digit,
+  .leafBackLeft,
+  .leafBackTop,
+  .leafFrontCenter,
+  .leafFrontRight,
+  .bgAurora,
+  .particle,
+  .btnSheen {
+    animation: none !important;
+    transform: none !important;
+  }
 }
