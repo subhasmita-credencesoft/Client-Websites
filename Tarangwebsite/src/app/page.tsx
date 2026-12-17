@@ -8,6 +8,7 @@ import ExperiencesShowcase from '@/components/home/ExperiencesShowcase';
 import ReviewsSlider from '@/components/home/ReviewsSlider';
 import LocationSection from '@/components/home/LocationSection';
 import QuickBookingBanner from '@/components/home/QuickBookingBanner';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { fetchAvailableRooms } from '@/services/hotelApi';
 
 export default async function HomePage() {
@@ -15,13 +16,19 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroCinematic />
-      <FeaturedRooms initialRooms={initialRooms} />
+      <ErrorBoundary sectionName="HeroCinematic">
+        <HeroCinematic />
+      </ErrorBoundary>
+      <ErrorBoundary sectionName="FeaturedRooms">
+        <FeaturedRooms initialRooms={initialRooms} />
+      </ErrorBoundary>
       <AboutSection />
       <FacilitiesGrid />
       <DiningSpotlight />
       <ExperiencesShowcase />
-      <ReviewsSlider />
+      <ErrorBoundary sectionName="ReviewsSlider">
+        <ReviewsSlider />
+      </ErrorBoundary>
       <LocationSection />
       <QuickBookingBanner />
     </>

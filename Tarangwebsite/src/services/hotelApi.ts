@@ -94,11 +94,33 @@ function inferBedType(name: string, maxOccupancy: number): string {
   return '1 King Size Bed + Extra Mattress on request';
 }
 
+// Helper to safely parse positive numbers from API payloads
+function safeNumber(val: unknown, fallback: number): number {
+  if (typeof val === 'number' && Number.isFinite(val)) return val;
+  if (typeof val === 'string') {
+    const parsed = Number(val);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return fallback;
+}
+
+// Helper to safely read non-empty strings
+function safeString(val: unknown, fallback = ''): string {
+  return typeof val === 'string' ? val : fallback;
+}
+
 // Helper to format and safely encode image URLs from CDN
 export function formatImageUrl(url?: string | null): string {
-  if (!url) return '/images/facilities/pool-day.jpg';
+  if (typeof url !== 'string') return '/images/facilities/pool-day.jpg';
   const trimmed = url.trim();
   if (!trimmed) return '/images/facilities/pool-day.jpg';
+  if (
+    !trimmed.startsWith('https://') &&
+    !trimmed.startsWith('http://') &&
+    !trimmed.startsWith('/')
+  ) {
+    return '/images/facilities/pool-day.jpg';
+  }
   try {
     return encodeURI(decodeURI(trimmed));
   } catch {
@@ -108,26 +130,40 @@ export function formatImageUrl(url?: string | null): string {
 
 // Transform raw API room into typed frontend Room
 export function transformApiRoomToRoom(apiRoom: ApiRoom): Room {
-  const slug = slugifyRoomName(apiRoom.name);
-  const plainDesc = stripHtml(apiRoom.description);
-  const rateDto = apiRoom.ratesAndAvailabilityDtos?.[0];
-  const price = apiRoom.roomOnlyPrice || rateDto?.price || 4000;
+  const roomName = safeString(apiRoom?.name, 'Deluxe Room').trim() || 'Deluxe Room';
+  const roomId = apiRoom?.id != null ? String(apiRoom.id) : slugifyRoomName(roomName) || 'room';
+  const numericId = safeNumber(apiRoom?.id, 1);
+  const slug = slugifyRoomName(roomName) || roomId;
+  const rawDescription = safeString(apiRoom?.description, '');
+  const plainDesc = stripHtml(rawDescription);
+  const rateDto = Array.isArray(apiRoom?.ratesAndAvailabilityDtos)
+    ? apiRoom.ratesAndAvailabilityDtos[0]
+    : undefined;
+  const rawPrice =
+    safeNumber(apiRoom?.roomOnlyPrice, 0) ||
+    safeNumber(rateDto?.price, 0) ||
+    4000;
+  const price = rawPrice > 0 ? rawPrice : 4000;
   const originalPrice = Math.round(price * 1.18);
 
   // Extract images and safely encode special characters/spaces
-  const images = (apiRoom.imageList || [])
+  const images = (Array.isArray(apiRoom?.imageList) ? apiRoom.imageList : [])
+    .filter((img) => img && typeof img.url === 'string' && img.url.trim().length > 0)
     .map((img) => formatImageUrl(img.url))
     .filter((url): url is string => Boolean(url && url.length > 5));
 
   // High quality fallback image if empty
   const finalImages = images.length > 0 ? images : ['/images/facilities/pool-day.jpg'];
 
-  // Map facilities to amenities
-  const amenities: AmenityItem[] = (apiRoom.roomFacilities || []).map((fac) => ({
+  // Map facilities to amenities safely
+  const validFacilities = (Array.isArray(apiRoom?.roomFacilities) ? apiRoom.roomFacilities : [])
+    .filter((fac) => fac && typeof fac.name === 'string' && fac.name.trim().length > 0);
+
+  const amenities: AmenityItem[] = validFacilities.map((fac) => ({
     icon: mapFacilityToIcon(fac.name),
-    label: fac.name,
+    label: fac.name.trim(),
     imageUrl: fac.imageUrl ? formatImageUrl(fac.imageUrl) : undefined,
-    description: fac.description,
+    description: safeString(fac.description, fac.name),
   }));
 
   // Ensure baseline amenities
@@ -135,44 +171,54 @@ export function transformApiRoomToRoom(apiRoom: ApiRoom): Room {
     amenities.unshift({ icon: 'Wifi', label: 'Free High-Speed Wi-Fi' });
   }
 
-  const category = inferCategory(apiRoom.name);
-  const bedType = inferBedType(apiRoom.name, apiRoom.maximumOccupancy);
+  const maxGuests = Math.max(1, safeNumber(apiRoom?.maximumOccupancy, 3));
+  const minGuests = Math.max(1, safeNumber(apiRoom?.minimumOccupancy, 1));
+  const noOfChild = Math.max(0, safeNumber(apiRoom?.noOfChild, 0));
+  const noOfRooms = Math.max(1, safeNumber(apiRoom?.noOfRooms, 2));
+
+  const category = inferCategory(roomName);
+  const bedType = inferBedType(roomName, maxGuests);
 
   // Dynamic subtitle & features
-  const features = (apiRoom.roomFacilities || []).map((f) => f.name);
+  const features = validFacilities.map((f) => f.name.trim());
   if (features.length === 0) {
     features.push('Air Conditioning', 'Private Bathroom', 'High-Speed Wi-Fi', 'Room Service');
   }
 
   return {
-    id: apiRoom.id.toString(),
-    slug: slug,
-    title: apiRoom.name,
+    id: roomId,
+    slug,
+    title: roomName,
     subtitle: `${category} style accommodation with ${amenities.slice(0, 3).map((a) => a.label).join(', ')}`,
     category,
     price,
     originalPrice,
     rating: 4.8,
-    reviewsCount: 45 + (apiRoom.id % 30),
-    sizeSqFt: apiRoom.maximumOccupancy >= 5 ? 460 : apiRoom.maximumOccupancy >= 4 ? 400 : 320,
-    maxGuests: apiRoom.maximumOccupancy || 3,
-    minGuests: apiRoom.minimumOccupancy || 1,
-    maxAdults: Math.max(1, (apiRoom.maximumOccupancy || 3) - (apiRoom.noOfChild || 0)),
-    maxChildren: apiRoom.noOfChild || 1,
+    reviewsCount: 45 + (Math.abs(numericId) % 30),
+    sizeSqFt: maxGuests >= 5 ? 460 : maxGuests >= 4 ? 400 : 320,
+    maxGuests,
+    minGuests,
+    maxAdults: Math.max(1, maxGuests - noOfChild),
+    maxChildren: noOfChild || 1,
     bedType,
     view: 'Garden & Nature Surroundings',
     shortDescription: plainDesc || 'Spacious and comfortable stay experience with modern amenities.',
-    fullDescription: apiRoom.description || `<p>${plainDesc}</p>`,
+    fullDescription: rawDescription || `<p>${plainDesc || 'Spacious and comfortable stay experience with modern amenities.'}</p>`,
     images: finalImages,
     features,
     amenities,
     isFeatured: true,
-    inventoryCount: apiRoom.noOfRooms || 2,
-    noOfAvailable: rateDto?.noOfAvailable ?? apiRoom.noOfRooms,
-    ratePlans: rateDto?.roomRatePlans || [],
+    inventoryCount: noOfRooms,
+    noOfAvailable: rateDto?.noOfAvailable != null ? safeNumber(rateDto.noOfAvailable, noOfRooms) : noOfRooms,
+    ratePlans: Array.isArray(rateDto?.roomRatePlans) ? rateDto.roomRatePlans : [],
     rawApiData: apiRoom,
   };
 }
+
+// In-memory client request deduplication & short-lived cache to avoid redundant fetches across Footer/pages
+const clientResponseCache = new Map<string, { timestamp: number; data: HotelApiResponse | null }>();
+const inflightRequests = new Map<string, Promise<HotelApiResponse | null>>();
+const CACHE_TTL_MS = 30_000;
 
 // Fetch raw API response
 export async function fetchRawAvailability(
@@ -188,29 +234,64 @@ export async function fetchRawAvailability(
     fromDate
   )}&toDate=${encodeURIComponent(toDate)}&noOfRooms=${noOfRooms}&noOfPersons=${noOfPersons}`;
 
-  try {
-    const isClient = typeof window !== 'undefined';
-    const fetchOptions: RequestInit = {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
-      ...(isClient ? { cache: 'no-store' } : {}),
-    };
+  const isClient = typeof window !== 'undefined';
 
-    const res = await fetch(url, fetchOptions);
-
-    if (!res.ok) {
-      console.warn(`Hotel API returned status ${res.status} for ${url}`);
-      return null;
+  if (isClient) {
+    const cached = clientResponseCache.get(url);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS && cached.data) {
+      return cached.data;
     }
-
-    const data: HotelApiResponse = await res.json();
-    return data;
-  } catch (err) {
-    console.warn(`Failed to fetch from Hotel API (${url}):`, err);
-    return null;
+    const inflight = inflightRequests.get(url);
+    if (inflight) {
+      return inflight;
+    }
   }
+
+  const executeFetch = async (): Promise<HotelApiResponse | null> => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+
+    try {
+      const fetchOptions: RequestInit = {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+        },
+        ...(isClient ? { cache: 'no-store' } : {}),
+        ...(controller ? { signal: controller.signal } : {}),
+      };
+
+      const res = await fetch(url, fetchOptions);
+
+      if (!res.ok) {
+        console.warn(`Hotel API returned status ${res.status} for ${url}`);
+        return null;
+      }
+
+      const data: HotelApiResponse = await res.json();
+      if (!data || typeof data !== 'object') {
+        return null;
+      }
+      if (isClient) {
+        clientResponseCache.set(url, { timestamp: Date.now(), data });
+      }
+      return data;
+    } catch (err) {
+      console.warn(`Failed to fetch from Hotel API (${url}):`, err);
+      return null;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (isClient) {
+        inflightRequests.delete(url);
+      }
+    }
+  };
+
+  const promise = executeFetch();
+  if (isClient) {
+    inflightRequests.set(url, promise);
+  }
+  return promise;
 }
 
 // Main fetch function returning normalized Room[]
@@ -220,7 +301,16 @@ export async function fetchAvailableRooms(
   try {
     const data = await fetchRawAvailability(params);
     if (data && Array.isArray(data.roomList) && data.roomList.length > 0) {
-      return data.roomList.map(transformApiRoomToRoom);
+      const transformed: Room[] = [];
+      for (const rawRoom of data.roomList) {
+        if (!rawRoom || typeof rawRoom !== 'object') continue;
+        try {
+          transformed.push(transformApiRoomToRoom(rawRoom));
+        } catch (itemErr) {
+          console.warn('Skipping malformed room entry from Hotel API:', itemErr);
+        }
+      }
+      return transformed;
     }
   } catch (err) {
     console.warn('Error in fetchAvailableRooms:', err);
@@ -238,11 +328,15 @@ export function generateBookingEngineUrl(options?: {
   roomId?: string;
 }): string {
   const baseUrl = HOTEL_API_CONFIG.bookingEngineUrl;
-  const url = new URL(baseUrl);
-  if (options?.checkIn) url.searchParams.set('checkIn', options.checkIn);
-  if (options?.checkOut) url.searchParams.set('checkOut', options.checkOut);
-  if (options?.adults) url.searchParams.set('adults', options.adults.toString());
-  if (options?.children) url.searchParams.set('children', options.children.toString());
-  if (options?.roomId) url.searchParams.set('room', options.roomId);
-  return url.toString();
+  try {
+    const url = new URL(baseUrl);
+    if (options?.checkIn) url.searchParams.set('checkIn', options.checkIn);
+    if (options?.checkOut) url.searchParams.set('checkOut', options.checkOut);
+    if (options?.adults) url.searchParams.set('adults', options.adults.toString());
+    if (options?.children) url.searchParams.set('children', options.children.toString());
+    if (options?.roomId) url.searchParams.set('room', options.roomId);
+    return url.toString();
+  } catch {
+    return baseUrl;
+  }
 }

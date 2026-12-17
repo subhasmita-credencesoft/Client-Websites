@@ -67,8 +67,9 @@ ErrorDocument 404 /404.html
     ExpiresActive On
     ExpiresDefault "access plus 1 month"
 
-    # HTML: No-cache so updates propagate immediately
+    # HTML & Next.js RSC payloads (.txt): No-cache so updates propagate immediately
     ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType text/plain "access plus 0 seconds"
 
     # CSS, JavaScript & Next.js Bundles
     ExpiresByType text/css "access plus 1 year"
@@ -96,4 +97,8 @@ ErrorDocument 404 /404.html
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set X-XSS-Protection "1; mode=block"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    <FilesMatch "\.(html|htm|txt)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
 </IfModule>

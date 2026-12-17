@@ -7,7 +7,6 @@ import {
   getTodayDateString,
   getTomorrowDateString,
 } from '@/services/hotelApi';
-import { ROOMS_DATA } from '@/data/roomsData';
 import { AvailabilityQueryParams } from '@/types/hotelApi';
 
 interface UseHotelRoomsOptions {
@@ -20,20 +19,26 @@ interface UseHotelRoomsOptions {
 }
 
 export function useHotelRooms(options?: UseHotelRoomsOptions) {
-  const [rooms, setRooms] = useState<Room[]>(options?.initialRooms || []);
-  const [loading, setLoading] = useState<boolean>(
-    !options?.initialRooms || options.initialRooms.length === 0
-  );
+  const safeInitial = Array.isArray(options?.initialRooms) ? options.initialRooms : [];
+  const [rooms, setRooms] = useState<Room[]>(safeInitial);
+  const [loading, setLoading] = useState<boolean>(safeInitial.length === 0);
   const [error, setError] = useState<string | null>(null);
 
-  const [params, setParams] = useState<AvailabilityQueryParams>({
+  const [params, setParams] = useState<AvailabilityQueryParams>(() => ({
     fromDate: options?.fromDate || getTodayDateString(),
     toDate: options?.toDate || getTomorrowDateString(),
     noOfRooms: options?.noOfRooms || 1,
     noOfPersons: options?.noOfPersons || 1,
-  });
+  }));
 
-  const isMountedRef = useRef(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const refetch = useCallback(async (customParams?: AvailabilityQueryParams) => {
     const query = customParams || params;
@@ -42,26 +47,24 @@ export function useHotelRooms(options?: UseHotelRoomsOptions) {
 
     try {
       const fetchedRooms = await fetchAvailableRooms(query);
-      if (Array.isArray(fetchedRooms)) {
+      if (!isMountedRef.current) return;
+      if (Array.isArray(fetchedRooms) && fetchedRooms.length > 0) {
         setRooms(fetchedRooms);
       }
-    } catch (err: any) {
+      // Preserve initialRooms / previous rooms if live fetch returns empty due to network/timeout
+    } catch (err: unknown) {
+      if (!isMountedRef.current) return;
+      const msg = err instanceof Error ? err.message : 'Failed to fetch rooms';
       console.warn('Failed to fetch rooms from Hotel API:', err);
-      setError(err?.message || 'Failed to fetch rooms');
+      setError(msg);
     } finally {
-      setLoading(false);
+      if (isMountedRef.current) {
+        setLoading(false);
+      }
     }
   }, [params]);
 
   useEffect(() => {
-    if (!isMountedRef.current) {
-      isMountedRef.current = true;
-      if (options?.autoFetch !== false) {
-        refetch();
-      }
-      return;
-    }
-
     if (options?.autoFetch !== false) {
       refetch();
     }

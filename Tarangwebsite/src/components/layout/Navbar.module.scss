@@ -90,6 +90,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+
+  @media (max-width: 360px) {
+    padding: 0 10px;
+    gap: 6px;
+  }
 }
 
 .logoLink {
@@ -103,6 +108,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
+
+  @media (max-width: 360px) {
+    gap: 7px;
+  }
 }
 
 .brandLogoImg {
@@ -120,6 +129,11 @@
   &:hover {
     transform: scale(1.06);
   }
+
+  @media (max-width: 360px) {
+    width: 34px;
+    height: 34px;
+  }
 }
 
 .logoText {
@@ -135,6 +149,11 @@
   line-height: 1.1;
   transition: color 0.3s ease;
   white-space: nowrap;
+
+  @media (max-width: 360px) {
+    font-size: 14px;
+    letter-spacing: 0.8px;
+  }
 }
 
 .brandSubtitle {
@@ -204,6 +223,10 @@
   align-items: center;
   gap: clamp(8px, 1.2vw, 14px);
   flex-shrink: 0;
+
+  @media (max-width: 360px) {
+    gap: 4px;
+  }
 }
 
 .phoneLink {
@@ -317,6 +340,11 @@
   cursor: pointer;
   min-width: 40px;
   min-height: 40px;
+
+  @media (max-width: 360px) {
+    min-width: 34px;
+    padding: 4px;
+  }
 
   @media (min-width: 1200px) {
     display: none;
@@ -477,4 +505,5 @@
   background: rgba(0, 0, 0, 0.5);
   z-index: 1999;
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }

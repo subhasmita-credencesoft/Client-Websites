@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import confetti from 'canvas-confetti';
 import {
@@ -27,15 +27,17 @@ import { useHotelRooms } from '@/hooks';
 import { getTodayDateString, getTomorrowDateString } from '@/services/hotelApi';
 import styles from './BookingEngine.module.scss';
 
-export default function BookingEngine() {
+function BookingEngineInner() {
   const searchParams = useSearchParams();
 
   const placeParam = searchParams.get('place');
   const initialRoomId = searchParams.get('room') || '';
   const initialCheckIn = searchParams.get('checkIn') || getTodayDateString();
   const initialCheckOut = searchParams.get('checkOut') || getTomorrowDateString();
-  const initialAdults = parseInt(searchParams.get('adults') || '2', 10);
-  const initialChildren = parseInt(searchParams.get('children') || '0', 10);
+  const parsedAdults = parseInt(searchParams.get('adults') || '2', 10);
+  const parsedChildren = parseInt(searchParams.get('children') || '0', 10);
+  const initialAdults = Number.isFinite(parsedAdults) && parsedAdults > 0 ? parsedAdults : 2;
+  const initialChildren = Number.isFinite(parsedChildren) && parsedChildren >= 0 ? parsedChildren : 0;
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedRoomId, setSelectedRoomId] = useState<string>(initialRoomId);
@@ -78,13 +80,16 @@ export default function BookingEngine() {
     rooms.find((r) => r.id === selectedRoomId || r.slug === selectedRoomId) ||
     rooms[0];
 
-  // Calculate nights
+  // Calculate nights safely
   const calculateNights = () => {
     try {
+      if (!checkInDate || !checkOutDate) return 1;
       const d1 = new Date(checkInDate);
       const d2 = new Date(checkOutDate);
-      const diffTime = d2.getTime() - d1.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const t1 = d1.getTime();
+      const t2 = d2.getTime();
+      if (!Number.isFinite(t1) || !Number.isFinite(t2)) return 1;
+      const diffDays = Math.ceil((t2 - t1) / (1000 * 60 * 60 * 24));
       return diffDays > 0 ? diffDays : 1;
     } catch {
       return 1;
@@ -761,7 +766,22 @@ Please confirm availability and share bank/UPI payment details for confirmation.
             </div>
           </div>
         </div>
+        {/* Similar Recommended Rooms / End */}
       </div>
     </div>
+  );
+}
+
+export default function BookingEngine() {
+  return (
+    <Suspense
+      fallback={
+        <div className={styles.engineWrapper} style={{ textAlign: 'center', padding: '100px 20px' }}>
+          <p style={{ color: '#5C5156', fontSize: '14px' }}>Loading reservation engine...</p>
+        </div>
+      }
+    >
+      <BookingEngineInner />
+    </Suspense>
   );
 }

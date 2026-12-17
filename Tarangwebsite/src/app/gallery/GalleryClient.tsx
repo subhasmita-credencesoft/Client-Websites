@@ -67,7 +67,10 @@ export default function GalleryClient() {
                 className={`${styles.filterBtn} ${
                   activeCategory === cat ? styles.activeFilter : ''
                 }`}
-                onClick={() => setActiveCategory(cat)}
+                onClick={() => {
+                  setActiveCategory(cat);
+                  setLightboxIndex(null);
+                }}
               >
                 {cat}
               </button>
@@ -99,7 +102,7 @@ export default function GalleryClient() {
       </section>
 
       {/* Lightbox Modal */}
-      {lightboxIndex !== null && (
+      {lightboxIndex !== null && filteredImages[lightboxIndex] && (
         <div className={styles.lightboxOverlay} onClick={closeLightbox}>
           <button
             type="button"

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import {
   Calendar,
@@ -76,41 +76,66 @@ export default function HeroCinematic() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isWiping, setIsWiping] = useState(false);
 
-  // Dynamic Booking Dates & Guests
+  // Dynamic Booking Dates & Guests (populated post-mount to prevent SSR/client hydration mismatch)
+  const [minDate, setMinDate] = useState('');
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [guestPickerOpen, setGuestPickerOpen] = useState(false);
 
+  const wipeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
-    setCheckIn(getTodayDateString());
-    setCheckOut(getTomorrowDateString());
+    const today = getTodayDateString();
+    const tomorrow = getTomorrowDateString();
+    setMinDate(today);
+    setCheckIn(today);
+    setCheckOut(tomorrow);
   }, []);
 
   const searchBarRef = useRef<HTMLDivElement>(null);
 
-  // Close guest popover on outside click
-  useClickOutside(searchBarRef, () => {
+  const closeGuestPicker = useCallback(() => {
     setGuestPickerOpen(false);
-  });
+  }, []);
+
+  // Close guest popover on outside click
+  useClickOutside(searchBarRef, closeGuestPicker);
+
+  const handleSlideChange = useCallback((index: number) => {
+    setCurrentSlide((prev) => {
+      if (index === prev) return prev;
+      return index;
+    });
+    setIsWiping(true);
+    if (wipeTimeoutRef.current) {
+      clearTimeout(wipeTimeoutRef.current);
+    }
+    wipeTimeoutRef.current = setTimeout(() => {
+      setIsWiping(false);
+    }, 900);
+  }, []);
 
   // Auto-advance slides every 6 seconds
   useEffect(() => {
     const timer = setInterval(() => {
-      handleSlideChange((currentSlide + 1) % SLIDES.length);
+      setCurrentSlide((prev) => (prev + 1) % SLIDES.length);
     }, 6000);
-    return () => clearInterval(timer);
-  }, [currentSlide]);
+    return () => {
+      clearInterval(timer);
+      if (wipeTimeoutRef.current) {
+        clearTimeout(wipeTimeoutRef.current);
+      }
+    };
+  }, []);
 
-  const handleSlideChange = (index: number) => {
-    if (index === currentSlide || isWiping) return;
-    setIsWiping(true);
-    setCurrentSlide(index);
-    setTimeout(() => {
-      setIsWiping(false);
-    }, 900);
-  };
+  const bookingHref =
+    checkIn && checkOut
+      ? `/booking?checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(
+          checkOut
+        )}&adults=${adults}&children=${children}`
+      : `/booking?adults=${adults}&children=${children}`;
 
   const slide = SLIDES[currentSlide];
 
@@ -173,7 +198,7 @@ export default function HeroCinematic() {
         {/* Mobile Quick Book CTA Button (shown when booking bar is hidden) */}
         <div className={styles.mobileHeroCtaWrap}>
           <Link
-            href={`/booking?checkIn=${checkIn || getTodayDateString()}&checkOut=${checkOut || getTomorrowDateString()}&adults=${adults}&children=${children}`}
+            href={bookingHref}
             className={styles.mobileHeroBookBtn}
           >
             <span>Book Online (Best Rates)</span>
@@ -233,7 +258,7 @@ export default function HeroCinematic() {
               <input
                 type="date"
                 value={checkIn}
-                min={new Date().toISOString().split('T')[0]}
+                min={minDate || undefined}
                 onChange={(e) => setCheckIn(e.target.value)}
                 className={styles.dateInput}
                 aria-label="Check-in date"
@@ -362,7 +387,7 @@ export default function HeroCinematic() {
 
           {/* Search / Book CTA */}
           <Link
-            href={`/booking?checkIn=${checkIn || getTodayDateString()}&checkOut=${checkOut || getTomorrowDateString()}&adults=${adults}&children=${children}`}
+            href={bookingHref}
             className={styles.searchSubmitBtn}
             title="Check Room Availability & Rates"
           >

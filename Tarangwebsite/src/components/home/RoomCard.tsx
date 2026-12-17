@@ -13,17 +13,34 @@ interface RoomCardProps {
 export default function RoomCard({ room }: RoomCardProps) {
   const [isLiked, setIsLiked] = useState(false);
 
+  if (!room) return null;
+
+  const safePrice = Number.isFinite(room.price) && room.price > 0 ? room.price : 4000;
+  const safeOriginalPrice =
+    Number.isFinite(room.originalPrice) && room.originalPrice > safePrice
+      ? room.originalPrice
+      : 0;
+  const safeImages = Array.isArray(room.images) ? room.images : [];
+  const primaryImage = safeImages[0] || '/images/facilities/pool-day.jpg';
+  const safeBedLabel =
+    typeof room.bedType === 'string' && room.bedType.trim()
+      ? room.bedType.split('+')[0].trim()
+      : 'King Size Bed';
+
   return (
     <div className={styles.card}>
       {/* Media Box */}
       <div className={styles.mediaBox}>
         <img
-          src={room.images[0] || '/images/facilities/pool-day.jpg'}
-          alt={room.title}
+          src={primaryImage}
+          alt={room.title || 'Tarangan Resort Accommodation'}
           className={styles.imageLayer}
           loading="lazy"
           onError={(e) => {
-            e.currentTarget.src = '/images/facilities/pool-day.jpg';
+            if (!e.currentTarget.dataset.fallbackApplied) {
+              e.currentTarget.dataset.fallbackApplied = '1';
+              e.currentTarget.src = '/images/facilities/pool-day.jpg';
+            }
           }}
         />
         <div className={styles.imageOverlay} />
@@ -31,11 +48,11 @@ export default function RoomCard({ room }: RoomCardProps) {
         {/* Top Badges */}
         <div className={styles.topRow}>
           <div className={styles.pricePill}>
-            <span className={styles.priceAmount}>₹{room.price.toLocaleString()}</span>
+            <span className={styles.priceAmount}>₹{safePrice.toLocaleString('en-IN')}</span>
             <span className={styles.pricePerNight}>/night</span>
-            {room.originalPrice > room.price && (
+            {safeOriginalPrice > safePrice && (
               <span className={styles.originalPrice}>
-                ₹{room.originalPrice.toLocaleString()}
+                ₹{safeOriginalPrice.toLocaleString('en-IN')}
               </span>
             )}
           </div>
@@ -88,8 +105,8 @@ export default function RoomCard({ room }: RoomCardProps) {
 
         {/* Key Features Chips */}
         <div className={styles.featuresChips}>
-          <span className={styles.chip}>{room.bedType.split('+')[0]}</span>
-          <span className={styles.chip}>{room.sizeSqFt} sq.ft</span>
+          <span className={styles.chip}>{safeBedLabel}</span>
+          <span className={styles.chip}>{room.sizeSqFt || 320} sq.ft</span>
           <span className={styles.chip}>Free Wi-Fi</span>
         </div>
 

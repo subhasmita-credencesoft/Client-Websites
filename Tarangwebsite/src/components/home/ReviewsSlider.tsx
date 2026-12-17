@@ -23,6 +23,7 @@ export default function ReviewsSlider() {
   const [comment, setComment] = useState('');
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const submitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -34,7 +35,7 @@ export default function ReviewsSlider() {
       setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 15);
       const card = scrollRef.current.firstElementChild as HTMLElement | null;
       const cardWidth = card ? card.offsetWidth + 16 : 300;
-      const idx = Math.round(scrollLeft / cardWidth);
+      const idx = Math.round(scrollLeft / Math.max(cardWidth, 1));
       setActiveIdx(Math.min(Math.max(idx, 0), REVIEWS_DATA.length - 1));
     }
   };
@@ -44,38 +45,60 @@ export default function ReviewsSlider() {
     if (el) {
       el.addEventListener('scroll', checkScroll, { passive: true });
       checkScroll();
-      return () => el.removeEventListener('scroll', checkScroll);
+      return () => {
+        el.removeEventListener('scroll', checkScroll);
+        if (submitTimerRef.current) {
+          clearTimeout(submitTimerRef.current);
+        }
+      };
     }
+    return () => {
+      if (submitTimerRef.current) {
+        clearTimeout(submitTimerRef.current);
+      }
+    };
   }, []);
 
   const handleScroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const card = scrollRef.current.firstElementChild as HTMLElement | null;
-      const scrollStep = card ? card.offsetWidth + 16 : 320;
-      scrollRef.current.scrollBy({
-        left: direction === 'left' ? -scrollStep : scrollStep,
-        behavior: 'smooth',
-      });
+    const el = scrollRef.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    const scrollStep = card ? card.offsetWidth + 16 : 320;
+    const delta = direction === 'left' ? -scrollStep : scrollStep;
+    try {
+      if (typeof el.scrollBy === 'function') {
+        el.scrollBy({ left: delta, behavior: 'smooth' });
+      } else {
+        el.scrollLeft += delta;
+      }
+    } catch {
+      el.scrollLeft += delta;
     }
   };
 
   const scrollToCard = (index: number) => {
-    if (scrollRef.current) {
-      const cards = scrollRef.current.children;
-      if (cards[index]) {
-        (cards[index] as HTMLElement).scrollIntoView({
-          behavior: 'smooth',
-          block: 'nearest',
-          inline: 'center',
-        });
-      }
+    const el = scrollRef.current;
+    if (!el) return;
+    const target = el.children[index] as HTMLElement | undefined;
+    if (!target) return;
+    try {
+      target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+        inline: 'center',
+      });
+    } catch {
+      target.scrollIntoView(false);
     }
   };
 
   const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    setTimeout(() => {
+    if (submitTimerRef.current) {
+      clearTimeout(submitTimerRef.current);
+    }
+    submitTimerRef.current = setTimeout(() => {
       setSubmitted(false);
       setModalOpen(false);
       setAuthor('');
@@ -132,7 +155,7 @@ export default function ReviewsSlider() {
                     {rev.avatar ? (
                       <img src={rev.avatar} alt={rev.author} />
                     ) : (
-                      <span>{rev.author.charAt(0)}</span>
+                      <span>{rev.author?.charAt(0) || 'G'}</span>
                     )}
                   </div>
                   <div className={styles.authorMeta}>

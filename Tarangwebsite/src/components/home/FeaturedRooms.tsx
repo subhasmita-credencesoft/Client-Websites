@@ -17,15 +17,19 @@ export default function FeaturedRooms({ initialRooms }: FeaturedRoomsProps) {
   const [filter, setFilter] = useState<string>('All');
 
   // Compute dynamic category pills from live API rooms
+  const safeRooms = Array.isArray(rooms) ? rooms : [];
+
   const categories = useMemo(() => {
-    const cats = new Set(rooms.map((r) => r.category).filter(Boolean));
+    const cats = new Set(safeRooms.map((r) => r?.category).filter(Boolean));
     return ['All', ...Array.from(cats)];
-  }, [rooms]);
+  }, [safeRooms]);
 
   const filteredRooms = useMemo(() => {
-    if (filter === 'All') return rooms;
-    return rooms.filter((r) => r.category.toLowerCase() === filter.toLowerCase());
-  }, [rooms, filter]);
+    if (filter === 'All') return safeRooms;
+    return safeRooms.filter(
+      (r) => typeof r?.category === 'string' && r.category.toLowerCase() === filter.toLowerCase()
+    );
+  }, [safeRooms, filter]);
 
   return (
     <section className={styles.section}>
@@ -59,7 +63,7 @@ export default function FeaturedRooms({ initialRooms }: FeaturedRoomsProps) {
             </div>
 
             <Link href="/rooms" className={styles.seeAllBtn}>
-              <span>See All ({rooms.length} Accommodations)</span>
+              <span>See All ({safeRooms.length} Accommodations)</span>
               <ArrowRight size={15} />
             </Link>
           </div>

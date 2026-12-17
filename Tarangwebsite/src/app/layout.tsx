@@ -4,6 +4,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import CustomCursor from '@/components/layout/CustomCursor';
 import WhatsAppFloat from '@/components/layout/WhatsAppFloat';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { RESORT_DATA } from '@/data/resortData';
 
 export const viewport: Viewport = {
@@ -15,10 +16,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://taranganresort.com'),
-  title: {
-    default: 'Tarangan Resort - Nagaon Alibag | Luxury Pool & Nature Resort',
-    template: '%s | Tarangan Resort Nagaon-Alibag',
-  },
+  title: 'Tarangan Resort - Nagaon Alibag | Luxury Pool & Nature Resort',
   description:
     'Experience peaceful coastal bliss at Tarangan Resort, featuring air-conditioned deluxe boutique cottages and suites, a clean swimming pool, kids pool, and authentic Maharashtrian Konkani seafood, just 4.1 km from Nagaon Beach, Alibaug.',
   keywords: [
@@ -41,9 +39,9 @@ export const metadata: Metadata = {
     apple: '/logo.png',
   },
   formatDetection: {
-    email: true,
-    address: true,
-    telephone: true,
+    email: false,
+    address: false,
+    telephone: false,
   },
   openGraph: {
     title: 'Tarangan Resort - Nagaon-Alibag | 4.7★ Rated Nature & Pool Resort',
@@ -165,17 +163,29 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(hotelSchema) }}
         />
       </head>
       <body>
-        <CustomCursor />
-        <Navbar />
-        <main>{children}</main>
-        <WhatsAppFloat />
-        <Footer />
+        <ErrorBoundary sectionName="CustomCursor">
+          <CustomCursor />
+        </ErrorBoundary>
+        <ErrorBoundary sectionName="Navbar">
+          <Navbar />
+        </ErrorBoundary>
+        <main>
+          <ErrorBoundary sectionName="MainContent">{children}</ErrorBoundary>
+        </main>
+        <ErrorBoundary sectionName="WhatsAppFloat">
+          <WhatsAppFloat />
+        </ErrorBoundary>
+        <ErrorBoundary sectionName="Footer">
+          <Footer />
+        </ErrorBoundary>
       </body>
     </html>
   );

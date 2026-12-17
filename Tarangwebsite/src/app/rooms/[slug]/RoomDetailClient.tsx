@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -91,24 +91,46 @@ export default function RoomDetailClient({
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(2);
   const [isBooked, setIsBooked] = useState(false);
+  const bookTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setCheckIn(getTodayDateString());
     setCheckOut(getTomorrowDateString());
+    return () => {
+      if (bookTimerRef.current) {
+        clearTimeout(bookTimerRef.current);
+      }
+    };
   }, []);
 
-  // Nights calculation
-  const d1 = checkIn ? new Date(checkIn) : new Date();
-  const d2 = checkOut ? new Date(checkOut) : new Date();
-  const nights = Math.max(1, Math.ceil((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24)));
-  const roomPrice = room ? room.price : 0;
+  // Nights calculation with NaN and empty-date protection
+  const nights = useMemo(() => {
+    if (!checkIn || !checkOut) return 1;
+    const d1 = new Date(checkIn);
+    const d2 = new Date(checkOut);
+    const t1 = d1.getTime();
+    const t2 = d2.getTime();
+    if (!Number.isFinite(t1) || !Number.isFinite(t2)) return 1;
+    const diff = Math.ceil((t2 - t1) / (1000 * 60 * 60 * 24));
+    return diff > 0 ? diff : 1;
+  }, [checkIn, checkOut]);
+
+  const roomPrice =
+    room && Number.isFinite(room.price) && room.price > 0 ? room.price : 0;
   const totalPrice = roomPrice * nights;
 
   const handleBookNow = () => {
     if (!room) return;
     setIsBooked(true);
-    setTimeout(() => {
-      router.push(`/booking?room=${room.id}&checkIn=${checkIn}&checkOut=${checkOut}&adults=${guests}`);
+    if (bookTimerRef.current) {
+      clearTimeout(bookTimerRef.current);
+    }
+    bookTimerRef.current = setTimeout(() => {
+      router.push(
+        `/booking?room=${encodeURIComponent(room.id)}&checkIn=${encodeURIComponent(
+          checkIn
+        )}&checkOut=${encodeURIComponent(checkOut)}&adults=${guests}`
+      );
     }, 300);
   };
 
@@ -175,7 +197,14 @@ export default function RoomDetailClient({
     );
   }
 
-  const currentImage = room.images[activeImageIndex] || room.images[0] || '/images/hero/hero-drone-sunset.jpg';
+  const safeImages =
+    Array.isArray(room.images) && room.images.length > 0
+      ? room.images
+      : ['/images/hero/hero-drone-sunset.jpg'];
+  const safeFeatures = Array.isArray(room.features) ? room.features : [];
+  const safeAmenities = Array.isArray(room.amenities) ? room.amenities : [];
+  const safeIndex = activeImageIndex < safeImages.length ? activeImageIndex : 0;
+  const currentImage = safeImages[safeIndex] || '/images/hero/hero-drone-sunset.jpg';
 
   return (
     <div className={styles.page}>
@@ -190,6 +219,19 @@ export default function RoomDetailClient({
             <ChevronRight size={13} />
             <span className={styles.currentCrumb}>{room.title}</span>
           </nav>
+          <h1
+            style={{
+              fontFamily: 'var(--font-cinzel), var(--font-serif)',
+              fontSize: 'clamp(22px, 3vw, 34px)',
+              fontWeight: 700,
+              color: '#122620',
+              marginTop: '10px',
+              marginBottom: 0,
+              lineHeight: 1.2,
+            }}
+          >
+            {room.title}
+          </h1>
         </div>
       </div>
 
@@ -205,18 +247,21 @@ export default function RoomDetailClient({
                 alt={room.title}
                 className={styles.mainImage}
                 onError={(e) => {
-                  e.currentTarget.src = '/images/facilities/pool-day.jpg';
+                  if (!e.currentTarget.dataset.fallbackApplied) {
+                    e.currentTarget.dataset.fallbackApplied = '1';
+                    e.currentTarget.src = '/images/facilities/pool-day.jpg';
+                  }
                 }}
               />
 
-              {room.images.length > 1 && (
+              {safeImages.length > 1 && (
                 <>
                   <button
                     type="button"
                     className={`${styles.navArrow} ${styles.prevArrow}`}
                     onClick={() =>
                       setActiveImageIndex((prev) =>
-                        prev > 0 ? prev - 1 : room.images.length - 1
+                        prev > 0 ? prev - 1 : safeImages.length - 1
                       )
                     }
                     aria-label="Previous photo"
@@ -228,7 +273,7 @@ export default function RoomDetailClient({
                     className={`${styles.navArrow} ${styles.nextArrow}`}
                     onClick={() =>
                       setActiveImageIndex((prev) =>
-                        prev < room.images.length - 1 ? prev + 1 : 0
+                        prev < safeImages.length - 1 ? prev + 1 : 0
                       )
                     }
                     aria-label="Next photo"
@@ -236,7 +281,7 @@ export default function RoomDetailClient({
                     <ChevronRight size={22} />
                   </button>
                   <div className={styles.photoCounter}>
-                    {activeImageIndex + 1} / {room.images.length} Photos
+                    {safeIndex + 1} / {safeImages.length} Photos
                   </div>
                 </>
               )}
@@ -257,14 +302,14 @@ export default function RoomDetailClient({
             </div>
 
             {/* Thumbnail Row */}
-            {room.images.length > 1 && (
+            {safeImages.length > 1 && (
               <div className={styles.thumbRow}>
-                {room.images.map((imgUrl, idx) => (
+                {safeImages.map((imgUrl, idx) => (
                   <button
                     key={idx}
                     type="button"
                     className={`${styles.thumbBtn} ${
-                      idx === activeImageIndex ? styles.activeThumb : ''
+                      idx === safeIndex ? styles.activeThumb : ''
                     }`}
                     onClick={() => setActiveImageIndex(idx)}
                     aria-label={`Show photo ${idx + 1}`}
@@ -274,7 +319,10 @@ export default function RoomDetailClient({
                       alt={`${room.title} view ${idx + 1}`}
                       loading="lazy"
                       onError={(e) => {
-                        e.currentTarget.src = '/images/facilities/pool-day.jpg';
+                        if (!e.currentTarget.dataset.fallbackApplied) {
+                          e.currentTarget.dataset.fallbackApplied = '1';
+                          e.currentTarget.src = '/images/facilities/pool-day.jpg';
+                        }
                       }}
                     />
                   </button>
@@ -297,13 +345,16 @@ export default function RoomDetailClient({
             {/* Full Room Description */}
             <div className={styles.contentSection}>
               <h2 className={styles.sectionTitle}>About this Cottage</h2>
-              {room.fullDescription.includes('<p>') ? (
+              {typeof room.fullDescription === 'string' &&
+              /<[a-z][\s\S]*>/i.test(room.fullDescription) ? (
                 <div
                   className={styles.fullDesc}
                   dangerouslySetInnerHTML={{ __html: room.fullDescription }}
                 />
               ) : (
-                <p className={styles.fullDesc}>{room.fullDescription}</p>
+                <p className={styles.fullDesc}>
+                  {room.fullDescription || room.shortDescription}
+                </p>
               )}
             </div>
 
@@ -311,7 +362,7 @@ export default function RoomDetailClient({
             <div className={styles.contentSection}>
               <h3 className={styles.subTitle}>Highlights of this Space</h3>
               <div className={styles.featuresList}>
-                {room.features.map((feat, i) => (
+                {safeFeatures.map((feat, i) => (
                   <div key={i} className={styles.featureItem}>
                     <CheckCircle2 size={18} color="#C59A78" />
                     <span>{feat}</span>
@@ -324,7 +375,7 @@ export default function RoomDetailClient({
             <div className={styles.contentSection}>
               <h3 className={styles.subTitle}>Included Amenities</h3>
               <div className={styles.amenitiesGrid}>
-                {room.amenities.map((am, i) => (
+                {safeAmenities.map((am, i) => (
                   <div key={i} className={styles.amenityCard}>
                     <div className={styles.amenityIcon}>
                       {am.imageUrl ? (
@@ -373,7 +424,7 @@ export default function RoomDetailClient({
               <div className={styles.priceHeader}>
                 <div>
                   <span className={styles.currency}>₹</span>
-                  <span className={styles.amount}>{room.price.toLocaleString()}</span>
+                  <span className={styles.amount}>{roomPrice.toLocaleString('en-IN')}</span>
                   <span className={styles.perNight}> / night</span>
                 </div>
                 <div className={styles.ratingBadge}>
@@ -426,18 +477,18 @@ export default function RoomDetailClient({
               <div className={styles.calcBox}>
                 <div className={styles.calcRow}>
                   <span>
-                    ₹{room.price.toLocaleString()} × {nights} night{nights > 1 ? 's' : ''}
+                    ₹{roomPrice.toLocaleString('en-IN')} × {nights} night{nights > 1 ? 's' : ''}
                   </span>
-                  <span>₹{totalPrice.toLocaleString()}</span>
+                  <span>₹{totalPrice.toLocaleString('en-IN')}</span>
                 </div>
                 <div className={styles.calcRow}>
                   <span>Taxes & GST (12%)</span>
-                  <span>₹{Math.round(totalPrice * 0.12).toLocaleString()}</span>
+                  <span>₹{Math.round(totalPrice * 0.12).toLocaleString('en-IN')}</span>
                 </div>
                 <div className={styles.calcTotal}>
                   <span>Total Estimated</span>
                   <strong>
-                    ₹{(totalPrice + Math.round(totalPrice * 0.12)).toLocaleString()}
+                    ₹{(totalPrice + Math.round(totalPrice * 0.12)).toLocaleString('en-IN')}
                   </strong>
                 </div>
               </div>

@@ -21,14 +21,19 @@ export function useBookingPricing({
   addons,
 }: PricingInput) {
   return useMemo(() => {
-    // 1. Calculate nights
+    // 1. Calculate nights safely
     let nights = 1;
     try {
-      const d1 = new Date(checkInDate);
-      const d2 = new Date(checkOutDate);
-      const diffTime = d2.getTime() - d1.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      nights = diffDays > 0 ? diffDays : 1;
+      if (checkInDate && checkOutDate) {
+        const d1 = new Date(checkInDate);
+        const d2 = new Date(checkOutDate);
+        const t1 = d1.getTime();
+        const t2 = d2.getTime();
+        if (Number.isFinite(t1) && Number.isFinite(t2)) {
+          const diffDays = Math.ceil((t2 - t1) / (1000 * 60 * 60 * 24));
+          nights = diffDays > 0 ? diffDays : 1;
+        }
+      }
     } catch {
       nights = 1;
     }
