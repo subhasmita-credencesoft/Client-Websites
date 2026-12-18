@@ -1,0 +1,74 @@
+@use 'variables' as *;
+
+// NOTE: .wrap deliberately has no z-index, so the hero (z auto) sits under the
+// pulled-up rooms section (z 9) while the search bar (z 20) stays above both.
+.wrap {
+  position: relative;
+  height: 100vh;
+  min-height: 680px;
+}
+
+.hero {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: $peach;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.stack {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+// soft haze that rides the wipe edge
+.mist {
+  position: absolute;
+  top: -6%;
+  bottom: -6%;
+  left: 100%;
+  z-index: 6;
+  width: 34vw;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(255, 236, 226, 0.75) 0%, rgba(255, 236, 226, 0) 70%);
+  filter: blur(10px);
+}
+
+// photo melts into the peach page
+.fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  height: 46%;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(247, 217, 198, 0) 0%,
+    rgba(247, 217, 198, 0.45) 45%,
+    rgba(247, 217, 198, 0.92) 82%,
+    #f7d9c6 100%
+  );
+}
+
+.rail {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  will-change: transform, opacity;
+}

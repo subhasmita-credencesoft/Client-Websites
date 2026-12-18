@@ -1,0 +1,10 @@
+.wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.layer {
+  position: absolute;
+  inset: -25% 0;
+  will-change: transform;
+}

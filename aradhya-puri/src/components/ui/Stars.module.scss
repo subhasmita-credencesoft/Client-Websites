@@ -1,0 +1,25 @@
+.stars {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.track,
+.fill {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.track {
+  color: var(--t);
+}
+
+.fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--c);
+}

@@ -1,0 +1,14 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+  padding: 0 $gutter;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}

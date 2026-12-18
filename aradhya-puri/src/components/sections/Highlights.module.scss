@@ -1,0 +1,76 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.section {
+  padding: clamp(48px, 7vw, 110px) $gutter 20px;
+}
+
+.eyebrow {
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: $ink-muted;
+}
+
+.title {
+  @include heading-serif(clamp(28px, 3vw, 44px));
+  max-width: 640px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 26px);
+  margin-top: clamp(24px, 3vw, 40px);
+
+  @include tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  height: 100%;
+  padding: 26px 24px 28px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(110, 60, 50, 0.08);
+  transition: transform 0.6s $out, box-shadow 0.6s $out;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 44px rgba(110, 60, 50, 0.16);
+  }
+
+  h3 {
+    margin: 18px 0 8px;
+    font-family: $font-serif;
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  p {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: $ink-muted;
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: $ink;
+  background: $peach;
+  border-radius: 50%;
+
+  svg {
+    stroke-width: 1.3;
+  }
+}

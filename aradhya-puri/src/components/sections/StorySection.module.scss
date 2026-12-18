@@ -1,0 +1,166 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.track {
+  position: relative;
+  margin-top: clamp(40px, 6vw, 90px);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 560px;
+  overflow: hidden;
+  color: #fff;
+  background: $mauve;
+}
+
+.scene {
+  position: absolute;
+  inset: -4%;
+  background-size: cover;
+  opacity: 0;
+  transform: scale(1.12);
+  transition: opacity 1.3s ease, transform 6s $out;
+
+  &.on {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(30, 20, 26, 0.72) 0%, rgba(30, 20, 26, 0.18) 60%, transparent 100%),
+    linear-gradient(180deg, rgba(30, 20, 26, 0.3) 0%, transparent 30%, rgba(30, 20, 26, 0.5) 100%);
+}
+
+.content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 $gutter;
+}
+
+.eyebrow {
+  margin-bottom: 20px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.steps {
+  position: relative;
+  max-width: 620px;
+  min-height: 320px;
+}
+
+.step {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  transform: translateY(36px);
+  pointer-events: none;
+  transition: opacity 0.9s $out, transform 0.9s $out;
+
+  &.on {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.3s;
+  }
+}
+
+.time {
+  display: block;
+  font-size: clamp(70px, 11vw, 170px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.75);
+}
+
+.title {
+  margin-top: 18px;
+  font-family: $font-serif;
+  font-size: clamp(30px, 3.8vw, 56px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.text {
+  max-width: 460px;
+  margin-top: 14px;
+  font-size: clamp(15px, 1.2vw, 17.5px);
+  line-height: 1.7;
+  opacity: 0.9;
+}
+
+.rail {
+  position: absolute;
+  top: 50%;
+  right: clamp(16px, 4vw, 64px);
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  height: min(46vh, 360px);
+  transform: translateY(-50%);
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.line {
+  position: relative;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.dots {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+
+  li {
+    opacity: 0.45;
+    transition: opacity 0.5s, transform 0.5s $out;
+
+    &.past {
+      opacity: 0.7;
+    }
+
+    &.on {
+      opacity: 1;
+      font-weight: 700;
+      transform: translateX(-6px);
+    }
+  }
+}

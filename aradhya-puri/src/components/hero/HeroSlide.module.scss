@@ -1,0 +1,82 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.photo {
+  position: absolute;
+  inset: -3%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: scale(1.04);
+  will-change: transform;
+}
+
+// mauve band behind the nav
+.tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(84, 64, 74, 0.42) 0%, rgba(84, 64, 74, 0.08) 26%, transparent 46%);
+}
+
+.title {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  z-index: 3;
+  font-size: var(--size);
+  font-weight: 700;
+  line-height: var(--lh, 0.9);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+
+  @include mobile {
+    left: 6vw;
+    top: calc(74px + 5vh);
+    max-width: 80vw;
+    font-size: 13.5vw;
+    line-height: 0.95;
+    white-space: normal;
+  }
+}
+
+.line {
+  display: block;
+}
+
+// mask each word so it can rise from below
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.06em;
+}
+
+// frosted-metal letters that fade into the photo
+.inner {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform 1.15s $out;
+  color: transparent;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(255, 255, 255, 0.86) 36%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.up {
+  transform: translateY(0);
+}

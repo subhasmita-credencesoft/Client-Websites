@@ -1,0 +1,70 @@
+@use 'variables' as *;
+@use 'reset';
+
+:root {
+  --ink: #{$ink};
+  --ink-muted: #{$ink-muted};
+  --ink-light: #{$ink-light};
+  --peach: #{$peach};
+  --ease: #{$ease};
+  --out: #{$out};
+}
+
+html {
+  background: $peach;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: $font-ui;
+  color: $ink;
+  background-color: $peach;
+  // solid peach to 115vh, then eases to the page tail so the hero fade has no seam
+  background-image: linear-gradient(180deg, $peach 0, $peach 115vh, $peach-2 175vh, $peach-3 100%);
+  background-repeat: no-repeat;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+main {
+  display: block;
+  min-height: 60vh;
+}
+
+::selection {
+  background: rgba(243, 148, 25, 0.32);
+}
+
+:focus-visible {
+  outline: 2px solid $ink;
+  outline-offset: 3px;
+}
+
+// custom dot cursor only on devices that have a real pointer
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body,
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  [role='button'] {
+    cursor: none !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,37 @@
+@use 'variables' as *;
+
+.heart {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: $ink;
+  box-shadow: 0 4px 12px rgba(60, 30, 30, 0.18);
+  transition: transform 0.3s $out, color 0.3s $out;
+
+  &:hover {
+    transform: scale(1.08);
+  }
+
+  &.on {
+    color: $heart;
+
+    svg {
+      animation: pop 0.45s $out;
+    }
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

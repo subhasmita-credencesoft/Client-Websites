@@ -1,0 +1,13 @@
+@use 'variables' as *;
+
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 40px, 0);
+  transition: opacity 1s $out, transform 1s $out;
+  will-change: opacity, transform;
+}
+
+.in {
+  opacity: 1;
+  transform: none;
+}

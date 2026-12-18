@@ -1,0 +1,68 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.section {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(28px, 6vw, 100px);
+  align-items: center;
+  padding: clamp(24px, 4vw, 60px) $gutter 20px;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}
+
+.copy {
+  p {
+    max-width: 560px;
+    margin-top: 18px;
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.8;
+    color: $ink-muted;
+  }
+
+  > div + p {
+    margin-top: 26px;
+  }
+}
+
+.collage {
+  position: relative;
+  min-height: clamp(380px, 46vw, 620px);
+}
+
+.big {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72%;
+}
+
+.small {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 46%;
+}
+
+.frame {
+  border-radius: 22px;
+  box-shadow: $shadow-card;
+}
+
+.big .frame {
+  aspect-ratio: 4 / 5;
+}
+
+.small .frame {
+  aspect-ratio: 1;
+  border: 6px solid $peach;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}

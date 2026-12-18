@@ -1,0 +1,202 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.page {
+  position: relative;
+  padding-top: $nav-h;
+  // peach band 290px tall at the top, white below
+  background: linear-gradient(180deg, $peach 0, $peach 290px, #fff 290px);
+  animation: fadeIn 0.55s ease both;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 26px $gutter 0;
+  font-size: 12.5px;
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+.muted {
+  color: $ink-muted;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+  padding: 28px $gutter 72px;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rise {
+  opacity: 0;
+  animation: rise 0.9s $out both;
+}
+
+// ───────── left column ─────────
+.left {
+  min-width: 0;
+}
+
+.main {
+  position: relative;
+  aspect-ratio: 512 / 445;
+  overflow: hidden;
+  background: #e9d3c5;
+  border-radius: 10px;
+  box-shadow: $shadow-card;
+
+  // stays invisible until the floating photo lands on it
+  &.hidden {
+    visibility: hidden;
+  }
+}
+
+.mainHigh {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.mainHigh {
+  animation: fadeIn 0.8s ease both;
+}
+
+.mainHeart {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.thumb {
+  aspect-ratio: 1;
+  background-size: cover;
+  background-position: center;
+  border-radius: 10px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: transform 0.5s $out, box-shadow 0.5s $out, outline-color 0.3s;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(110, 60, 50, 0.25);
+  }
+}
+
+.thumbOn {
+  outline-color: $ink;
+}
+
+// ───────── right column ─────────
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+
+.name {
+  @include heading-serif(clamp(30px, 2.7vw, 40px));
+}
+
+.meta {
+  margin-top: 8px;
+  font-size: 14px;
+  color: $ink-muted;
+}
+
+.host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: $ink-muted;
+
+  strong {
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+.hostAvatar {
+  width: 20px;
+  height: 20px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 50%;
+}
+
+.h2 {
+  @include heading-serif(clamp(22px, 1.9vw, 27px));
+  margin-bottom: 12px;
+}
+
+.about {
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: $ink-muted;
+}
+
+// ───────── similar rooms ─────────
+.similar {
+  padding: 8px $gutter 20px;
+}
+
+.similarTitle {
+  @include heading-serif;
+  margin-bottom: clamp(20px, 2.4vw, 34px);
+}
+
+.similarGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: clamp(14px, 2.2vw, 30px);
+
+  @include tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mobile { grid-template-columns: 1fr; }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pending { padding: calc(#{$nav-h} + 48px) $gutter 64px; min-height: 75vh; }

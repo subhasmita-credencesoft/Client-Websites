@@ -1,0 +1,39 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.band {
+  margin: clamp(48px, 7vw, 110px) 0 0;
+  padding: clamp(40px, 6vw, 84px) $gutter;
+  color: #fff;
+  background: linear-gradient(160deg, #54404a 0%, #2a2024 100%);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 28px 16px;
+  text-align: center;
+
+  @include tablet {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include mobile {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.num {
+  font-size: clamp(36px, 4.4vw, 68px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.label {
+  margin-top: 8px;
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}

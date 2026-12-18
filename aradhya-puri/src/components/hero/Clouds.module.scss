@@ -1,0 +1,78 @@
+// Blend modes: the wrappers use `screen` against the hero; inside the bank the
+// front copy also screens against the back copy so black never covers clouds.
+
+.bank {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: -6%;
+  z-index: 7;
+  height: 78%;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.cloud {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
+}
+
+.front {
+  mix-blend-mode: screen;
+  animation: driftFront 26s ease-in-out infinite alternate;
+}
+
+.back {
+  opacity: 0.85;
+  animation: driftBack 34s ease-in-out infinite alternate;
+}
+
+@keyframes driftFront {
+  from {
+    transform: translate3d(-2.5%, 0, 0);
+  }
+  to {
+    transform: translate3d(2.5%, 0, 0);
+  }
+}
+
+@keyframes driftBack {
+  from {
+    transform: translate3d(-3%, 0, 0) scaleX(-1);
+  }
+  to {
+    transform: translate3d(3%, 4%, 0) scaleX(-1);
+  }
+}
+
+// flipped layer that fades in over the top of the hero while scrolling
+.top {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: -30%;
+  z-index: 7;
+  height: 80%;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  will-change: transform, opacity;
+}
+
+.topInner {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  transform: scaleY(-1);
+}

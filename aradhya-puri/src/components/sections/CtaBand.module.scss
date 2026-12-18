@@ -1,0 +1,77 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.section {
+  padding: clamp(40px, 6vw, 90px) $gutter 0;
+}
+
+.band {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background-size: cover;
+  background-position: center 55%;
+  border-radius: 26px;
+  box-shadow: $shadow-card;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(42, 32, 36, 0.82) 0%, rgba(42, 32, 36, 0.35) 70%, rgba(42, 32, 36, 0.15) 100%);
+}
+
+.content {
+  position: relative;
+  max-width: 560px;
+  padding: clamp(32px, 6vw, 84px) clamp(24px, 5vw, 72px);
+
+  h2 {
+    @include heading-serif(clamp(30px, 3.4vw, 50px));
+    color: #fff;
+  }
+
+  p {
+    margin-top: 14px;
+    font-size: 15.5px;
+    line-height: 1.65;
+    opacity: 0.9;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.call,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 26px;
+  font-size: 14.5px;
+  font-weight: 600;
+  border-radius: 999px;
+  transition: transform 0.3s $out, background 0.3s $out, color 0.3s $out;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.call {
+  color: $ink;
+  background: #fff;
+}
+
+.ghost {
+  border: 1.4px solid rgba(255, 255, 255, 0.7);
+
+  &:hover {
+    color: $ink;
+    background: #fff;
+  }
+}
