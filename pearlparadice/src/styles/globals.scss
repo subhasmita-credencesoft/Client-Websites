@@ -1,0 +1,298 @@
+@import './variables.scss';
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+body {
+  font-family: $font-sans;
+  font-size: $fs-base;
+  line-height: 1.6;
+  color: $zinc-800;
+  background-color: $white;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+// Selections
+::selection {
+  background-color: rgba($amber-400, 0.3);
+  color: $amber-900;
+}
+
+::-moz-selection {
+  background-color: rgba($amber-400, 0.3);
+  color: $amber-900;
+}
+
+// Scrollbar (Premium Style)
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: $zinc-100;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, $amber-400, $amber-500);
+  border-radius: $radius-full;
+
+  &:hover {
+    background: linear-gradient(180deg, $amber-500, $amber-600);
+  }
+}
+
+// Hide scrollbar for specific elements
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Utility Classes
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 $spacing-6;
+
+  @include responsive('md') {
+    padding: 0 $spacing-12;
+  }
+}
+
+.truncate {
+  @include text-truncate;
+}
+
+.line-clamp-2 {
+  @include text-ellipsis(2);
+}
+
+.line-clamp-3 {
+  @include text-ellipsis(3);
+}
+
+.line-clamp-4 {
+  @include text-ellipsis(4);
+}
+
+// Cinematic Animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scale {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// Premium Ken Burns Effect
+@keyframes kenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+// Cinematic Parallax Float
+@keyframes cinematicFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+// Premium Glow Pulse
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(245, 158, 11, 0.4);
+  }
+}
+
+// Smooth Reveal Scale
+@keyframes revealScale {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+// Elegant Fade Up with Blur
+@keyframes elegantFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+// Cinematic Slide Fade
+@keyframes cinematicSlideFade {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 1s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.8s ease-out;
+}
+
+// Cinematic Scroll Reveal
+.reveal {
+  opacity: 0;
+  transition:
+    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+
+  &.reveal-up {
+    transform: translateY(36px);
+  }
+
+  &.reveal-down {
+    transform: translateY(-28px);
+  }
+
+  &.reveal-left {
+    transform: translateY(28px);
+  }
+
+  &.reveal-right {
+    transform: translateY(28px);
+  }
+
+  &.reveal-zoom {
+    transform: scale(0.92);
+    filter: blur(3px);
+  }
+
+  &.reveal-fade {
+    transform: none;
+  }
+
+  &.is-visible {
+    opacity: 1;
+    transform: none;
+    filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+// Focus Visible
+:focus-visible {
+  outline: 2px solid $amber-500;
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid $amber-500;
+  outline-offset: 2px;
+}
+
+// Accessibility
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

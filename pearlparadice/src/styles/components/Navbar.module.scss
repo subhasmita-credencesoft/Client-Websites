@@ -1,0 +1,234 @@
+@import '../variables.scss';
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: $z-navbar;
+  padding: $spacing-3 $spacing-4;
+  transition: all $transition-slow;
+
+  @include responsive('sm') {
+    padding: $spacing-4 $spacing-6;
+  }
+
+  @include responsive('md') {
+    padding: 1.25rem $spacing-8;
+  }
+
+  @include responsive('xl') {
+    padding: $spacing-6 $spacing-12;
+  }
+
+  &.scrolled {
+    background-color: rgba($white, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid $zinc-200;
+    box-shadow: $shadow-sm;
+    padding: $spacing-3 $spacing-4;
+
+    @include responsive('sm') {
+      padding: $spacing-3 $spacing-6;
+    }
+
+    @include responsive('md') {
+      padding: $spacing-4 $spacing-8;
+    }
+
+    @include responsive('xl') {
+      padding: $spacing-4 $spacing-12;
+    }
+
+    .logo-text {
+      color: $zinc-900;
+    }
+
+    .nav-links {
+      a,
+      button {
+        color: $zinc-600;
+
+        &:hover,
+        &.active {
+          color: $zinc-950;
+        }
+      }
+    }
+
+    .hamburger {
+      color: $zinc-900;
+    }
+
+    .book-btn {
+      background-color: $zinc-900;
+      color: $white;
+
+      &:hover {
+        background-color: $zinc-800;
+      }
+    }
+  }
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-3;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  min-width: 0;
+  flex-shrink: 1;
+
+  @include responsive('md') {
+    gap: $spacing-3;
+  }
+
+  &-image {
+    height: 28px;
+    width: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+
+    @media (min-width: 375px) {
+      height: 32px;
+    }
+
+    @include responsive('md') {
+      height: 40px;
+    }
+  }
+}
+
+.logo-text {
+  font-family: $font-sans;
+  font-size: clamp(0.75rem, 3.1vw, 1.125rem);
+  font-weight: 500;
+  letter-spacing: clamp(0.04em, 0.2vw, 0.1em);
+  color: $amber-400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color $transition-base;
+}
+
+.nav-links {
+  display: none;
+  align-items: center;
+  gap: 1.25rem;
+  flex-shrink: 0;
+
+  @include responsive('lg') {
+    display: flex;
+  }
+
+  @include responsive('xl') {
+    gap: $spacing-8;
+  }
+
+  a,
+  button {
+    font-size: $fs-xs;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: rgba($white, 0.78);
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color $transition-base;
+
+    &:hover,
+    &.active {
+      color: $white;
+    }
+  }
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  flex-shrink: 0;
+
+  @include responsive('sm') {
+    gap: $spacing-4;
+  }
+}
+
+.book-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+  background-color: $white;
+  color: $zinc-900;
+  padding: 0.625rem 1rem;
+  min-height: 40px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all $transition-base;
+  box-shadow: $shadow-sm;
+
+  @media (min-width: 480px) {
+    display: inline-flex;
+  }
+
+  @include responsive('md') {
+    font-size: $fs-xs;
+    padding: $spacing-3 $spacing-6;
+    min-height: 44px;
+  }
+
+  &:hover {
+    background-color: $zinc-100;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $amber-500;
+    outline-offset: 2px;
+  }
+}
+
+.hamburger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  color: $white;
+  transition: color $transition-base;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 1.5rem;
+
+  @include responsive('lg') {
+    display: none;
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $amber-500;
+    outline-offset: 2px;
+  }
+}
