@@ -4,6 +4,11 @@ ErrorDocument 404 /404.html
 
 RewriteEngine On
 
+# Keep previously shared image URLs working.
+RewriteRule ^icon\.svg$ /icon.avif [R=301,L]
+RewriteCond %{DOCUMENT_ROOT}/$1.avif -f
+RewriteRule ^(images/.+|logo)\.(?:jpe?g|png|webp)$ /$1.avif [R=301,L,NC]
+
 # Force HTTPS on live Hostinger domains (skip localhost/local IP testing)
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
@@ -22,6 +27,7 @@ RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
 <IfModule mod_mime.c>
   AddType text/plain .txt
   AddType application/xml .xml
+  AddType image/avif .avif
   AddType image/webp .webp
   AddType image/svg+xml .svg
 </IfModule>
@@ -37,6 +43,7 @@ RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
   ExpiresByType application/xml "access plus 1 hour"
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
   ExpiresByType image/jpeg "access plus 1 year"
   ExpiresByType image/png "access plus 1 year"
   ExpiresByType image/webp "access plus 1 year"

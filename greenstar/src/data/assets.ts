@@ -19,13 +19,6 @@ export function photoKey(group: PhotoGroup, index: number): PhotoKey {
   return `${group}:${index}`;
 }
 
-interface Entry {
-  src: string;
-  file?: string;
-}
-
-const extOf = (src: string) => (src.match(/\.(jpe?g|png|webp)$/i)?.[1] ?? 'jpg').toLowerCase();
-
 /**
  * Resolve a locally bundled image. The width argument remains part of the public
  * helper signature because visual components request different display sizes.
@@ -38,9 +31,7 @@ export function img(key: AssetKey, _width: number): string {
     const path = photos[group as PhotoGroup].files[Number(index)];
     return '/images/greenstar-avif/' + path.split('/').map(encodeURIComponent).join('/');
   }
-  const e = manifest.assets[asset] as Entry;
-  const filename = e.file ?? `${key}.${extOf(e.src)}`;
-  return `/images/${filename}`;
+  return '/images/' + manifest.assets[asset];
 }
 
 /** CSS `background-image` value for an asset. */

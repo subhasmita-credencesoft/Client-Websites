@@ -10,8 +10,8 @@ export interface RoomPhoto {
 
 function roomGroup(name: string, premium: boolean): PhotoGroup {
   const type = name.toLowerCase();
+  if (/\bsuites?\b|\bsuit\b/.test(type)) return premium ? 'suite' : 'airportSuite';
   if (premium) {
-    if (type.includes('suite')) return 'suite';
     if (/exec|exhu/.test(type)) return 'executive';
     if (/balcon|delux/.test(type)) return 'balcony';
     if (/conference|meeting/.test(type)) return 'conference';
@@ -33,7 +33,7 @@ export function getRoomPhotos(room: Pick<HotelMateRoom, 'name'>, propertySlug?: 
   const fallback = img(premium ? 'propPremium' : 'propAirport', 1200);
   return set.files.map((_, index) => ({
     url: img(photoKey(group, index), 1400),
-    description: `${set.label} ? ${index + 1} of ${set.files.length}`,
+    description: `${set.label} · ${index + 1} of ${set.files.length}`,
     fallback,
   }));
 }

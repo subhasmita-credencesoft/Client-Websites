@@ -27,7 +27,7 @@ const hotelItems = groups.flatMap((group) => {
   const set = photos[group];
   return set.files.map((_, index): GalleryItem => ({
     key: photoKey(group, index), property: set.property,
-    label: set.label + ' ? ' + (index + 1),
+    label: set.label + ' · ' + (index + 1),
     thumbW: 700, fullW: 1400, cat: 'Hotels', size: index % 3 === 0 ? 'wide' : 'sq',
   }));
 });

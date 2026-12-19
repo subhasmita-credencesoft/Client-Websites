@@ -15,7 +15,7 @@ For Hostinger File Manager / `public_html`, run `npm run build` and upload the *
 
 For Node.js hosting, use `npm run build:server` followed by `npm start`. Type check: `npm run typecheck`.
 
-All hotel and room photos used by the site are included in `public/images`. To refresh them from their current official sources, run `npm run assets` (internet required).
+All hotel and room photos used by the site are included in `public/images`. Run npm run assets to stage remote originals in .asset-sources/. Convert replacements to AVIF before copying them into public/images.
 
 ## Live rooms and booking
 
@@ -29,13 +29,13 @@ All hotel and room photos used by the site are included in `public/images`. To r
 ## Content sources
 
 - Official hotel site: contact details, property locations, nearby attractions, and Premium property content.
-- HotelMate property records: both hotels' room types, live availability/rates, facilities, and room images.
+- HotelMate property records: both hotels' room types, live availability/rates, and facilities.
 - Public ratings are manually maintained in `src/components/sections/PlatformRatings.tsx` and should be refreshed before publishing changes.
 
 ## Main content files
 
 - `src/data/site.ts` — phone numbers, addresses, booking link, page navigation
-- `src/data/assets.manifest.json` — source URLs for the locally bundled images
+- `src/data/assets.manifest.json` — local AVIF filenames
 - `src/data/slides.ts` — animated hero text and captions
 - `src/data/content.ts`, `experiences.ts`, `gallery.ts`, `packages.ts`, `faq.ts` — site content
 - `src/lib/hotelmate.ts` — direct HotelMate availability request and room/rate-plan mapping

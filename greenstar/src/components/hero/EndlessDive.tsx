@@ -14,6 +14,7 @@ function loadPhoto(source: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.decoding = 'async';
+    image.fetchPriority = 'high';
     image.onload = () => resolve(image);
     image.onerror = () => reject(new Error(`Could not load hero photo: ${source}`));
     image.src = source;
@@ -58,43 +59,9 @@ export function EndlessDive({ onReady, trackRef }: {
       onReadyRef.current?.();
     };
 
-    const showPhoto = (index: number) => {
-      const photo = loadedPhotos[index];
-      if (cancelled || !photo) return;
-      setActive(index);
-      revealReady();
-    };
-
-    const safetyTimer = window.setTimeout(() => {
-      const firstLoaded = loadedPhotos.findIndex(Boolean);
-      if (firstLoaded >= 0) showPhoto(firstLoaded);
-      else revealReady();
-    }, 900);
-
-    const loadAllPhotos = async () => {
-      await Promise.all(images.map(async (entry, index) => {
-        try {
-          const photo = await loadPhoto(img(entry.key, 1800));
-          if (cancelled) return;
-          loadedPhotos[index] = photo;
-          if (index === 0) showPhoto(0);
-        } catch {
-          // Keep the scroll sequence usable when an individual local image is missing.
-        }
-      }));
-
-      if (cancelled) return;
-      const sourceIndices = loadedPhotos.flatMap((photo, index) => photo ? [index] : []);
-      if (!sourceIndices.length) {
-        revealReady();
-        return;
-      }
-
-      // Keep every photo in source order so its image, title, and next card agree.
-      revealReady();
-    };
-
-    void loadAllPhotos();
+    // Loading controls the overlay only. Scroll position owns the active slide.
+    const safetyTimer = window.setTimeout(revealReady, 900);
+    void loadPhoto(img(images[0].key, 1800)).then(revealReady, revealReady);
     return () => {
       cancelled = true;
       window.clearTimeout(safetyTimer);
@@ -179,7 +146,7 @@ export function EndlessDive({ onReady, trackRef }: {
     <div
       ref={wrapRef}
       className={s.wrap}
-      style={{ backgroundImage: `url("${img(images[0].key, 1800)}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+      style={{ backgroundImage: `url("${img(images[0].key, 1800)}")`, backgroundSize: 'cover', backgroundPosition: isPremium ? 'center' : '45% 60%' }}
     >
       <div className={s.imageStack} aria-hidden="true">
         {images.map((entry, index) => (
@@ -188,6 +155,7 @@ export function EndlessDive({ onReady, trackRef }: {
             className={s.photoLayer}
             style={{
               backgroundImage: `url("${img(entry.key, 1800)}")`,
+              backgroundPosition: entry.key === 'airportFront:2' ? '45% 60%' : undefined,
               opacity: active === index ? 1 : 0,
               zIndex: active === index ? 1 : 0,
             }}

@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Downloads every image listed in src/data/assets.manifest.json into
- * public/images/<key>.<ext>. The site serves these files locally.
+ * Stage original downloads separately from the published AVIF files.
  *
  *   npm run assets
  */
@@ -10,8 +9,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const manifest = JSON.parse(await readFile(path.join(root, 'src/data/assets.manifest.json'), 'utf8'));
-const outDir = path.join(root, 'public', 'images');
+const manifest = JSON.parse(await readFile(path.join(root, 'scripts/asset-sources.json'), 'utf8'));
+const outDir = path.join(root, '.asset-sources');
 await mkdir(outDir, { recursive: true });
 
 const exists = (p) => access(p).then(() => true, () => false);
@@ -51,7 +50,7 @@ async function run({ url, name }) {
   }
 }
 
-console.log(`Downloading ${jobs.length} images into public/images ...`);
+console.log(`Downloading ${jobs.length} images into .asset-sources ...`);
 const queue = [...jobs];
 await Promise.all(
   Array.from({ length: 4 }, async () => {
@@ -65,4 +64,4 @@ if (failed.length) {
   process.exit(1);
 }
 
-console.log('\nAll images saved. Restart `npm run dev` / rebuild to use them.');
+console.log('\nAll images saved. Convert to AVIF before replacing public images.');

@@ -28,7 +28,7 @@ export const HERO_DIVE_CHAPTERS = [
 ];
 
 export const AIRPORT_HERO_DIVE_IMAGES: DiveImage[] = [
-  { key: 'propAirport', title: 'A calm stay by the airport', line: 'The Greenstar Inn | Forest Park', chapter: 0 },
+  { key: 'airportFront:2', title: 'A calm stay by the airport', line: 'The Greenstar Inn | Forest Park', chapter: 0 },
   { key: 'hotel1', title: 'Settle in and slow down', line: 'Classic room | Airport Road', chapter: 0 },
   { key: 'hotel2', title: 'Comfort for the journey', line: 'Guest room | The Greenstar Inn', chapter: 0 },
   { key: 'hotel3', title: 'Room to unwind', line: 'Deluxe twin room | Forest Park', chapter: 1 },

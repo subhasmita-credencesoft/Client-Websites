@@ -13,6 +13,7 @@ import { FloatingActions } from '@/components/layout/FloatingActions';
 import { INTRO_KEY } from '@/lib/intro';
 
 export const metadata: Metadata = {
+  icons: { icon: { url: '/icon.avif', type: 'image/avif' } },
   metadataBase: new URL(SITE.url),
   alternates: {
     canonical: '/',

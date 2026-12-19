@@ -11,6 +11,13 @@
       "airport/FRONT VIEW/f6980765-82fc-494d-8091-fe42f89a8b16.avif"
     ]
   },
+  "airportSuite": {
+    "label": "Airport Suite Room",
+    "property": "airport",
+    "files": [
+      "airport/SUITE ROOM/bedroom.avif"
+    ]
+  },
   "classic": {
     "label": "Classic Room",
     "property": "airport",
