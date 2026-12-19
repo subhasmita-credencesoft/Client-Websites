@@ -1,0 +1,166 @@
+.section {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(165deg, #241b1f 0%, #1d1a1c 60%, #2a2024 100%);
+  color: #fff;
+}
+
+.ambientGlow {
+  display: none;
+}
+
+.headerGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin-bottom: 3.5rem;
+}
+
+@media (min-width: 1024px) {
+  .headerGrid {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.heading {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  color: #fff;
+  line-height: 1.12;
+  margin-bottom: 1rem;
+}
+
+.lead {
+  font-size: 0.98rem;
+  color: rgba(253, 240, 231, 0.78);
+  max-width: 38rem;
+  line-height: 1.75;
+}
+
+.previewBadge {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(247, 217, 198, 0.24);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.previewThumb {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(247, 217, 198, 0.35);
+}
+
+.thumbImg {
+  object-fit: cover;
+}
+
+.previewEyebrow {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #f7d9c6;
+  margin-bottom: 0.25rem;
+}
+
+.previewTitle {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-size: 1.15rem;
+  color: #fff;
+  margin-bottom: 0.2rem;
+}
+
+.previewSub {
+  font-size: 0.78rem;
+  color: rgba(253, 240, 231, 0.72);
+  line-height: 1.45;
+}
+
+.bentoGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .bentoGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .bentoGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .wideSpan {
+    grid-column: span 2;
+  }
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  padding: 2rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(247, 217, 198, 0.14);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.card:hover {
+  border-color: rgba(243, 148, 25, 0.55);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.32);
+}
+
+.cardIndex {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.5rem;
+  font-family: var(--font-urbanist), "Urbanist", sans-serif;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(247, 217, 198, 0.12);
+  pointer-events: none;
+}
+
+.iconRing {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(243, 148, 25, 0.18);
+  border: 1px solid rgba(243, 148, 25, 0.38);
+  color: #f7c325;
+  margin-bottom: 1.35rem;
+}
+
+.title {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-size: 1.25rem;
+  color: #fff;
+  margin-bottom: 0.65rem;
+}
+
+.desc {
+  font-size: 0.88rem;
+  color: rgba(253, 240, 231, 0.75);
+  line-height: 1.7;
+}

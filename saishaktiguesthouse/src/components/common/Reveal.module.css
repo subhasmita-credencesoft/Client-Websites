@@ -1,0 +1,58 @@
+.reveal {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition-property: opacity, transform;
+  transition-duration: 0.7s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal--up,
+.reveal--depth,
+.reveal--clip,
+.reveal--curtain {
+  transform: translate3d(0, 26px, 0);
+}
+
+.reveal--down {
+  transform: translate3d(0, -28px, 0);
+}
+
+.reveal--left {
+  transform: translate3d(-36px, 0, 0);
+}
+
+.reveal--right {
+  transform: translate3d(36px, 0, 0);
+}
+
+.reveal--zoom {
+  transform: scale(0.95);
+}
+
+.reveal--fade,
+.reveal--blur {
+  transform: translate3d(0, 14px, 0);
+}
+
+.reveal--rotate {
+  transform: perspective(1000px) rotateX(12deg) translate3d(0, 26px, 0);
+  transform-origin: top center;
+}
+
+.reveal--hinge {
+  transform: perspective(1000px) rotateY(-10deg) translate3d(-24px, 0, 0);
+  transform-origin: left center;
+}
+
+.reveal.isVisible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

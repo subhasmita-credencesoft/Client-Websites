@@ -1,0 +1,167 @@
+.section {
+  position: relative;
+  z-index: 15;
+  padding-top: clamp(3.5rem, 6vw, 5.5rem);
+  padding-bottom: clamp(4rem, 7vw, 6.5rem);
+  background: transparent;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: clamp(3rem, 5vw, 5rem);
+  }
+}
+
+.heading {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  color: #1d1a1c;
+  line-height: 1.12;
+  margin-bottom: 1.35rem;
+}
+
+.accent {
+  font-style: italic;
+  color: #b56106;
+}
+
+.lead {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-size: clamp(1.18rem, 1.75vw, 1.42rem);
+  color: #1d1a1c;
+  line-height: 1.55;
+  padding-left: 1.15rem;
+  border-left: 3px solid #f39419;
+  margin-bottom: 1.25rem;
+}
+
+.copyStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin-bottom: 2rem;
+}
+
+.copy {
+  font-size: 0.97rem;
+  color: #463c41;
+  line-height: 1.78;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+/* Right Column: Crisp Cinematic Layered Photo Stage */
+.mediaCol {
+  position: relative;
+}
+
+.stage {
+  position: relative;
+  padding: 0 0 2.75rem 0;
+}
+
+@media (min-width: 640px) {
+  .stage {
+    padding: 0 1.75rem 3.25rem 0;
+  }
+}
+
+.mainFrame {
+  border-radius: 22px;
+  box-shadow: 0 28px 64px rgba(58, 30, 26, 0.22);
+}
+
+.photoBox {
+  position: relative;
+  aspect-ratio: 4 / 4.4;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #1d1a1c;
+}
+
+.photo {
+  object-fit: cover;
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mainFrame:hover .photo {
+  transform: scale(1.05);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(29, 26, 28, 0.06) 0%,
+    transparent 45%,
+    rgba(29, 26, 28, 0.78) 100%
+  );
+  pointer-events: none;
+}
+
+.innerRule {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.captionPlaque {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(29, 26, 28, 0.88);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 500;
+  max-width: calc(100% - 48px);
+}
+
+.captionPlaque svg {
+  color: #f39419;
+  flex-shrink: 0;
+}
+
+.insetLayer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 42%;
+  max-width: 13.5rem;
+  z-index: 4;
+}
+
+.insetFrame {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 4px solid #fff8f3;
+  box-shadow: 0 20px 44px rgba(29, 26, 28, 0.28);
+}
+
+.insetPhoto {
+  object-fit: cover;
+}

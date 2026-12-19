@@ -1,0 +1,140 @@
+.section {
+  background: transparent;
+}
+
+.header {
+  max-width: 44rem;
+  margin-bottom: 3rem;
+}
+
+.lead {
+  font-size: 0.98rem;
+  color: #5c5156;
+  line-height: 1.75;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: stretch;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 2.25rem;
+  }
+}
+
+.infoPanel {
+  height: 100%;
+  padding: 2.25rem;
+  border-radius: 20px;
+  background: linear-gradient(155deg, #241b1f 0%, #1d1a1c 100%);
+  color: #fff;
+  border: 1px solid rgba(247, 217, 198, 0.22);
+  box-shadow: 0 26px 60px rgba(60, 30, 30, 0.22);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.35rem;
+}
+
+.panelEyebrow {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: #f7d9c6;
+}
+
+.panelTitle {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-size: 1.65rem;
+  color: #fff;
+}
+
+.address {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: rgba(253, 240, 231, 0.82);
+}
+
+.transitChips {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.transitChip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.62rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+  color: rgba(253, 240, 231, 0.9);
+}
+
+.transitChip svg {
+  color: #f7c325;
+  flex-shrink: 0;
+}
+
+.directLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.directItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  color: rgba(253, 240, 231, 0.9);
+  transition: color 0.25s ease;
+}
+
+.directItem:hover {
+  color: #f7c325;
+}
+
+.directItem svg {
+  color: #f7c325;
+}
+
+.btnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.mapTheater {
+  padding: 0.85rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(29, 26, 28, 0.08);
+  box-shadow: 0 20px 52px rgba(110, 60, 50, 0.14);
+  display: flex;
+}
+
+.mapFrame {
+  position: relative;
+  width: 100%;
+  min-height: 23rem;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 23rem;
+  border: 0;
+  display: block;
+}

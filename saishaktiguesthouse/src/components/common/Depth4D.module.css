@@ -1,0 +1,27 @@
+.stage {
+  --scroll-p: 0;
+  --mx: 0;
+  --my: 0;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.layer {
+  --yp: 24px;
+  --pd: 12px;
+  --zd: 0px;
+  will-change: transform;
+  transform: translate3d(
+    calc(var(--mx) * var(--pd)),
+    calc(var(--scroll-p) * var(--yp) * -1 + var(--my) * var(--pd)),
+    var(--zd)
+  );
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    transform: none;
+    transition: none;
+  }
+}

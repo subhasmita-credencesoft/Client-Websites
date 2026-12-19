@@ -1,0 +1,50 @@
+.hubStrip {
+  background: transparent;
+  padding-top: 2.5rem;
+}
+
+.hubCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.35rem 1.65rem;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #241b1f 0%, #1d1a1c 100%);
+  color: #fff;
+  border: 1px solid rgba(247, 217, 198, 0.24);
+  box-shadow: 0 18px 44px rgba(60, 30, 30, 0.18);
+}
+
+.hubAddress {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hubIcon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f39419;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.hubLabel {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #f7d9c6;
+}
+
+.hubText {
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: #fff;
+}

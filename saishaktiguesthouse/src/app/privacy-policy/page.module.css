@@ -1,0 +1,148 @@
+.section {
+  background: transparent;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 18rem 1fr;
+    gap: 3.5rem;
+  }
+  .sidebar {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+.tocCard {
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(29, 26, 28, 0.08);
+  box-shadow: 0 12px 30px rgba(110, 60, 50, 0.08);
+}
+
+.tocLabel {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #f39419;
+  margin-bottom: 1rem;
+}
+
+.tocList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tocLink {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #5c5156;
+  padding: 0.35rem 0;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.tocLink:hover {
+  color: #1d1a1c;
+  transform: translateX(4px);
+}
+
+.document {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(29, 26, 28, 0.1);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #5c5156;
+  margin-bottom: 1.5rem;
+}
+
+.metaPill svg {
+  color: #f39419;
+}
+
+.block {
+  padding: 1.85rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(29, 26, 28, 0.08);
+  box-shadow: 0 12px 30px rgba(110, 60, 50, 0.06);
+  margin-bottom: 1.25rem;
+}
+
+.heading {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-size: 1.35rem;
+  color: #1d1a1c;
+  margin-bottom: 0.85rem;
+}
+
+.paragraph {
+  font-size: 0.94rem;
+  color: #5c5156;
+  line-height: 1.8;
+  margin-bottom: 0.85rem;
+}
+
+.paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+  font-size: 0.94rem;
+  color: #5c5156;
+  line-height: 1.75;
+}
+
+.contactBox {
+  padding: 2rem;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #241b1f 0%, #1d1a1c 100%);
+  border: 1px solid rgba(247, 217, 198, 0.24);
+  color: #fff;
+}
+
+.contactHeading {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-size: 1.35rem;
+  color: #f7d9c6;
+  margin-bottom: 0.75rem;
+}
+
+.contactText {
+  font-size: 0.94rem;
+  color: rgba(253, 240, 231, 0.88);
+  line-height: 1.8;
+}
+
+.contactLink {
+  color: #f39419;
+  font-weight: 600;
+  text-decoration: underline;
+}

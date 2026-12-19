@@ -1,0 +1,45 @@
+.bar {
+  position: fixed;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  z-index: 45;
+  display: flex;
+  padding: 0.35rem;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  background: rgba(29, 26, 28, 0.92);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(247, 217, 198, 0.26);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    display: none;
+  }
+}
+
+.item {
+  flex: 1 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(253, 240, 231, 0.92);
+}
+
+.whatsapp {
+  color: #4ade80;
+}
+
+.book {
+  background: #f39419;
+  color: #fff;
+  font-weight: 700;
+}

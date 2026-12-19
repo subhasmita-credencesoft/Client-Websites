@@ -1,0 +1,157 @@
+.section {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(170deg, #241b1f 0%, #1d1a1c 60%, #2a2024 100%);
+  color: #fff;
+}
+
+.glow {
+  display: none;
+}
+
+.topRow {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin-bottom: 3.25rem;
+}
+
+@media (min-width: 1024px) {
+  .topRow {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.heading {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  color: #fff;
+  line-height: 1.12;
+  max-width: 38rem;
+}
+
+.ratingPlaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.4rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(247, 217, 198, 0.28);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  align-self: flex-start;
+}
+
+.ratingValue {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-size: 2.35rem;
+  color: #f7c325;
+  line-height: 1;
+}
+
+.ratingStars {
+  display: flex;
+  gap: 0.25rem;
+  color: #f7c325;
+  margin-bottom: 0.25rem;
+}
+
+.ratingMeta {
+  font-size: 0.78rem;
+  color: rgba(253, 240, 231, 0.76);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  padding: 2rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(247, 217, 198, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.card:hover {
+  border-color: rgba(243, 148, 25, 0.5);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.quoteGlyph {
+  position: absolute;
+  top: 0.9rem;
+  right: 1.4rem;
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-size: 4.5rem;
+  line-height: 1;
+  color: rgba(247, 217, 198, 0.16);
+  pointer-events: none;
+}
+
+.stars {
+  display: flex;
+  gap: 0.25rem;
+  color: #f7c325;
+}
+
+.quote {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-size: 1.18rem;
+  line-height: 1.62;
+  color: rgba(253, 240, 231, 0.94);
+  flex: 1;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.avatar {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #1d1a1c;
+  background: #f7d9c6;
+}
+
+.name {
+  display: block;
+  font-size: 0.88rem;
+  color: #fff;
+}
+
+.source {
+  font-size: 0.72rem;
+  color: rgba(253, 240, 231, 0.65);
+}
+
+.ctaRow {
+  margin-top: 3rem;
+  text-align: center;
+}

@@ -1,0 +1,9 @@
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# Serve Next.js static pages at their canonical extensionless URLs.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([a-zA-Z0-9-]+)/?$ $1.html [L]

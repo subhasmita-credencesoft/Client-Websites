@@ -1,0 +1,320 @@
+.wrap {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(28px, 8vh, 84px);
+  transform: translateX(-50%);
+  width: min(900px, calc(100% - 40px));
+  z-index: 25;
+  animation: barIntro 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: 0.25s;
+}
+
+@keyframes barIntro {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 30px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.bar {
+  height: 90px;
+  padding: 9px 14px;
+  border-radius: 26px;
+  background: #ffffff;
+  box-shadow: 0 20px 60px rgba(29, 26, 28, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 72px;
+  padding: 0 16px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  text-align: left;
+  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.locationField {
+  flex: 1.35 1 0;
+}
+
+.field:hover,
+.fieldActive {
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(120, 80, 70, 0.14);
+}
+
+.fieldHead {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #1d1a1c;
+}
+
+.fieldTitle {
+  font-size: 20px;
+  font-weight: 500;
+  color: #1d1a1c;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.fieldSub {
+  font-size: 13px;
+  color: #8a7f83;
+  margin-top: 2px;
+  padding-left: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.sep {
+  width: 1px;
+  height: 38px;
+  background: rgba(29, 26, 28, 0.08);
+  flex-shrink: 0;
+}
+
+.sendBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #1d1a1c;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 4px;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s ease;
+}
+
+.sendBtn:hover {
+  transform: scale(1.1) rotate(-8deg);
+  background: #f39419;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  background: #fff;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 24px 64px rgba(60, 30, 30, 0.2);
+  border: 1px solid rgba(29, 26, 28, 0.08);
+  color: #1d1a1c;
+  z-index: 40;
+  animation: popDrop 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.calendarPopover {
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(300px, calc(100vw - 40px));
+}
+
+.visitorsPopover {
+  right: 16px;
+  width: min(290px, calc(100vw - 40px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.calHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.calMonth {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1d1a1c;
+}
+
+.calArrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #1d1a1c;
+}
+
+.calArrow:hover {
+  background: #fbe7da;
+}
+
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 34px);
+  justify-content: space-between;
+  row-gap: 4px;
+}
+
+.calWeekday {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8a7f83;
+}
+
+.calBlank {
+  width: 34px;
+  height: 34px;
+}
+
+.calDay {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1d1a1c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.calDay:hover:not(:disabled) {
+  background: #f7d9c6;
+}
+
+.calDay:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.calDayRange {
+  background: #fbe7da;
+  border-radius: 0;
+}
+
+.calDaySelected {
+  background: #1d1a1c !important;
+  color: #fff !important;
+  border-radius: 8px !important;
+}
+
+.guestRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guestType {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1d1a1c;
+}
+
+.guestHint {
+  font-size: 12px;
+  color: #8a7f83;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(29, 26, 28, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #1d1a1c;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.stepBtn:hover:not(:disabled) {
+  background: #1d1a1c;
+  border-color: #1d1a1c;
+  color: #fff;
+}
+
+.stepBtn:disabled {
+  opacity: 0.32;
+}
+
+.stepCount {
+  min-width: 18px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    bottom: 16vh;
+  }
+  .bar {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 10px;
+    border-radius: 22px;
+  }
+  .sep {
+    display: none;
+  }
+  .locationField {
+    grid-column: span 1;
+  }
+  .field {
+    height: 58px;
+    padding: 0 12px;
+  }
+  .fieldTitle {
+    font-size: 15px;
+  }
+  .fieldSub {
+    font-size: 11.5px;
+  }
+  .sendBtn {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 44px;
+    margin-left: 0;
+  }
+}

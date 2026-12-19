@@ -1,0 +1,105 @@
+.section {
+  background: transparent;
+}
+
+.headerSplit {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: end;
+  margin-bottom: 3rem;
+}
+
+@media (min-width: 1024px) {
+  .headerSplit {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.subheading {
+  font-size: 0.96rem;
+  color: #5c5156;
+  line-height: 1.75;
+  padding-bottom: 0.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.35rem;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.card {
+  height: 100%;
+  padding: 1.75rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(29, 26, 28, 0.08);
+  box-shadow: 0 14px 36px rgba(110, 60, 50, 0.09);
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  border-color: rgba(243, 148, 25, 0.45);
+  box-shadow: 0 22px 50px rgba(110, 60, 50, 0.16);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.iconBox {
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fbe7da;
+  color: #1d1a1c;
+}
+
+.distancePill {
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1d1a1c;
+  background: #fdf0e7;
+  border: 1px solid rgba(29, 26, 28, 0.08);
+}
+
+.title {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-size: 1.22rem;
+  color: #1d1a1c;
+  margin-bottom: 0.5rem;
+}
+
+.desc {
+  font-size: 0.88rem;
+  color: #5c5156;
+  line-height: 1.68;
+}
+
+.ctaWrap {
+  margin-top: 3rem;
+  text-align: center;
+}

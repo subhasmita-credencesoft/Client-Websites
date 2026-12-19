@@ -1,0 +1,348 @@
+.hero {
+  --sy: 0px;
+  --rail-op: 1;
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 680px;
+  overflow: hidden;
+  background: #1d1a1c;
+}
+
+.slideStack {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: translate3d(0, calc(var(--sy) * 0.32), 0);
+  will-change: transform;
+}
+
+.slide {
+  position: absolute;
+  inset: -2%;
+}
+
+.slideOutgoing {
+  z-index: 1;
+}
+
+.slideCurrent {
+  z-index: 2;
+}
+
+.photoLayer {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.04);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.kenBurns {
+  animation: slowKenBurns 12s ease-out forwards;
+}
+
+@keyframes slowKenBurns {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.085);
+  }
+}
+
+.photoImg {
+  object-fit: cover;
+  filter: saturate(1.06) contrast(1.04);
+}
+
+/* Crisp dark contrast scrim — zero white haze or smog */
+.topTint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+      180deg,
+      rgba(29, 26, 28, 0.54) 0%,
+      rgba(29, 26, 28, 0.22) 32%,
+      rgba(29, 26, 28, 0.14) 68%,
+      rgba(29, 26, 28, 0.55) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(29, 26, 28, 0.36) 0%,
+      transparent 55%,
+      rgba(29, 26, 28, 0.42) 100%
+    );
+  pointer-events: none;
+}
+
+.giantTitleWrap {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.titleWide {
+  left: clamp(22px, 5vw, 72px);
+  top: calc(74px + 4.8vh);
+}
+
+.titleStacked {
+  left: clamp(26px, 7.5vw, 120px);
+  top: calc(74px + 6vh);
+}
+
+.giantTitle {
+  font-family: var(--font-urbanist), "Urbanist", sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.titleWide .giantTitle {
+  font-size: clamp(38px, 6.9vw, 114px);
+}
+
+.titleStacked .giantTitle {
+  font-size: clamp(44px, 8.6vw, 134px);
+  line-height: 0.95;
+}
+
+.wordMask {
+  display: block;
+  overflow: hidden;
+}
+
+.wordGradient {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.94) 52%,
+    rgba(247, 217, 198, 0.78) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 24px rgba(15, 10, 12, 0.42));
+  transform: translateY(105%);
+  transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wordVisible {
+  transform: translateY(0);
+}
+
+/* Narrow crisp transition edge into page peach */
+.bottomFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 15%;
+  z-index: 8;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(247, 217, 198, 0) 0%,
+    rgba(247, 217, 198, 0.72) 65%,
+    #f7d9c6 100%
+  );
+}
+
+/* Right Rail: Concentric Rings + Thumbnails + Connector + Caption */
+.rail {
+  --active-size: clamp(92px, 10.6vw, 178px);
+  --idle-size: clamp(46px, 5.1vw, 86px);
+  --ring-y: calc(
+    74px + 10vh + var(--active-slot, 2) * (var(--idle-size) + 12px) +
+      var(--active-size) * 0.5
+  );
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  opacity: var(--rail-op);
+  transform: translate3d(0, calc(var(--sy) * 0.18), 0);
+}
+
+.ring {
+  position: absolute;
+  left: 85.5%;
+  top: var(--ring-y);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  transform: translate(-50%, -50%) scale(0.9);
+  opacity: 0;
+  transition: top 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 0.9s ease,
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ringInner {
+  width: calc(var(--active-size) + 10vw);
+  height: calc(var(--active-size) + 10vw);
+}
+
+.ringOuter {
+  width: calc(var(--active-size) + 21vw);
+  height: calc(var(--active-size) + 21vw);
+}
+
+.railReady {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.thumbColumn {
+  position: absolute;
+  left: 85.5%;
+  top: calc(74px + 9.5vh);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: max(9px, 0.85vw);
+  pointer-events: auto;
+}
+
+.thumbBtn {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 26px rgba(20, 14, 16, 0.38);
+  transform: scale(0);
+  transition: width 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+    height 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s ease;
+}
+
+.thumbIntroIn {
+  transform: scale(1);
+}
+
+.thumbIdle {
+  width: var(--idle-size);
+  height: var(--idle-size);
+}
+
+.thumbLit {
+  width: var(--active-size);
+  height: var(--active-size);
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.35),
+    0 16px 36px rgba(20, 14, 16, 0.48);
+}
+
+.thumbBtn:hover {
+  transform: scale(1.07);
+}
+
+.thumbImg {
+  object-fit: cover;
+}
+
+.connector {
+  position: absolute;
+  left: calc(85.5% - var(--active-size) * 0.5 - max(42px, 5vw));
+  top: var(--ring-y);
+  width: max(40px, 4.4vw);
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.96);
+  transform-origin: right center;
+  transform: translateY(-50%) scaleX(0);
+  transition: top 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.connectorVisible {
+  transform: translateY(-50%) scaleX(1);
+}
+
+.captionBlock {
+  position: absolute;
+  right: calc(14.5% + var(--active-size) * 0.5 + max(42px, 5vw) + 18px);
+  top: var(--ring-y);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+  transition: top 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.captionBar {
+  width: 3px;
+  height: max(80px, 6vw);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.96);
+  transform-origin: top center;
+  transform: scaleY(0);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.captionVisible .captionBar {
+  transform: scaleY(1);
+}
+
+.captionCopy {
+  text-align: left;
+  -webkit-clip-path: inset(0 100% 0 0);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    -webkit-clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.captionVisible .captionCopy {
+  -webkit-clip-path: inset(0 0 0 0);
+  clip-path: inset(0 0 0 0);
+}
+
+.captionTitle {
+  font-family: var(--font-urbanist), "Urbanist", sans-serif;
+  font-weight: 400;
+  font-size: clamp(24px, 2.4vw, 36px);
+  color: #fff;
+  line-height: 1.1;
+  text-shadow: 0 4px 18px rgba(15, 10, 12, 0.65);
+  margin-bottom: 6px;
+}
+
+.captionDesc {
+  font-size: clamp(12px, 1vw, 14.5px);
+  color: rgba(255, 255, 255, 0.94);
+  max-width: 260px;
+  line-height: 1.5;
+  text-shadow: 0 2px 12px rgba(15, 10, 12, 0.65);
+}
+
+@media (max-width: 900px) {
+  .rail {
+    --active-size: 76px;
+    --idle-size: 46px;
+  }
+  .captionBlock,
+  .connector {
+    display: none;
+  }
+  .titleWide .giantTitle,
+  .titleStacked .giantTitle {
+    max-width: 72vw;
+    font-size: clamp(32px, 10vw, 56px);
+  }
+}
+
+@media (max-width: 640px) {
+  .thumbColumn {
+    top: calc(74px + 12vh);
+  }
+  .titleWide .giantTitle,
+  .titleStacked .giantTitle {
+    font-size: clamp(30px, 11vw, 48px);
+  }
+}

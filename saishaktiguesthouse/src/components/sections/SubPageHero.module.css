@@ -1,0 +1,105 @@
+.hero {
+  position: relative;
+  min-height: 28rem;
+  display: flex;
+  align-items: flex-end;
+  padding: 8.5rem 0 4.5rem;
+  overflow: hidden;
+  background: #1d1a1c;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    min-height: 31rem;
+    padding: 9.5rem 0 5rem;
+  }
+}
+
+.bgLayer {
+  position: absolute;
+  inset: -2%;
+  z-index: 0;
+}
+
+.bgImage {
+  object-fit: cover;
+  filter: contrast(1.04) saturate(1.04);
+  animation: subKenBurns 18s ease-in-out infinite alternate;
+}
+
+@keyframes subKenBurns {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(1.09);
+  }
+}
+
+.topTint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(29, 26, 28, 0.56) 0%,
+    rgba(29, 26, 28, 0.34) 45%,
+    rgba(29, 26, 28, 0.84) 100%
+  );
+}
+
+.bottomFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(247, 217, 198, 0) 0%,
+    #f7d9c6 100%
+  );
+}
+
+.heroInner {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 7.5vw, 140px);
+}
+
+.eyebrow {
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1d1a1c;
+  background: #f7c325;
+  padding: 0.32rem 0.82rem;
+  border-radius: 9999px;
+  margin-bottom: 0.9rem;
+}
+
+.heading {
+  font-family: var(--font-gilda), "Gilda Display", serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 4.2vw, 3.45rem);
+  color: #fff;
+  line-height: 1.1;
+  max-width: 48rem;
+  margin-bottom: 0.75rem;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+.subheading {
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  color: rgba(253, 240, 231, 0.92);
+  max-width: 42rem;
+  line-height: 1.55;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}

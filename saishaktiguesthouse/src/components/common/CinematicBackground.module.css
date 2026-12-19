@@ -1,0 +1,206 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.architectGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.25;
+  background-image: linear-gradient(
+      to right,
+      rgba(217, 138, 15, 0.045) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(217, 138, 15, 0.045) 1px,
+      transparent 1px
+    );
+  background-size: 96px 96px;
+  mask-image: radial-gradient(circle at 50% 45%, #000 35%, transparent 90%);
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 45%,
+    #000 35%,
+    transparent 90%
+  );
+}
+
+.causticBeam {
+  position: absolute;
+  top: -25%;
+  left: -15%;
+  width: 65vw;
+  height: 140vh;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(245, 166, 35, 0.055) 48%,
+    rgba(255, 215, 102, 0.07) 52%,
+    transparent 78%
+  );
+  transform: rotate(-14deg);
+  animation: beamSweep 24s ease-in-out infinite;
+}
+
+.blob2,
+.blob3,
+.blob4,
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  will-change: transform;
+}
+
+.blob {
+  width: 46vw;
+  height: 46vw;
+  min-width: 16rem;
+  min-height: 16rem;
+  left: var(--x);
+  top: var(--y);
+  background: radial-gradient(
+    circle,
+    rgba(245, 166, 35, 0.13) 0,
+    transparent 65%
+  );
+  animation: driftA 22s ease-in-out infinite;
+}
+
+.blob2 {
+  width: 38vw;
+  height: 38vw;
+  min-width: 13rem;
+  min-height: 13rem;
+  left: var(--x);
+  top: var(--y);
+  background: radial-gradient(
+    circle,
+    rgba(13, 148, 104, 0.1) 0,
+    transparent 65%
+  );
+  animation: driftB 26s ease-in-out infinite;
+}
+
+.blob3 {
+  width: 40vw;
+  height: 40vw;
+  min-width: 14rem;
+  min-height: 14rem;
+  left: var(--x);
+  top: var(--y);
+  background: radial-gradient(
+    circle,
+    rgba(6, 95, 70, 0.08) 0,
+    transparent 65%
+  );
+  animation: driftC 30s ease-in-out infinite;
+}
+
+.blob4 {
+  width: 30vw;
+  height: 30vw;
+  min-width: 10rem;
+  min-height: 10rem;
+  left: var(--x);
+  top: var(--y);
+  background: radial-gradient(
+    circle,
+    rgba(245, 166, 35, 0.1) 0,
+    transparent 65%
+  );
+  animation: driftD 24s ease-in-out infinite reverse;
+}
+
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd766, rgba(245, 166, 35, 0.2));
+  opacity: 0;
+  animation: moteFloat linear infinite;
+}
+
+@keyframes beamSweep {
+  0%,
+  100% {
+    transform: translateX(-8%) rotate(-14deg);
+  }
+  50% {
+    transform: translateX(32%) rotate(-10deg);
+  }
+}
+
+@keyframes moteFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.7);
+  }
+  25% {
+    opacity: 0.45;
+  }
+  75% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(22px, -48px, 0) scale(1.2);
+  }
+}
+
+@keyframes driftA {
+  0%,
+  to {
+    transform: translate(0) scale(1);
+  }
+  33% {
+    transform: translate(8vw, 6vh) scale(1.15);
+  }
+  66% {
+    transform: translate(-5vw, 12vh) scale(0.95);
+  }
+}
+
+@keyframes driftB {
+  0%,
+  to {
+    transform: translate(0) scale(1.1);
+  }
+  50% {
+    transform: translate(-10vw, -8vh) scale(0.9);
+  }
+}
+
+@keyframes driftC {
+  0%,
+  to {
+    transform: translate(0) scale(0.95);
+  }
+  50% {
+    transform: translate(9vw, -9vh) scale(1.15);
+  }
+}
+
+@keyframes driftD {
+  0%,
+  to {
+    transform: translate(0) scale(1);
+  }
+  50% {
+    transform: translate(-7vw, 8vh) scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob2,
+  .blob3,
+  .blob4,
+  .blob,
+  .causticBeam,
+  .mote {
+    animation: none;
+  }
+}
