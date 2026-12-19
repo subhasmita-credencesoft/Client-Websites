@@ -2,12 +2,10 @@
 @use 'mixins' as *;
 
 .search {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(156px, 18vh, 200px);
+  position: relative;
+  flex: none;
   z-index: 20;
-  width: min(980px, calc(100% - clamp(40px, 19vw, 340px)));
+  width: var(--hero-content-width);
   margin: 0 auto;
   opacity: 0;
   transform: translateY(28px);
@@ -16,11 +14,6 @@
   &.ready {
     opacity: 1;
     transform: none;
-  }
-
-  @include tablet {
-    width: min(760px, calc(100% - 40px));
-    bottom: clamp(148px, 18vh, 188px);
   }
 
   @include mobile {
@@ -193,6 +186,9 @@
 .anchor {
   position: absolute;
   bottom: calc(100% + 12px);
+  max-height: clamp(260px, 100svh - 272px, 600px);
+  overflow-y: auto;
+  @include tablet { max-height: clamp(192px, 100svh - 388px, 600px); }
   left: 50%;
   z-index: 30;
   transform: translateX(-50%);

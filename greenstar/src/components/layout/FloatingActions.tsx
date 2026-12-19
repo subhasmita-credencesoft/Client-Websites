@@ -15,7 +15,10 @@ export function FloatingActions() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > window.innerHeight * 0.6);
+    const onScroll = () => {
+      const hero = document.querySelector('[data-home-hero]');
+      setShow(hero ? hero.getBoundingClientRect().bottom < window.innerHeight - 120 : window.scrollY > window.innerHeight * 0.6);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);

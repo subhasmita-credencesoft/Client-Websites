@@ -6,6 +6,7 @@ import { PROPERTIES } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
 import { AIRPORT_HERO_DIVE_CHAPTERS, AIRPORT_HERO_DIVE_IMAGES, HERO_DIVE_CHAPTERS, HERO_DIVE_IMAGES } from './heroDiveImages';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { SearchBar } from './SearchBar';
 import s from './EndlessDive.module.scss';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -21,8 +22,7 @@ function loadPhoto(source: string): Promise<HTMLImageElement> {
   });
 }
 
-export function EndlessDive({ onReady, trackRef }: {
-  onReady?: () => void;
+export function EndlessDive({ trackRef }: {
   trackRef: { current: HTMLElement | null };
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -31,19 +31,9 @@ export function EndlessDive({ onReady, trackRef }: {
   const images = isPremium ? HERO_DIVE_IMAGES : AIRPORT_HERO_DIVE_IMAGES;
   const chapters = isPremium ? HERO_DIVE_CHAPTERS : AIRPORT_HERO_DIVE_CHAPTERS;
   const reducedMotion = useReducedMotion();
-  const reducedRef = useRef(reducedMotion);
-  const onReadyRef = useRef(onReady);
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(0);
   const [hint, setHint] = useState(true);
-
-  useEffect(() => {
-    onReadyRef.current = onReady;
-  }, [onReady]);
-
-  useEffect(() => {
-    reducedRef.current = reducedMotion;
-  }, [reducedMotion]);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +46,6 @@ export function EndlessDive({ onReady, trackRef }: {
       if (cancelled || revealed) return;
       revealed = true;
       setReady(true);
-      onReadyRef.current?.();
     };
 
     // Loading controls the overlay only. Scroll position owns the active slide.
@@ -171,6 +160,8 @@ export function EndlessDive({ onReady, trackRef }: {
         <p className={s.chapter}>{chapter.label}</p>
         <h1>{lines.map((line) => <span key={line}>{line}</span>)}</h1>
       </div>
+
+      <SearchBar ready={ready} />
 
       <div className={`${s.ruler} ${ready ? s.visible : ''}`} aria-hidden="true">
         <span className={s.rulerLabel}>EXPLORE THE INN</span>
