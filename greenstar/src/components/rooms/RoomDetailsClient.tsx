@@ -163,7 +163,7 @@ export function RoomDetailsClient() {
       alt: image.description || `${heroTitle} photo ${i + 1}`,
       caption: image.description || `${heroTitle} - ${selectedProperty.name}`,
     })),
-    [galleryImages, heroTitle],
+    [galleryImages, heroTitle, selectedProperty.name],
   );
 
   return (

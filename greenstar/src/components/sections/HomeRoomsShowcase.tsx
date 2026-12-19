@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useBooking } from '@/context/BookingContext';
-import { bg, img, type AssetKey } from '@/data/assets';
+import { bg } from '@/data/assets';
 import { PROPERTIES, bookingEngineLink } from '@/data/site';
 import { addDaysKey, fmtShort, nightsBetween, todayKey } from '@/lib/dates';
 import { fetchHotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
@@ -20,7 +20,6 @@ interface ShowcaseFallback {
   tag: string;
   summary: string;
   guests: number;
-  image: AssetKey;
   amenities: string[];
 }
 
@@ -31,7 +30,6 @@ const FALLBACK_SHOWCASE: ShowcaseFallback[] = [
     tag: 'Airport Road · Essential Comfort',
     summary: 'Calm, air-conditioned rooms thoughtfully prepared for effortless overnight arrivals just minutes from the terminal.',
     guests: 3,
-    image: 'hotel1',
     amenities: ['Air Conditioning', 'Free Fast Wi-Fi', 'In-house Restaurant', 'Power Backup'],
   },
   {
@@ -40,7 +38,6 @@ const FALLBACK_SHOWCASE: ShowcaseFallback[] = [
     tag: 'Airport Road · Smart Value',
     summary: 'Warm, quiet interiors with reliable everyday comforts for solo travellers, couples, and short business stopovers.',
     guests: 2,
-    image: 'hotel2',
     amenities: ['Air Conditioning', 'Free Wi-Fi', 'Satellite TV', 'Free Parking'],
   },
   {
@@ -49,7 +46,6 @@ const FALLBACK_SHOWCASE: ShowcaseFallback[] = [
     tag: 'Airport Road · Signature Space',
     summary: 'Generous living space with dedicated seating lounge, ideal for families and extended Bhubaneswar stays.',
     guests: 3,
-    image: 'hotel3',
     amenities: ['Seating Lounge', 'Air Conditioning', 'Free Wi-Fi', 'Room Service'],
   },
   {
@@ -58,7 +54,6 @@ const FALLBACK_SHOWCASE: ShowcaseFallback[] = [
     tag: 'Airport Road · Refined Stay',
     summary: 'Balanced comfort and modern conveniences with 24-hour power backup and in-house dining access.',
     guests: 2,
-    image: 'hotel4',
     amenities: ['Air Conditioning', 'Free Wi-Fi', 'Coffee Machine', 'CCTV Security'],
   },
 ];
@@ -77,9 +72,6 @@ function toFallbackRooms(): HotelMateRoom[] {
     roomSize: null,
     smoking: false,
     inventory: null,
-    imageUrl: img(item.image, 1400),
-    imageDescription: item.name,
-    images: [{ url: img(item.image, 1400), description: item.name }],
     amenities: item.amenities,
     ratePlans: [],
     hourly: false,

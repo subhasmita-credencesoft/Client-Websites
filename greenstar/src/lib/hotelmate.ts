@@ -20,8 +20,6 @@ interface RawRoom {
   alias?: string | null; businessProductName?: string | null; badge?: string | null; summary?: string | null;
   highlights?: Array<string | { name?: string | null }> | null; featured?: boolean | null; dayTrip?: boolean | null; shared?: boolean | null;
   size?: string | number | null; smoking?: boolean | string | null;
-  imageUrl?: string | null;
-  imageList?: Array<{ url?: string | null; description?: string | null }> | null;
   roomFacilities?: Array<{ name?: string | null }> | null; amenities?: Array<string | { name?: string | null }> | null;
   ratesAndAvailabilityDtos?: RawNight[] | null;
 }
@@ -44,8 +42,7 @@ export interface HotelMateRatePlan {
 export interface HotelMateRoom {
   id: number; name: string; description: string; price: number | null; available: number | null; availabilityStatus: string | null;
   minimumOccupancy: number; maximumOccupancy: number | null; inventory: number | null; children: number | null;
-  roomSize: number | string | null; smoking: boolean | string | null; imageUrl: string | null; imageDescription: string;
-  images: Array<{ url: string; description: string }>; amenities: string[]; ratePlans: HotelMateRatePlan[]; hourly: boolean;
+  roomSize: number | string | null; smoking: boolean | string | null; amenities: string[]; ratePlans: HotelMateRatePlan[]; hourly: boolean;
   alias: string; businessProductName: string; badge: string; summary: string; highlights: string[]; featured: boolean;
   dayTrip: boolean; shared: boolean; extraChargePerPerson: number | null; minimumLengthOfStay: number | null; maximumLengthOfStay: number | null;
 }
@@ -61,14 +58,6 @@ function number(value: Value): number | null {
   return null;
 }
 
-function normalizeImageUrl(raw: string | null | undefined): string | null {
-  const trimmed = (raw ?? '').trim();
-  if (!trimmed) return null;
-  if (trimmed.startsWith('//')) return `https:${trimmed}`;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (trimmed.startsWith('/')) return trimmed;
-  return null;
-}
 
 function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
   const rates = (room.ratesAndAvailabilityDtos ?? [])
@@ -122,15 +111,6 @@ function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
   });
 
   const available = stayRates.map((rate) => number(rate.noOfAvailable)).filter((value): value is number => value !== null);
-  const listedImages = (room.imageList ?? [])
-    .map((image) => ({ url: normalizeImageUrl(image.url), description: plainText(image.description) }))
-    .filter((image): image is { url: string; description: string } => Boolean(image.url));
-  const fallbackPrimary = normalizeImageUrl(room.imageUrl);
-  const images = listedImages.length
-    ? listedImages
-    : fallbackPrimary
-      ? [{ url: fallbackPrimary, description: plainText(room.name) }]
-      : [];
   const amenities = [
     ...(room.roomFacilities ?? []).map((facility) => plainText(facility.name)),
     ...(room.amenities ?? []).map((amenity) => plainText(typeof amenity === 'string' ? amenity : amenity.name)),
@@ -153,9 +133,6 @@ function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
     roomSize: room.size ?? null,
     smoking: room.smoking ?? null,
     inventory: number(room.noOfRooms),
-    imageUrl: images[0]?.url ?? null,
-    imageDescription: images[0]?.description ?? '',
-    images,
     amenities: [...new Set(amenities)],
     ratePlans,
     hourly: /hourly/i.test(room.name ?? ''),

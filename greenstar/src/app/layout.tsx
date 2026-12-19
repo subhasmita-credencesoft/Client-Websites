@@ -30,13 +30,13 @@ export const metadata: Metadata = {
     description: 'Two comfortable Bhubaneswar hotels: one near the airport and one near SUM Hospital.',
     locale: 'en_IN',
     url: `${SITE.url}/`,
-    images: [{ url: '/images/propAirport.jpeg', alt: `${SITE.name}, Airport Road, Bhubaneswar` }],
+    images: [{ url: img('propAirport', 1200), alt: `${SITE.name}, Airport Road, Bhubaneswar` }],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${SITE.name}, Airport Road, Bhubaneswar`,
     description: 'Two comfortable Bhubaneswar hotels: one near the airport and one near SUM Hospital.',
-    images: ['/images/propAirport.jpeg'],
+    images: [img('propAirport', 1200)],
   },
   other: {
     'geo.region': 'IN-OR',

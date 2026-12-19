@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, useBooking } from '@/context/BookingContext';
-import { bg, img, type AssetKey } from '@/data/assets';
+import { bg } from '@/data/assets';
 import { PROPERTIES, SITE, bookingEngineLink, whatsappLink } from '@/data/site';
 import { addDaysKey, fmtShort, nightsBetween, todayKey } from '@/lib/dates';
 import { fetchHotelMateAvailability, type HotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
@@ -36,7 +36,6 @@ interface FallbackRoomSpec {
   hourly: boolean;
   summary: string;
   guests: number;
-  images: Array<{ key: AssetKey; desc: string }>;
   highlights: string[];
   amenities: string[];
 }
@@ -50,11 +49,6 @@ const FALLBACK_ROOMS: FallbackRoomSpec[] = [
     hourly: false,
     summary: 'Generous air-conditioned suite near Biju Patnaik International Airport with seating lounge, high-speed Wi-Fi and in-house dining access.',
     guests: 3,
-    images: [
-      { key: 'hotel3', desc: 'Suite Room bedroom and lounge' },
-      { key: 'airportPhoto3', desc: 'Suite seating area' },
-      { key: 'airportPhoto4', desc: 'Reception lounge' },
-    ],
     highlights: ['1 km from Airport', 'Seating area', 'Power backup'],
     amenities: ['Air conditioning', 'Free fast Wi-Fi', 'Satellite TV', 'In-house restaurant', 'Free car parking', 'Geyser'],
   },
@@ -66,11 +60,6 @@ const FALLBACK_ROOMS: FallbackRoomSpec[] = [
     hourly: false,
     summary: 'Well-appointed room tailored for business flyers and families seeking quiet rest minutes from the terminal.',
     guests: 2,
-    images: [
-      { key: 'hotel4', desc: 'Deluxe Room interior' },
-      { key: 'airportPhoto2', desc: 'Guest bedroom' },
-      { key: 'propAirport', desc: 'Property exterior' },
-    ],
     highlights: ['Couple friendly', '24/7 power backup', 'Card payment'],
     amenities: ['Air conditioning', 'Free fast Wi-Fi', 'Cable TV', 'Coffee machine', 'Free parking', 'CCTV security'],
   },
@@ -82,10 +71,6 @@ const FALLBACK_ROOMS: FallbackRoomSpec[] = [
     hourly: false,
     summary: 'Clean, comfortable air-conditioned accommodation with everything needed for an easy overnight Bhubaneswar stopover.',
     guests: 2,
-    images: [
-      { key: 'hotel1', desc: 'Classic Room' },
-      { key: 'hotel2', desc: 'Room interior' },
-    ],
     highlights: ['About 1 km from Airport', 'Hot water geyser', 'In-house kitchen'],
     amenities: ['Air conditioning', 'Free Wi-Fi', 'Satellite TV', 'Free parking', 'Power backup'],
   },
@@ -97,10 +82,6 @@ const FALLBACK_ROOMS: FallbackRoomSpec[] = [
     hourly: true,
     summary: 'Designed for short layovers, early morning arrivals, and daytime refreshes just about 1 km from Bhubaneswar Airport.',
     guests: 2,
-    images: [
-      { key: 'hotelHourly', desc: 'Hourly Transit room' },
-      { key: 'propAirport', desc: 'Airport Road entrance' },
-    ],
     highlights: ['Quick airport access', 'Day-use friendly', 'Fast check-in'],
     amenities: ['Air conditioning', 'Free Wi-Fi', 'Hot shower', 'In-house dining', 'Parking'],
   },
@@ -120,9 +101,6 @@ function buildFallbackRooms(): HotelMateRoom[] {
     roomSize: null,
     smoking: false,
     inventory: null,
-    imageUrl: img(item.images[0].key, 1200),
-    imageDescription: item.images[0].desc,
-    images: item.images.map((im) => ({ url: img(im.key, 1200), description: im.desc })),
     amenities: item.amenities,
     ratePlans: [],
     hourly: item.hourly,
@@ -142,6 +120,7 @@ function buildFallbackRooms(): HotelMateRoom[] {
 
 export function LiveRooms({ compact = false }: { compact?: boolean }) {
   const booking = useBooking();
+  const { setProperty } = booking;
   const reducedMotion = useReducedMotion();
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
@@ -213,11 +192,11 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     const requestedProperty = new URLSearchParams(window.location.search).get('property');
-    if (requestedProperty) booking.setProperty(requestedProperty);
-  }, [booking.setProperty]);
+    if (requestedProperty) setProperty(requestedProperty);
+  }, [setProperty]);
 
   const selectProperty = (slug: string) => {
-    booking.setProperty(slug);
+    setProperty(slug);
     const url = new URL(window.location.href);
     if (slug === PROPERTIES[0].slug) url.searchParams.delete('property');
     else url.searchParams.set('property', slug);

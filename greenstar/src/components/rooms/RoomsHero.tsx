@@ -21,7 +21,7 @@ const AIRPORT_SCENES: Scene[] = [
   { key: 'propAirport', label: 'Airport Road', area: '1 km from Airport', pos: '58%' },
   { key: 'hotel1', label: 'Classic Stay', area: 'Air-conditioned comfort', pos: '50%' },
   { key: 'hotel2', label: 'Saver Comfort', area: 'Quiet city rest', pos: '48%' },
-  { key: 'hotel3', label: 'Suite Living', area: 'Extra space to unwind', pos: '50%' },
+  { key: 'hotel3', label: 'Deluxe Twin', area: 'Two separate beds', pos: '50%' },
 ];
 
 const PREMIUM_SCENES: Scene[] = [

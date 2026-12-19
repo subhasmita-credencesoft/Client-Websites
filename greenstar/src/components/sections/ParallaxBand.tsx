@@ -1,3 +1,6 @@
+'use client';
+
+import { useBooking } from '@/context/BookingContext';
 import { bg, type AssetKey } from '@/data/assets';
 import { Parallax } from '@/components/ui/Parallax';
 import { Reveal } from '@/components/ui/Reveal';
@@ -14,10 +17,15 @@ interface Props {
 
 /** Full-bleed photo that drifts slower than the page, with one big line over it. */
 export function ParallaxBand({ image = 'slide1', width = 2400, position = '60%', eyebrow, quote, note }: Props) {
+  const premium = useBooking().propertySlug === 'the-greenstar-inn-premium';
+  const premiumImages: Partial<Record<AssetKey, AssetKey>> = {
+    slide1: 'premiumRoom01', slide2: 'balcony:0', slide3: 'premiumHall', hotel3: 'suite:1',
+  };
+  const cover = premium ? premiumImages[image] ?? image : image;
   return (
     <section className={s.band}>
       <Parallax speed={0.28} className={s.bg}>
-        <div className={s.photo} style={{ backgroundImage: bg(image, width), backgroundPosition: `center ${position}` }} />
+        <div className={s.photo} style={{ backgroundImage: bg(cover, width), backgroundPosition: `center ${position}` }} />
       </Parallax>
       <div className={s.shade} aria-hidden="true" />
       <Reveal className={s.copy}>

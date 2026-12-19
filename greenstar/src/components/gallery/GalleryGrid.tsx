@@ -46,7 +46,7 @@ export function GalleryGrid({ items = GALLERY, filterable = false }: Props) {
         {visible.map((item, i) => (
           <Reveal key={`${item.key}-${filter}`} delay={(i % 4) * 70} className={cx(s.cell, s[item.size])}>
             <button type="button" className={s.tile} onClick={() => setOpen(i)} aria-label={`Open photo: ${item.label}`}>
-              <span className={s.photo} style={{ backgroundImage: `url("${img(item.key, item.thumbW)}")` }} />
+              <img className={s.photo} src={img(item.key, item.thumbW)} loading="lazy" decoding="async" alt="" />
               <span className={s.shade} />
               <span className={s.caption}>
                 <strong>{item.label}</strong>
