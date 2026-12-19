@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, useBooking } from '@/context/BookingContext';
+import { MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, readBookingParams, useBooking } from '@/context/BookingContext';
 import { img } from '@/data/assets';
 import { bookingEngineLink, PROPERTIES } from '@/data/site';
 import { addDaysKey, todayKey } from '@/lib/dates';
@@ -16,12 +16,6 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import s from './RoomDetailsClient.module.scss';
 
 interface Search { fromDate: string; toDate: string; noOfRooms: number; noOfPersons: number }
-
-function validDate(value: string | null): value is string {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
-}
 
 function dateLabel(date: string) {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -53,19 +47,14 @@ export function RoomDetailsClient() {
     setProperty(requestedProperty);
     const parsedId = Number(params.get('id'));
     setRoomId(Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null);
-    const fromDate = validDate(params.get('fromDate')) ? params.get('fromDate')! : fallback.checkIn ?? todayKey();
-    const requestedTo = validDate(params.get('toDate')) ? params.get('toDate')! : fallback.checkOut ?? addDaysKey(fromDate, 1);
-    const toDate = requestedTo > fromDate ? requestedTo : addDaysKey(fromDate, 1);
-    const noOfRooms = Math.max(1, Math.min(MAX_ROOMS, Number(params.get('noOfRooms')) || fallback.roomCount));
-    const noOfPersons = Math.max(1, Math.min(MAX_ADULTS + MAX_CHILDREN, Number(params.get('noOfPersons')) || fallback.guests));
-    const next = { fromDate, toDate, noOfRooms, noOfPersons };
-    setSearch(next);
+    const { fromDate, toDate, noOfRooms, noOfPersons, adults, kids } = readBookingParams(params, fallback);
+    setSearch({ fromDate, toDate, noOfRooms, noOfPersons });
     setGuestsDraft(String(noOfPersons));
     setRoomsDraft(String(noOfRooms));
     setDates(fromDate, toDate);
     setRoomCount(noOfRooms);
-    setAdults(Math.min(noOfPersons, MAX_ADULTS));
-    setChildren(Math.min(MAX_CHILDREN, Math.max(0, noOfPersons - MAX_ADULTS)));
+    setAdults(adults);
+    setChildren(kids);
   }, [setDates, setRoomCount, setAdults, setChildren, setProperty]);
 
   useEffect(() => {
@@ -108,17 +97,18 @@ export function RoomDetailsClient() {
   }, [reducedMotion, galleryImages.length, lightboxIndex]);
 
   const updateSearch = useCallback((patch: Partial<Search>) => {
-    setSearch((current) => {
-      if (!current) return current;
-      const next = { ...current, ...patch };
-      if (next.toDate <= next.fromDate) next.toDate = addDaysKey(next.fromDate, 1);
-      setDates(next.fromDate, next.toDate);
-      setRoomCount(next.noOfRooms);
-      setAdults(Math.min(next.noOfPersons, MAX_ADULTS));
-      setChildren(Math.min(MAX_CHILDREN, Math.max(0, next.noOfPersons - MAX_ADULTS)));
-      return next;
-    });
-  }, [setDates, setRoomCount, setAdults, setChildren]);
+    if (!search) return;
+    const next = { ...search, ...patch };
+    if (next.toDate <= next.fromDate) next.toDate = addDaysKey(next.fromDate, 1);
+    setSearch(next);
+    setDates(next.fromDate, next.toDate);
+    setRoomCount(next.noOfRooms);
+    if (next.noOfPersons !== search.noOfPersons) {
+      const adults = Math.max(1, Math.min(MAX_ADULTS, next.noOfPersons - booking.children));
+      setAdults(adults);
+      setChildren(next.noOfPersons - adults);
+    }
+  }, [search, booking.children, setDates, setRoomCount, setAdults, setChildren]);
 
   const switchRoom = (nextId: number) => {
     setRoomId(nextId);
@@ -135,6 +125,8 @@ export function RoomDetailsClient() {
         toDate: search.toDate,
         noOfRooms: String(search.noOfRooms),
         noOfPersons: String(search.noOfPersons),
+        noOfAdults: String(booking.adults),
+        noOfChildren: String(booking.children),
       });
       window.history.replaceState(null, '', `/room/?${q.toString()}`);
     }

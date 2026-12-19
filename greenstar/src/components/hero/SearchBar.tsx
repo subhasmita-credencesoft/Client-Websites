@@ -16,7 +16,7 @@ type PopoverId = 'property' | 'calendar' | 'guests' | null;
 
 export function SearchBar({ ready }: { ready: boolean }) {
   const booking = useBooking();
-  const { checkIn, checkOut, setDates } = booking;
+  const { effectiveIn: checkIn, effectiveOut: checkOut, setDates } = booking;
   const [open, setOpen] = useState<PopoverId>(null);
   const [activeField, setActiveField] = useState<FieldId>('in');
   const rootRef = useRef<HTMLDivElement>(null);
@@ -26,8 +26,7 @@ export function SearchBar({ ready }: { ready: boolean }) {
   useClickOutside(rootRef, close, open !== null);
 
   const pickDate = (key: string) => {
-    // first click → check-in, second click → check-out
-    if (!checkIn || (checkIn && checkOut) || key <= checkIn) {
+    if (activeField === 'in' || key <= checkIn) {
       setDates(key, null);
       setActiveField('out');
       return;
@@ -88,7 +87,7 @@ export function SearchBar({ ready }: { ready: boolean }) {
           <CalendarIcon size={16} />
           <span className={s.text}>
             <span className={s.label}>Check in</span>
-            <span className={s.sub}>{checkIn ? fmtShort(checkIn) : 'Add date'}</span>
+            <span className={s.sub}>{ready ? fmtShort(checkIn) : 'Today'}</span>
           </span>
         </button>
 
@@ -105,7 +104,7 @@ export function SearchBar({ ready }: { ready: boolean }) {
           <CalendarIcon size={16} />
           <span className={s.text}>
             <span className={s.label}>Check out</span>
-            <span className={s.sub}>{checkOut ? fmtShort(checkOut) : 'Add date'}</span>
+            <span className={s.sub}>{ready ? fmtShort(checkOut) : 'Tomorrow'}</span>
           </span>
         </button>
 
@@ -164,7 +163,7 @@ export function SearchBar({ ready }: { ready: boolean }) {
 
       {open === 'calendar' && (
         <div className={s.anchor}>
-          <Calendar checkIn={checkIn} checkOut={checkOut} onPick={pickDate} />
+          <Calendar choosingEnd={activeField === 'out'} checkIn={checkIn} checkOut={checkOut} onPick={pickDate} />
         </div>
       )}
 

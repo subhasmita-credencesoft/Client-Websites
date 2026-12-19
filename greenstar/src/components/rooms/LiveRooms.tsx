@@ -409,6 +409,8 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                 toDate,
                 noOfRooms: String(booking.roomCount),
                 noOfPersons: String(booking.guests),
+                noOfAdults: String(booking.adults),
+                noOfChildren: String(booking.children),
               });
               detailQuery.set('property', selectedProperty.slug);
               const detailsUrl = usingFallback ? bookUrl : `/room/?${detailQuery.toString()}`;

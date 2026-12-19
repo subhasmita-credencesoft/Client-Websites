@@ -14,6 +14,33 @@ function validDateKey(value: string | null): value is string {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+export function readBookingParams(params: URLSearchParams, fallback: {
+  checkIn: string | null; checkOut: string | null; roomCount: number; adults: number; children: number;
+}) {
+  const count = (key: string, alias: string, min: number, max: number) => {
+    const raw = params.get(key) ?? params.get(alias);
+    if (!raw || !/^\d+$/.test(raw)) return undefined;
+    const n = Number(raw);
+    return Number.isSafeInteger(n) && n >= min ? Math.min(n, max) : undefined;
+  };
+  const today = todayKey();
+  const parts = ['checkinYear', 'checkinMonth', 'checkinDay'].map(key => params.get(key)?.padStart(2, '0'));
+  const start = params.get('fromDate') ?? (parts.every(Boolean) ? parts.join('-') : null);
+  const fromDate = validDateKey(start) && start >= today ? start : fallback.checkIn ?? today;
+  const end = params.get('toDate');
+  const nights = count('nights', 'nights', 1, 3650);
+  const toDate = validDateKey(end) && end > fromDate ? end
+    : !start && !nights && fallback.checkOut && fallback.checkOut > fromDate
+      ? fallback.checkOut : addDaysKey(fromDate, nights ?? 1);
+  const total = count('noOfPersons', 'numGuests', 1, MAX_ADULTS + MAX_CHILDREN);
+  const children = count('noOfChildren', 'Children', 0, MAX_CHILDREN);
+  const adults = count('noOfAdults', 'numAdults', 1, MAX_ADULTS)
+    ?? (total ? Math.min(MAX_ADULTS, Math.max(1, total - (children ?? 0))) : fallback.adults);
+  const kids = children ?? (total ? Math.min(MAX_CHILDREN, Math.max(0, total - adults)) : fallback.children);
+  const noOfRooms = count('noOfRooms', 'numRooms', 1, MAX_ROOMS) ?? fallback.roomCount;
+  return { fromDate, toDate, noOfRooms, noOfPersons: adults + kids, adults, kids };
+}
+
 interface BookingApi {
   propertySlug: string;
   /** raw selection from the search bar (null = not chosen yet) */
@@ -54,24 +81,16 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
       : saved;
     if (initial && PROPERTIES.some((property) => property.slug === initial)) setPropertySlug(initial);
 
-    const fromDate = params.get('fromDate');
-    const toDate = params.get('toDate');
-    if (validDateKey(fromDate) && validDateKey(toDate) && toDate > fromDate) {
-      setCheckIn(fromDate);
-      setCheckOut(toDate);
+    const initialSearch = readBookingParams(params, {
+      checkIn: null, checkOut: null, adults: 2, children: 0, roomCount: 1,
+    });
+    if (params.has('fromDate') || params.has('checkinYear') || params.has('toDate') || params.has('nights')) {
+      setCheckIn(initialSearch.fromDate);
+      setCheckOut(initialSearch.toDate);
     }
-
-    const requestedRooms = Number(params.get('noOfRooms'));
-    if (Number.isInteger(requestedRooms) && requestedRooms >= 1) {
-      setRoomCountState(Math.min(MAX_ROOMS, requestedRooms));
-    }
-
-    const requestedPersons = Number(params.get('noOfPersons'));
-    if (Number.isInteger(requestedPersons) && requestedPersons >= 1) {
-      const total = Math.min(MAX_ADULTS + MAX_CHILDREN, requestedPersons);
-      setAdultsState(Math.min(MAX_ADULTS, total));
-      setKids(Math.max(0, total - MAX_ADULTS));
-    }
+    setRoomCountState(initialSearch.noOfRooms);
+    setAdultsState(initialSearch.adults);
+    setKids(initialSearch.kids);
   }, []);
 
   const setDates = useCallback((i: string | null, o: string | null) => {

@@ -9,13 +9,14 @@ import s from './Calendar.module.scss';
 interface Props {
   checkIn: string | null;
   checkOut: string | null;
+  choosingEnd: boolean;
   onPick: (key: string) => void;
 }
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
 /** Single-month range picker, Monday first. */
-export function Calendar({ checkIn, checkOut, onPick }: Props) {
+export function Calendar({ checkIn, checkOut, choosingEnd, onPick }: Props) {
   const today = useMemo(() => todayKey(), []);
   const initial = useMemo(() => (checkIn ? fromKey(checkIn) : new Date()), [checkIn]);
   const [view, setView] = useState({ y: initial.getFullYear(), m: initial.getMonth() });
@@ -24,7 +25,6 @@ export function Calendar({ checkIn, checkOut, onPick }: Props) {
   const atCurrentMonth = view.y * 12 + view.m <= now.getFullYear() * 12 + now.getMonth();
 
   // while choosing check-out, everything on/before check-in is disabled
-  const choosingEnd = Boolean(checkIn && !checkOut);
   const minKey = choosingEnd && checkIn ? addDaysKey(checkIn, 1) : today;
 
   const shift = (delta: number) =>

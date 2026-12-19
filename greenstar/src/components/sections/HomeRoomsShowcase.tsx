@@ -226,6 +226,8 @@ export function HomeRoomsShowcase() {
                 toDate,
                 noOfRooms: String(booking.roomCount),
                 noOfPersons: String(booking.guests),
+                noOfAdults: String(booking.adults),
+                noOfChildren: String(booking.children),
               });
               const detailsUrl = usingFallback ? `/rooms/?property=${selectedProperty.slug}` : `/room/?${detailQuery.toString()}`;
 
