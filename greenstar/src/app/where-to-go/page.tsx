@@ -1,15 +1,15 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ExploreSection } from '@/components/sections/ExploreSection';
 import { ParallaxBand } from '@/components/sections/ParallaxBand';
 import { LocationSection } from '@/components/sections/LocationSection';
 import { CtaBand } from '@/components/sections/CtaBand';
 
-export const metadata: Metadata = {
-  title: 'Where to go',
-  description: 'Khandagiri Caves, Lingaraj Temple, Dhauli, Nandankanan, Wonderla, Puri and Konark, all within reach of The Greenstar Inn, Bhubaneswar.',
-  alternates: { canonical: '/where-to-go/' },
-};
+export const metadata = pageMetadata(
+  '/where-to-go/',
+  'Places to visit',
+  'Khandagiri Caves, Lingaraj Temple, Dhauli, Nandankanan, Wonderla, Puri and Konark, all within reach of The Greenstar Inn, Bhubaneswar.',
+);
 
 export default function WhereToGoPage() {
   return (

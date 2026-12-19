@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { AboutStory } from '@/components/sections/AboutStory';
 import { ParallaxBand } from '@/components/sections/ParallaxBand';
@@ -6,11 +6,11 @@ import { Highlights } from '@/components/sections/Highlights';
 import { GuestFeedback } from '@/components/sections/GuestFeedback';
 import { CtaBand } from '@/components/sections/CtaBand';
 
-export const metadata: Metadata = {
-  title: 'About',
-  description: 'About The Greenstar Inn, two budget-friendly hotels in Bhubaneswar, by the airport and near SUM Hospital.',
-  alternates: { canonical: '/about/' },
-};
+export const metadata = pageMetadata(
+  '/about/',
+  'About our hotels',
+  'About The Greenstar Inn, two budget-friendly hotels in Bhubaneswar, by the airport and near SUM Hospital.',
+);
 
 export default function AboutPage() {
   return (

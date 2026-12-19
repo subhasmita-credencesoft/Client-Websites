@@ -19,5 +19,5 @@ export const FAQS: Faq[] = [
   { q: 'Do you accept foreign guests?', a: 'The Greenstar Inn near the airport is listed for Indian nationals only. Please contact The Greenstar Inn Premium directly about its guest requirements.' },
   { q: 'What are the check-in and check-out times?', a: 'Both hotels check in from 12:00 PM. Check-out is 11:00 AM at The Greenstar Inn near the airport and 10:00 AM at The Greenstar Inn Premium.' },
   { q: 'How do I book?', a: `Select your hotel and use Book Now to open its direct booking engine, or call The Greenstar Inn near the airport at ${SITE.phone} or The Greenstar Inn Premium at ${PROPERTIES[1].phone}. For corporate bookings call ${SITE.phone2}.` },
-  { q: 'What is your cancellation policy?', a: 'Please read the Refunds & Cancellation Policy on the hotel website and confirm the terms with the front desk when you book.' },
+  { q: 'What is your cancellation policy?', a: 'Check the cancellation and refund terms for your selected rate before booking. Contact the hotel directly if you need to change a reservation.' },
 ];

@@ -1,14 +1,14 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { HowToReach } from '@/components/sections/HowToReach';
 import { LocationSection } from '@/components/sections/LocationSection';
 import { CtaBand } from '@/components/sections/CtaBand';
 
-export const metadata: Metadata = {
-  title: 'How to reach',
-  description: 'Reach The Greenstar Inn, Bhubaneswar by rail, air or road. By the airport and near SUM Hospital.',
-  alternates: { canonical: '/how-to-reach/' },
-};
+export const metadata = pageMetadata(
+  '/how-to-reach/',
+  'Directions to both hotels',
+  'Reach The Greenstar Inn, Bhubaneswar by rail, air or road. By the airport and near SUM Hospital.',
+);
 
 export default function HowToReachPage() {
   return (

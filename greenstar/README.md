@@ -9,9 +9,9 @@ npm install
 npm run dev
 ```
 
-For Netlify, deploy this repository with the included `netlify.toml`; it runs `npm run build` and publishes `out/`.
-
 For Hostinger File Manager / `public_html`, run `npm run build` and upload the **contents of `out/`** directly into `public_html` (including `.htaccess`). Do not upload the `out/` directory itself as a nested folder.
+
+Run `npm run check:hostinger` after building. The export targets https://www.thegreenstarinn.com. Keep both the apex and www domain connected to the same Hostinger site with HTTPS enabled. The sitemap, robots.txt and llms.txt are generated at build time. Update the shared property details in `src/data/site.ts` and guest answers in `src/data/faq.ts`.
 
 For Node.js hosting, use `npm run build:server` followed by `npm start`. Type check: `npm run typecheck`.
 

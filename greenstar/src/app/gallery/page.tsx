@@ -1,14 +1,14 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { GalleryGrid } from '@/components/gallery/GalleryGrid';
 import { CtaBand } from '@/components/sections/CtaBand';
 import s from './gallery.module.scss';
 
-export const metadata: Metadata = {
-  title: 'Gallery',
-  description: 'Photos of rooms, views and details at The Greenstar Inn, Bhubaneswar.',
-  alternates: { canonical: '/gallery/' },
-};
+export const metadata = pageMetadata(
+  '/gallery/',
+  'Hotel and room photos',
+  'Photos of rooms, views and details at The Greenstar Inn, Bhubaneswar.',
+);
 
 export default function GalleryPage() {
   return (

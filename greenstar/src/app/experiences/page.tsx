@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ExperienceRows } from '@/components/sections/ExperienceRows';
 import { ParallaxBand } from '@/components/sections/ParallaxBand';
@@ -6,11 +6,11 @@ import { StorySection } from '@/components/sections/StorySection';
 import { PackagesSection } from '@/components/sections/PackagesSection';
 import { CtaBand } from '@/components/sections/CtaBand';
 
-export const metadata: Metadata = {
-  title: 'Experiences',
-  description: 'Caves, temples, Wonderla, Puri, Konark and dinner at Sky Lantern: things to do from The Greenstar Inn, Bhubaneswar.',
-  alternates: { canonical: '/experiences/' },
-};
+export const metadata = pageMetadata(
+  '/experiences/',
+  'Local experiences',
+  'Caves, temples, Wonderla, Puri, Konark and dinner at Sky Lantern: things to do from The Greenstar Inn, Bhubaneswar.',
+);
 
 export default function ExperiencesPage() {
   return (

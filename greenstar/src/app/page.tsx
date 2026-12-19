@@ -12,6 +12,8 @@ import { FaqSection } from '@/components/sections/FaqSection';
 import { LocationSection } from '@/components/sections/LocationSection';
 import { CtaBand } from '@/components/sections/CtaBand';
 
+export const metadata = { alternates: { canonical: '/' } };
+
 export default function HomePage() {
   return (
     <>

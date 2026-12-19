@@ -1,15 +1,15 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import { RoomsHero } from '@/components/rooms/RoomsHero';
 import { LiveRooms } from '@/components/rooms/LiveRooms';
 import { ParallaxBand } from '@/components/sections/ParallaxBand';
 import { FacilitiesGrid } from '@/components/sections/FacilitiesGrid';
 import { CtaBand } from '@/components/sections/CtaBand';
 
-export const metadata: Metadata = {
-  title: 'Rooms',
-  description: 'Switch between The Greenstar Inn near Bhubaneswar Airport and The Greenstar Inn Premium near SUM Hospital. View live room types, facilities, rates and availability for either hotel.',
-  alternates: { canonical: '/rooms/' },
-};
+export const metadata = pageMetadata(
+  '/rooms/',
+  'Rooms and live rates',
+  'Compare rooms near Bhubaneswar Airport and SUM Hospital. Select dates and guests to see live availability and rates at both Greenstar hotels.',
+);
 
 export default function RoomsPage() {
   return (

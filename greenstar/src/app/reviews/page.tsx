@@ -1,14 +1,14 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PlatformRatings } from '@/components/sections/PlatformRatings';
 import { GuestFeedback } from '@/components/sections/GuestFeedback';
 import { CtaBand } from '@/components/sections/CtaBand';
 
-export const metadata: Metadata = {
-  title: 'Reviews',
-  description: 'Guest ratings for The Greenstar Inn and The Greenstar Inn Premium, Bhubaneswar, from Google, MakeMyTrip, Agoda, Booking.com, Goibibo and Tripadvisor.',
-  alternates: { canonical: '/reviews/' },
-};
+export const metadata = pageMetadata(
+  '/reviews/',
+  'Guest reviews',
+  'Guest ratings for The Greenstar Inn and The Greenstar Inn Premium, Bhubaneswar, from Google, MakeMyTrip, Agoda, Booking.com, Goibibo and Tripadvisor.',
+);
 
 export default function ReviewsPage() {
   return (

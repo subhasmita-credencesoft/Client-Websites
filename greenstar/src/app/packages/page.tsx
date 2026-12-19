@@ -1,14 +1,14 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/pageMetadata';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PackagesSection } from '@/components/sections/PackagesSection';
 import { FaqSection } from '@/components/sections/FaqSection';
 import { CtaBand } from '@/components/sections/CtaBand';
 
-export const metadata: Metadata = {
-  title: 'Packages',
-  description: 'Business, family, long-stay and group stays at The Greenstar Inn, Bhubaneswar. Ask the front desk for current rates.',
-  alternates: { canonical: '/packages/' },
-};
+export const metadata = pageMetadata(
+  '/packages/',
+  'Stay packages',
+  'Business, family, long-stay and group stays at The Greenstar Inn, Bhubaneswar. Ask the front desk for current rates.',
+);
 
 export default function PackagesPage() {
   return (

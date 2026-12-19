@@ -15,9 +15,6 @@ import { INTRO_KEY } from '@/lib/intro';
 export const metadata: Metadata = {
   icons: { icon: { url: '/icon.avif', type: 'image/avif' } },
   metadataBase: new URL(SITE.url),
-  alternates: {
-    canonical: '/',
-  },
   title: {
     default: `${SITE.name}, Bhubaneswar | Airport & SUM Hospital hotels`,
     template: `%s | ${SITE.name}, Bhubaneswar`,
@@ -27,17 +24,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: SITE.name,
-    title: `${SITE.name}, Airport Road, Bhubaneswar`,
+    title: `${SITE.name}, Bhubaneswar | Airport & SUM Hospital hotels`,
     description: 'Two comfortable Bhubaneswar hotels: one near the airport and one near SUM Hospital.',
     locale: 'en_IN',
     url: `${SITE.url}/`,
-    images: [{ url: img('propAirport', 1200), alt: `${SITE.name}, Airport Road, Bhubaneswar` }],
+    images: [{ url: img('airportFront:2', 1200), alt: `${SITE.name}, Airport Road, Bhubaneswar` }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE.name}, Airport Road, Bhubaneswar`,
+    title: `${SITE.name}, Bhubaneswar | Airport & SUM Hospital hotels`,
     description: 'Two comfortable Bhubaneswar hotels: one near the airport and one near SUM Hospital.',
-    images: [img('propAirport', 1200)],
+    images: [img('airportFront:2', 1200)],
   },
   other: {
     'geo.region': 'IN-OR',
@@ -51,10 +48,12 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const GOOGLE_RATINGS: Record<string, { ratingValue: number; reviewCount: number }> = {
-  'the-greenstar-inn': { ratingValue: 3.7, reviewCount: 1555 },
-  'the-greenstar-inn-premium': { ratingValue: 4.6, reviewCount: 1114 },
-};
+function hotelTime(value: string) {
+  const [clock, period] = value.split(' ');
+  const [hour, minute] = clock.split(':');
+  const hours = Number(hour) % 12 + (period === 'PM' ? 12 : 0);
+  return String(hours).padStart(2, '0') + ':' + minute + ':00+05:30';
+}
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -84,12 +83,14 @@ const structuredData = {
       '@type': 'Hotel',
       '@id': `${SITE.url}/#${p.slug}`,
       name: p.name,
-      description: SITE.description,
+      description: p.about,
+      checkinTime: hotelTime(p.checkIn),
+      checkoutTime: hotelTime(p.checkOut),
       telephone: p.phone,
       email: p.email,
-      url: `${SITE.url}/`,
+      url: `${SITE.url}/rooms/?property=${p.slug}`,
       logo: `${SITE.url}${img('logo', 207)}`,
-      image: `${SITE.url}${img(index === 0 ? 'propAirport' : 'propPremium', 1200)}`,
+      image: `${SITE.url}${img(index === 0 ? 'airportFront:2' : 'propPremium', 1200)}`,
       parentOrganization: { '@id': `${SITE.url}/#organization` },
       areaServed: { '@type': 'City', name: 'Bhubaneswar' },
       address: {
@@ -105,25 +106,18 @@ const structuredData = {
         name,
         value: true,
       })),
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: GOOGLE_RATINGS[p.slug].ratingValue,
-        bestRating: 5,
-        ratingCount: GOOGLE_RATINGS[p.slug].reviewCount,
-      },
       potentialAction: {
         '@type': 'ReserveAction',
         target: p.bookingEngineUrl,
       },
       hasMap: p.mapsUrl,
-      sameAs: [SITE.social.facebook, SITE.social.instagram],
     })),
   ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <head>
         {/* returning visitors in the same session skip the loading curtain without a flash */}
         <script

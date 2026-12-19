@@ -71,7 +71,7 @@ export const SITE = {
   tagline: 'Budget-friendly comfort in Bhubaneswar, by the airport and near SUM Hospital',
   description:
     'The Greenstar Inn offers two comfortable Bhubaneswar stays: near Biju Patnaik International Airport and near SUM Hospital, with air-conditioned rooms, Wi-Fi and restaurant service.',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.thegreenstarinn.com',
+  url: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.thegreenstarinn.com').origin,
   bookingEngineUrl: PROPERTIES[0].bookingEngineUrl,
   // booking line (also the WhatsApp number)
   phone: '+91 95830 58480',
