@@ -44,6 +44,7 @@ export function Navbar() {
 
   return (
     <>
+      <div id="page-top" aria-hidden="true" />
       <header className={cx(s.nav, solid && s.solid, menuOpen && s.open)}>
         <div className={s.left}>
           <Link href="/" className={s.logo} aria-label={`${SITE.name} – home`}>

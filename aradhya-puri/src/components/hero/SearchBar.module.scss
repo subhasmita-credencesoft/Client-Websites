@@ -2,7 +2,7 @@
 
 .search {
   position: absolute;
-  inset: auto 0 calc(20vh + 2px);
+  inset: auto 0 var(--search-offset);
   z-index: 20;
   width: min(935px, calc(100% - 40px));
   margin: 0 auto;
@@ -88,6 +88,7 @@
   position: absolute;
   z-index: 1;
   border-radius: 18px;
+  max-width: 100%;
   max-height: calc(100dvh - 94px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -96,10 +97,9 @@
   box-shadow: $shadow-pop;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 820px) {
   .search {
-    width: min(520px, calc(100% - 28px));
-    bottom: 16vh;
+    width: min(540px, calc(100% - 2 * var(--gutter)));
   }
 
   .bar {
@@ -130,16 +130,14 @@
     flex: 1;
   }
 
+  .guests .value { white-space: normal; text-align: right; }
   .guests .label { margin: 0; }
   .send { min-height: 48px; margin-top: 4px; }
 }
 
 @media (max-width: 370px) {
-  .field { padding: 0 6px; gap: 6px; }
+  .field { padding: 0 4px; gap: 4px; }
+  .field:not(.guests) svg { display: none; }
   .value { font-size: 14px; }
   .label { font-size: 12px; }
-}
-
-@media (max-height: 670px) {
-  .search { bottom: 120px; }
 }

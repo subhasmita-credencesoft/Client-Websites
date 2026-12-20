@@ -29,7 +29,7 @@
   left: var(--left);
   top: var(--top);
   z-index: 3;
-  font-size: var(--size);
+  font-size: min(var(--size), 7.25vw, 158px);
   font-weight: 700;
   line-height: var(--lh, 0.9);
   letter-spacing: -0.01em;
@@ -41,8 +41,8 @@
   @include mobile {
     left: 6vw;
     top: calc(74px + 5vh);
-    max-width: 80vw;
-    font-size: 13.5vw;
+    max-width: 65vw;
+    font-size: 11vw;
     line-height: 0.95;
     white-space: normal;
   }

@@ -33,17 +33,17 @@ export function SearchBar({ ready }: { ready: boolean }) {
 
     const position = () => {
       const rect = bar.getBoundingClientRect();
-      const trigger = bar.querySelector(active === 'guests' ? '[aria-expanded="true"]' : 'button')?.getBoundingClientRect();
+      const trigger = bar.querySelector('[aria-expanded="true"]')?.getBoundingClientRect();
       if (!trigger || rect.bottom < 74 || rect.top > window.innerHeight) return close();
       const gap = 10;
-      const top = 74 + gap;
+      const top = (window.innerWidth <= 640 ? 64 : 74) + gap;
       const bottom = window.innerHeight - gap;
       const height = popup.offsetHeight;
       const above = rect.top - height - gap;
       const below = rect.bottom + gap;
       const y = above >= top ? above : below + height <= bottom ? below : (top + bottom - height) / 2;
       const centre = rect.width < 700 ? rect.left + rect.width / 2 : trigger.left + trigger.width / 2;
-      const x = Math.max(gap, Math.min(centre - popup.offsetWidth / 2, window.innerWidth - popup.offsetWidth - gap));
+      const x = Math.max(gap, Math.min(centre - popup.offsetWidth / 2, document.documentElement.clientWidth - popup.offsetWidth - gap));
       popup.style.left = Math.round(x - rect.left) + 'px';
       popup.style.top = Math.round(y - rect.top) + 'px';
     };

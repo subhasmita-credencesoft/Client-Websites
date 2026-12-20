@@ -11,10 +11,29 @@ export function FloatingActions() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > window.innerHeight * 0.6);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const footer = document.querySelector('footer');
+    const update = () => {
+      const height = window.innerHeight;
+      const pastHero = window.scrollY > height * 0.6;
+      const covered = pastHero && Array.from(document.querySelectorAll('main form, [data-booking-card]')).some(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.top < height && rect.bottom > height - 150 &&
+          rect.right > document.documentElement.clientWidth - (window.innerWidth <= 1000 ? 76 : 188);
+      });
+      const atFooter = footer && footer.getBoundingClientRect().top <= height;
+      setShow(pastHero && !covered && !atFooter);
+    };
+    const observer = new ResizeObserver(update);
+    const main = document.querySelector('main');
+    if (main) observer.observe(main);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
   return (
@@ -29,6 +48,7 @@ export function FloatingActions() {
       </button>
       <a
         className={s.chat}
+        aria-label="Chat with us on WhatsApp"
         href={whatsappLink(`Hello ${SITE.name}, I would like to know more about rooms and rates.`)}
         target="_blank"
         rel="noopener noreferrer"

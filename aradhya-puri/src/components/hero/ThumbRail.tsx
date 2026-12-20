@@ -18,13 +18,14 @@ interface Props {
 
 /** Round destination thumbnails on concentric rings, with connector + caption. */
 export function ThumbRail({ active, w, heroH, ready, captionOn, onSelect }: Props) {
-  const activeSize = clamp(w * 0.113, 96, 190);
-  const inactiveSize = clamp(w * 0.054, 46, 92);
-  const gap = Math.max(8, w * 0.009);
-  const centerX = w * 0.855;
+  // Reserve space for the booking panel on short landscape screens.
+  const activeSize = Math.min(clamp(w * 0.113, 76, 190), heroH * 0.19);
+  const inactiveSize = Math.min(clamp(w * 0.054, 44, 92), heroH * 0.09);
+  const gap = clamp(w * 0.009, 12, 22);
+  const centerX = w * (w <= 640 ? 0.82 : 0.855);
 
   // vertical column: the lit thumbnail swells in place, the others shrink
-  let y = 74 + heroH * 0.085;
+  let y = 74 + (heroH < 580 ? 20 : heroH * 0.085);
   const items = HERO_THUMBS.map((thumb) => {
     const isActive = thumb.slide === active;
     const size = isActive ? activeSize : inactiveSize;

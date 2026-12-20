@@ -3,7 +3,7 @@
 
 .track {
   position: relative;
-  margin-top: clamp(40px, 6vw, 90px);
+  margin-top: var(--section-gap);
 }
 
 .stage {

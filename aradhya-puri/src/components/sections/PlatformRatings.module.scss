@@ -8,7 +8,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 26px);
+  gap: var(--card-gap);
   margin-top: clamp(24px, 3vw, 40px);
 
   @include mobile {

@@ -3,9 +3,9 @@
 
 .footer {
   position: relative;
-  margin-top: clamp(60px, 8vw, 120px);
-  padding: clamp(48px, 6vw, 88px) $gutter 28px;
-  overflow: hidden;
+  margin-top: clamp(40px, 6vw, 96px);
+  padding: clamp(36px, 5vw, 76px) $gutter calc(24px + env(safe-area-inset-bottom));
+  container-type: inline-size;
   color: rgba(255, 255, 255, 0.82);
   background: #2a2024;
 }
@@ -16,11 +16,16 @@
   gap: clamp(24px, 3.5vw, 56px);
 
   @include tablet {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 18px;
   }
 
   @include mobile {
-    grid-template-columns: 1fr;
+    .brand, .col:last-child { grid-column: 1 / -1; }
+  }
+
+  @media (min-width: 641px) and (max-width: $bp-tablet) {
+    .col:last-child { grid-area: 1 / 2; }
   }
 }
 
@@ -28,11 +33,11 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-size: 23px;
+  font-size: clamp(20px, 2vw, 23px);
   font-weight: 500;
   line-height: 1.1;
 
-  img { width: 60px; height: auto; flex: none; }
+  img { width: clamp(46px, 5vw, 60px); height: auto; flex: none; }
   color: #fff;
 }
 
@@ -64,7 +69,7 @@
 .col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
   font-size: 14.5px;
 
   h3 {
@@ -77,6 +82,8 @@
 
   a {
     width: fit-content;
+    padding-block: 6px;
+    line-height: 1.45;
     transition: color 0.25s, transform 0.3s $out;
 
     &:hover {
@@ -101,9 +108,9 @@
 // oversized outlined word, a cinematic end-credit
 .big {
   margin: clamp(28px, 4vw, 56px) 0 0;
-  font-size: clamp(80px, 22vw, 360px);
+  font-size: 18.5cqi;
   font-weight: 800;
-  line-height: 0.82;
+  line-height: 1;
   letter-spacing: -0.03em;
   text-align: center;
   text-transform: uppercase;
@@ -115,11 +122,13 @@
 .bar {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px 24px;
   flex-wrap: wrap;
+  line-height: 1.55;
   margin-top: 24px;
   padding-top: 22px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 12.5px;
+  font-size: 13px;
+  a { color: white; text-decoration: underline; text-underline-offset: 4px; }
   color: rgba(255, 255, 255, 0.55);
 }

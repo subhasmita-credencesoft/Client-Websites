@@ -71,7 +71,7 @@ $layout: left 0.9s $ease, top 0.9s $ease, width 0.9s $ease, height 0.9s $ease;
 }
 
 .desc {
-  max-width: 250px;
+  max-width: min(250px, 28vw);
   margin-top: 8px;
   font-size: clamp(12px, 1vw, 14.5px);
   line-height: 1.5;

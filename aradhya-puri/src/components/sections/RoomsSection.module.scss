@@ -10,12 +10,8 @@
 
 // home page: tuck the heading up under the hero's cloud fade
 .pull {
-  margin-top: -17vh;
+  margin-top: calc(var(--room-gap) - var(--search-offset));
   padding-top: 0;
-
-  @include mobile {
-    margin-top: -8vh;
-  }
 }
 
 .head {
@@ -24,10 +20,13 @@
   justify-content: space-between;
   gap: 16px;
   margin-bottom: clamp(20px, 2.4vw, 34px);
+
+  @include section-actions;
 }
 
 .title {
   @include heading-serif;
+  text-wrap: balance;
 }
 
 .all {

@@ -12,7 +12,7 @@ import s from './BookingCard.module.scss';
 export function BookingCard({ room }: { room: Room }) {
   const { nights, rooms } = useBooking();
   return (
-    <div className={s.card}>
+    <div className={s.card} data-booking-card>
       <h2 className={s.price}>Rates &amp; availability</h2>
       <StayFields />
       <InventoryStatus />

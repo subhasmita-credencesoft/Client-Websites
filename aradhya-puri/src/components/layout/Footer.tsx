@@ -60,6 +60,7 @@ export function Footer() {
           © {new Date().getFullYear()} {SITE.name}, Puri. All rights reserved.
         </span>
         <span>Room rates are indicative and subject to availability. Please confirm with the front desk.</span>
+        <a href="#page-top">Back to top &uarr;</a>
       </div>
     </footer>
   );

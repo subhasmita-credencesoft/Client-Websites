@@ -11,6 +11,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   padding: 0 $gutter;
   color: rgba(255, 255, 255, 0.92);
   background: transparent;
@@ -61,30 +62,24 @@
   align-items: center;
   gap: 10px;
   white-space: nowrap;
-  font-size: 23px;
+  font-size: clamp(20px, 1.8vw, 23px);
   line-height: 1.05;
   font-weight: 500;
 
   img {
-    width: 54px;
+    width: clamp(46px, 4vw, 54px);
     height: auto;
     filter: drop-shadow(0 1px 2px rgba(40, 23, 10, 0.35));
   }
 
   @include mobile {
-    gap: 7px;
-    font-size: 19px;
-
-    img { width: 46px; }
+    gap: 6px;
+    font-size: clamp(15px, 4.4vw, 19px);
+    img { width: clamp(36px, 10.5vw, 46px); flex: none; }
   }
 
-  @media (max-width: 480px) {
-    font-size: 16px;
-
-    span {
-      white-space: normal;
-      width: min-content;
-    }
+  @media (max-width: 359px) {
+    span { white-space: normal; width: min-content; }
   }
 }
 
@@ -105,7 +100,7 @@
 }
 
 // wide nav needs room: drop the extras progressively
-@media (max-width: 1400px) {
+@media (max-width: 1510px) {
   .divider,
   .where,
   .host {
@@ -114,13 +109,10 @@
 }
 
 .links {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
-  gap: clamp(20px, 2.4vw, 40px);
+  gap: clamp(16px, 1.8vw, 32px);
 
-  @media (max-width: 1180px) {
+  @media (max-width: 1079px) {
     display: none;
   }
 }
@@ -152,7 +144,7 @@
 }
 
 .right {
-  gap: 22px;
+  gap: clamp(12px, 1.4vw, 22px);
 }
 
 .host {
@@ -176,25 +168,25 @@
   &:hover { background: $mauve; }
 }
 
-@media (max-width: 1540px) {
+@media (max-width: 1660px) {
   .host { display: none; }
 }
 
 @include mobile {
-  .nav { padding: 0 16px; }
-  .right { gap: 10px; }
+  .nav { height: 64px; gap: 6px; }
+  .right { gap: 8px; }
   .book { padding: 0 13px; font-size: 13px; }
 }
 
-@media (max-width: 370px) {
-  .logo { font-size: 15px; }
+@media (max-width: 480px) {
   .nav .avatar { display: none; }
-  .nav .pill { padding: 10px; }
+  .nav .pill { padding: 0; width: 44px; justify-content: center; }
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 12px;
   padding: 6px 8px 6px 12px;
   border: 1.5px solid currentColor;

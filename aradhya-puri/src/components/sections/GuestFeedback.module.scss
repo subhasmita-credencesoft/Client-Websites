@@ -2,7 +2,7 @@
 @use 'mixins' as *;
 
 .section {
-  padding: clamp(40px, 6vw, 90px) $gutter 20px;
+  padding: var(--section-gap) $gutter 20px;
 }
 
 .panel {

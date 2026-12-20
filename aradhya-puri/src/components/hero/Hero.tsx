@@ -49,7 +49,7 @@ const clearMask = (el: HTMLElement) => {
 
 export function Hero() {
   const { w, h } = useViewport();
-  const heroH = Math.max(680, h);
+  const heroH = clamp(h, w <= 820 ? 620 : 458, 1100);
   const reduced = useReducedMotion();
 
   const [active, setActive] = useState(0);
