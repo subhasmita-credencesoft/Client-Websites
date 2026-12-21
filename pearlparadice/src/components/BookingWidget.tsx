@@ -1,127 +1,66 @@
-import React, { useState, useEffect } from 'react';
-import { useDispatch } from 'react-redux';
-import { setBookingDraft, setBookingModalOpen, setBookingRoomId } from '@/store/uiSlice';
-import { getTodayDate, getTomorrowDate } from '@/utils/helpers';
+import { BOOKING_URL } from '@/utils/constants';
+import React, {useEffect, useState} from 'react';
+import {hotelToday, nextDay, Stay} from '@/utils/hotelmate';
+const input = 'block w-full min-w-0 mt-2 bg-white border border-zinc-300 p-3 h-12 text-base text-zinc-900 font-normal normal-case tracking-normal';
 
-const BookingWidget: React.FC = () => {
-  const dispatch = useDispatch();
-  const [checkIn, setCheckIn] = useState<string>('');
-  const [checkOut, setCheckOut] = useState<string>('');
-  const [guests, setGuests] = useState<string>('2');
-  const [rooms, setRooms] = useState<string>('1');
-
+export default function BookingWidget() {
+  const [stay, setStay] = useState<Stay>({checkIn:'', checkOut:'', rooms:1, guests:2});
+  const [error, setError] = useState('');
   useEffect(() => {
-    setCheckIn(getTodayDate());
-    setCheckOut(getTomorrowDate());
+    const checkIn = hotelToday();
+    setStay(s => ({...s, checkIn, checkOut: nextDay(checkIn)}));
   }, []);
 
-  const handleCheckInChange = (value: string) => {
-    setCheckIn(value);
-    if (checkOut && value && checkOut <= value) {
-      const next = new Date(value);
-      next.setDate(next.getDate() + 1);
-      setCheckOut(next.toISOString().split('T')[0]);
+  function change(fields: Partial<Stay>) {
+    setStay(previous => ({...previous, ...fields}));
+    setError('');
+  }
+  function book(event: React.FormEvent) {
+    event.preventDefault();
+    if (stay.checkIn < hotelToday() || stay.checkOut <= stay.checkIn || stay.guests < stay.rooms) {
+      setError('Choose valid dates and at least one guest per room.');
+      return;
     }
-  };
+    const url = new URL(BOOKING_URL);
+    const [checkinYear, checkinMonth, checkinDay] = stay.checkIn.split('-');
+    const [checkoutYear, checkoutMonth, checkoutDay] = stay.checkOut.split('-');
+    const params = {
+      checkinYear, checkinMonth, checkinDay,
+      checkoutYear, checkoutMonth, checkoutDay,
+      checkIn: stay.checkIn, checkOut: stay.checkOut,
+      nights: (Date.parse(stay.checkOut) - Date.parse(stay.checkIn)) / 86400000,
+      rooms: stay.rooms, numGuests: stay.guests, numAdults: stay.guests,
+    };
+    Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, String(value)));
+    window.location.assign(url.href);
+  }
 
-  const handleCheckAvailability = () => {
-    dispatch(setBookingDraft({ checkIn, checkOut, guests, rooms }));
-    dispatch(setBookingRoomId(null));
-    dispatch(setBookingModalOpen(true));
-  };
-
+  const {checkIn, checkOut} = stay;
   return (
-    <div className="bg-white border border-zinc-200 shadow-xl shadow-zinc-900/5 p-2 sm:p-2.5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.85fr_0.85fr_1.25fr] gap-0 lg:gap-1">
-        {/* Check-In */}
-        <div className="min-w-0 p-3.5 sm:p-4 border-b sm:border-r border-zinc-100 lg:border-b-0 flex flex-col justify-center">
-          <label
-            htmlFor="bw-checkin"
-            className="text-[11px] sm:text-xs tracking-widest uppercase text-zinc-500 mb-1.5"
-          >
-            Check-In
+    <div className="bg-white p-4 sm:p-6 shadow-xl text-zinc-900">
+      <form onSubmit={book} className="grid grid-cols-2 lg:grid-cols-5 items-end gap-3 text-xs font-medium uppercase tracking-wider">
+        <label className="min-w-0">Check-in
+          <input className={input} type="date" required min={checkIn ? hotelToday() : undefined} value={checkIn}
+            onChange={e => {
+              const day = e.target.value;
+              change({checkIn:day, checkOut:day && day >= checkOut ? nextDay(day) : checkOut});
+            }}/>
+        </label>
+        <label className="min-w-0">Check-out
+          <input className={input} type="date" required min={checkIn ? nextDay(checkIn) : undefined}
+            value={checkOut} onChange={e => change({checkOut:e.target.value})}/>
+        </label>
+        {(['rooms','guests'] as const).map(key => (
+          <label key={key}>{key}
+            <input type="number" className={input} required min={1} step={1} value={stay[key] || ''}
+              onChange={e => change({[key]: Number(e.target.value)})}/>
           </label>
-          <input
-            id="bw-checkin"
-            type="date"
-            value={checkIn}
-            onChange={(e) => handleCheckInChange(e.target.value)}
-            min={getTodayDate()}
-            className="w-full min-w-0 min-h-[36px] text-sm font-medium text-zinc-900 bg-transparent outline-none cursor-pointer"
-          />
-        </div>
-
-        {/* Check-Out */}
-        <div className="min-w-0 p-3.5 sm:p-4 border-b lg:border-r border-zinc-100 lg:border-b-0 flex flex-col justify-center">
-          <label
-            htmlFor="bw-checkout"
-            className="text-[11px] sm:text-xs tracking-widest uppercase text-zinc-500 mb-1.5"
-          >
-            Check-Out
-          </label>
-          <input
-            id="bw-checkout"
-            type="date"
-            value={checkOut}
-            onChange={(e) => setCheckOut(e.target.value)}
-            min={checkIn || getTodayDate()}
-            className="w-full min-w-0 min-h-[36px] text-sm font-medium text-zinc-900 bg-transparent outline-none cursor-pointer"
-          />
-        </div>
-
-        {/* Guests */}
-        <div className="min-w-0 p-3.5 sm:p-4 border-b sm:border-r border-zinc-100 lg:border-b-0 flex flex-col justify-center">
-          <label
-            htmlFor="bw-guests"
-            className="text-[11px] sm:text-xs tracking-widest uppercase text-zinc-500 mb-1.5"
-          >
-            Guests
-          </label>
-          <select
-            id="bw-guests"
-            value={guests}
-            onChange={(e) => setGuests(e.target.value)}
-            className="w-full min-w-0 min-h-[36px] text-sm font-medium text-zinc-900 bg-transparent outline-none cursor-pointer"
-          >
-            <option value="1">1 Guest</option>
-            <option value="2">2 Guests</option>
-            <option value="3">3 Guests</option>
-            <option value="4">4+ Guests</option>
-          </select>
-        </div>
-
-        {/* Rooms */}
-        <div className="min-w-0 p-3.5 sm:p-4 border-b lg:border-b-0 border-zinc-100 flex flex-col justify-center">
-          <label
-            htmlFor="bw-rooms"
-            className="text-[11px] sm:text-xs tracking-widest uppercase text-zinc-500 mb-1.5"
-          >
-            Rooms
-          </label>
-          <select
-            id="bw-rooms"
-            value={rooms}
-            onChange={(e) => setRooms(e.target.value)}
-            className="w-full min-w-0 min-h-[36px] text-sm font-medium text-zinc-900 bg-transparent outline-none cursor-pointer"
-          >
-            <option value="1">1 Room</option>
-            <option value="2">2 Rooms</option>
-            <option value="3">3+ Rooms</option>
-          </select>
-        </div>
-
-        {/* Button */}
-        <button
-          type="button"
-          onClick={handleCheckAvailability}
-          className="sm:col-span-2 lg:col-span-1 bg-zinc-900 text-white text-xs tracking-widest uppercase font-medium hover:bg-zinc-800 transition-colors min-h-[52px] lg:h-full py-4 px-5 flex items-center justify-center gap-2 whitespace-nowrap"
-        >
-          Check Availability
-          <iconify-icon icon="solar:arrow-right-linear" className="text-base shrink-0" aria-hidden="true" />
+        ))}
+        <button type="submit" className="col-span-2 lg:col-span-1 bg-amber-500 hover:bg-amber-400 text-zinc-950 min-h-[48px] uppercase tracking-wide font-semibold">
+          Book Now
         </button>
-      </div>
+      </form>
+      {error && <p role="alert" className="mt-5 text-sm text-red-800">{error}</p>}
     </div>
   );
-};
-
-export default BookingWidget;
+}

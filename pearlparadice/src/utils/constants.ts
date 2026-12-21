@@ -3,6 +3,8 @@ import { ROOMS } from '@/data/room';
 
 export { ROOMS };
 
+export const BOOKING_URL = 'https://bookone.io/Hotel-Pearl-Paradise?bookingEngine=true';
+
 export const HOTEL = {
   name: 'Hotel Pearl Paradise',
   tagline: 'A Comfortable Stay Near Puri Beach',
@@ -159,8 +161,8 @@ export const CONTACT_INFO = {
   location:
     'Plot No. 101 / 360-572, Near Krishna Sea Sight Resort, Sea Beach Road, Sipasarubali, Baliapanda, Puri, Odisha – 752002, India',
   locationSubtitle: 'Near Krishna Sea Sight Resort, Baliapanda, Puri',
-  email: 'reservations@hotelpearlparadise.in',
-  phone: '+91 95836 86407',
+  email: 'shakti1985.panigrahi@gmail.com',
+  phone: '+91 70083 98136',
   instagram: 'https://www.instagram.com/hotel_pearl_paradise_puri/',
   facebook: 'https://www.facebook.com/pages/Hotel%20Paradise/1609165475788946/',
   checkInNote:

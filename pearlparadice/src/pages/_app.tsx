@@ -1,3 +1,4 @@
+import { HotelContact } from '@/components/HotelContact';
 import type { AppProps } from 'next/app';
 import { Provider } from 'react-redux';
 import { store } from '@/store';
@@ -12,6 +13,7 @@ import '@/styles/globals.scss';
 export default function App({ Component, pageProps }: AppProps) {
   return (
     <Provider store={store}>
+      <HotelContact>
       <div className="flex min-h-screen flex-col">
         <Navbar />
         <main className="flex-1">
@@ -22,6 +24,7 @@ export default function App({ Component, pageProps }: AppProps) {
       <FloatingActions />
       <BookingModal />
       <Toaster />
+    </HotelContact>
     </Provider>
   );
 }

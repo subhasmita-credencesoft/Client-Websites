@@ -13,7 +13,7 @@ const ContactPage: React.FC = () => {
     <>
       <SeoHead
         title="Contact Us | Hotel Pearl Paradise Puri"
-        description="Contact Hotel Pearl Paradise — Sea Beach Road, Sipasarubali, Baliapanda, Puri, Odisha 752002. Email reservations@hotelpearlparadise.in for reservations and directions."
+        description="Contact Hotel Pearl Paradise — Sea Beach Road, Sipasarubali, Baliapanda, Puri, Odisha 752002. Email shakti1985.panigrahi@gmail.com for reservations and directions."
         path="/contact"
         image="/homehero1.jpg"
         schemas={[

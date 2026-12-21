@@ -1,8 +1,7 @@
+import { BOOKING_URL } from '@/utils/constants';
 import React from 'react';
 import type { GetStaticPaths, GetStaticProps } from 'next';
 import Link from 'next/link';
-import { useDispatch } from 'react-redux';
-import { setBookingModalOpen, setBookingRoomId } from '@/store/uiSlice';
 import { ROOMS } from '@/data/room';
 import Reveal from '@/components/Reveal';
 import SeoHead from '@/components/SeoHead';
@@ -48,12 +47,7 @@ export const getStaticProps: GetStaticProps<RoomPageProps, { slug: string }> = a
 };
 
 const RoomPage: React.FC<RoomPageProps> = ({ room, others }) => {
-  const dispatch = useDispatch();
 
-  const openBooking = () => {
-    dispatch(setBookingRoomId(room.id));
-    dispatch(setBookingModalOpen(true));
-  };
 
   const formatRoomPrice = (r: Room): string =>
     `${r.currency ?? '₹'} ${r.price.toLocaleString('en-US')}`;
@@ -251,12 +245,12 @@ const RoomPage: React.FC<RoomPageProps> = ({ room, others }) => {
                 {room.priceNote ?? 'Taxes and fees calculated at checkout.'}
               </p>
 
-              <button
-                onClick={openBooking}
-                className="mt-8 w-full bg-zinc-900 text-white text-xs uppercase tracking-[0.15em] font-medium py-4 hover:bg-zinc-800 transition-colors"
+              <a
+                href={BOOKING_URL}
+                className="block text-center mt-8 w-full bg-zinc-900 text-white text-xs uppercase tracking-[0.15em] font-medium py-4 hover:bg-zinc-800 transition-colors"
               >
                 Reserve This Room
-              </button>
+              </a>
               <Link
                 href="/contact"
                 className="mt-3 block text-center border border-zinc-300 text-zinc-900 text-xs uppercase tracking-[0.15em] font-medium py-4 hover:border-zinc-900 transition-colors"

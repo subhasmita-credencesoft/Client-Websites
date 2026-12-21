@@ -1,19 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
-import { useDispatch } from 'react-redux';
-import { setBookingModalOpen, setBookingRoomId } from '@/store/uiSlice';
-import { ROOMS } from '@/utils/constants';
+import { BOOKING_URL, ROOMS } from '@/utils/constants';
 import SectionHeader from './SectionHeader';
 import Reveal from './Reveal';
 
 const Rooms: React.FC = () => {
-  const dispatch = useDispatch();
-
-  const reserveRoom = (roomId: string) => {
-    dispatch(setBookingRoomId(roomId));
-    dispatch(setBookingModalOpen(true));
-  };
-
   return (
     <section id="rooms" className="scroll-mt-24 overflow-x-clip bg-zinc-50 py-16 sm:py-20 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
@@ -84,13 +75,13 @@ const Rooms: React.FC = () => {
                     </span>
                     <span className="text-xs text-zinc-500 ml-1">/ night</span>
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => reserveRoom(room.id)}
-                    className="shrink-0 bg-zinc-900 text-white text-xs uppercase tracking-[0.15em] font-medium px-5 py-3 min-h-[44px] hover:bg-zinc-800 transition-colors"
+                  <a
+                    href={BOOKING_URL}
+                    aria-label={`Reserve ${room.name} on BookOne`}
+                    className="inline-flex items-center justify-center shrink-0 bg-zinc-900 text-white text-xs uppercase tracking-[0.15em] font-medium px-5 py-3 min-h-[44px] hover:bg-zinc-800 transition-colors"
                   >
                     Reserve
-                  </button>
+                  </a>
                 </div>
 
                 <Link

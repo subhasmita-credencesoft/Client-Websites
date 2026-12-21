@@ -1,7 +1,7 @@
 import React, { FormEvent, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { addToast } from '@/store/uiSlice';
-import { CONTACT_INFO } from '@/utils/constants';
+import { useHotelContact } from './HotelContact';
 import type { ContactForm } from '@/types';
 import SectionHeader from './SectionHeader';
 import Reveal from './Reveal';
@@ -20,9 +20,9 @@ const inputClass =
   'w-full min-w-0 min-h-[44px] bg-white border border-zinc-300 px-3.5 sm:px-4 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-zinc-900 transition-colors';
 
 const Contact: React.FC = () => {
+  const {contact: CONTACT_INFO} = useHotelContact();
   const dispatch = useDispatch();
   const [form, setForm] = useState<ContactForm>(initialForm);
-  const [sending, setSending] = useState(false);
 
   const update = (field: keyof ContactForm) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -41,18 +41,8 @@ const Contact: React.FC = () => {
       );
       return;
     }
-    setSending(true);
-    window.setTimeout(() => {
-      setSending(false);
-      setForm(initialForm);
-      dispatch(
-        addToast({
-          title: 'Message Sent',
-          message: `Thank you, ${form.firstName}. Our team will respond within 24 hours.`,
-          type: 'success',
-        })
-      );
-    }, 800);
+    const body = [form.firstName + ' ' + form.lastName, form.email, '', form.message].join('\n');
+    window.location.href = 'mailto:' + CONTACT_INFO.email + '?subject=' + encodeURIComponent(form.inquiryType) + '&body=' + encodeURIComponent(body);
   };
 
   return (
@@ -143,14 +133,11 @@ const Contact: React.FC = () => {
 
             <button
               type="submit"
-              disabled={sending}
               className="mt-7 sm:mt-8 w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-zinc-900 text-white text-xs uppercase tracking-[0.15em] font-medium px-10 py-4 min-h-[48px] hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {sending ? 'Sending…' : 'Send Message'}
-              {!sending && (
-                <iconify-icon icon="solar:arrow-right-linear" className="text-base" aria-hidden="true" />
-              )}
+              Open email app
             </button>
+            <p className="mt-2 text-sm text-zinc-600">Send the draft in your email app to complete your enquiry.</p>
             </form>
           </Reveal>
 

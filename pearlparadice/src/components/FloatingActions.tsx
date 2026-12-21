@@ -1,13 +1,13 @@
+import { BOOKING_URL } from '@/utils/constants';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
-import { setBookingModalOpen, setBookingRoomId } from '@/store/uiSlice';
-import { CONTACT_INFO } from '@/utils/constants';
+import { useHotelContact } from './HotelContact';
 
 const FloatingActions: React.FC = () => {
-  const dispatch = useDispatch();
+  const {contact: CONTACT_INFO} = useHotelContact();
   const router = useRouter();
   const isBookingOpen = useSelector((state: RootState) => state.ui.isBookingModalOpen);
   const isMobileMenuOpen = useSelector((state: RootState) => state.ui.isMobileMenuOpen);
@@ -31,16 +31,13 @@ const FloatingActions: React.FC = () => {
   const digits = CONTACT_INFO.phone.replace(/\D/g, '');
   const hasValidPhone = digits.length >= 10;
   const telHref = hasValidPhone ? `tel:+${digits}` : '/contact';
-  const waHref = hasValidPhone
-    ? `https://wa.me/${digits}?text=${encodeURIComponent(
+  const whatsapp = CONTACT_INFO.whatsApp.replace(/\D/g, '');
+  const waHref = whatsapp.length >= 10
+    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
         'Hello Hotel Pearl Paradise, I would like to enquire about room availability.'
       )}`
     : '/contact';
 
-  const openBooking = () => {
-    dispatch(setBookingRoomId(null));
-    dispatch(setBookingModalOpen(true));
-  };
 
   return (
     <div
@@ -96,9 +93,8 @@ const FloatingActions: React.FC = () => {
         </Link>
       )}
 
-      <button
-        type="button"
-        onClick={openBooking}
+      <a
+        href={BOOKING_URL}
         aria-label="Book a room"
         title="Book Now"
         tabIndex={visible ? 0 : -1}
@@ -106,7 +102,7 @@ const FloatingActions: React.FC = () => {
       >
         <iconify-icon icon="tabler:calendar-check" className="text-base shrink-0" aria-hidden="true" />
         <span className="hidden sm:inline">Book</span>
-      </button>
+      </a>
     </div>
   );
 };

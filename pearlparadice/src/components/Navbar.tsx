@@ -1,3 +1,4 @@
+import { BOOKING_URL } from '@/utils/constants';
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Link from 'next/link';
@@ -6,8 +7,6 @@ import {
   setNavbarScrolled,
   toggleMobileMenu,
   closeMobileMenu,
-  setBookingModalOpen,
-  setBookingRoomId,
 } from '@/store/uiSlice';
 import { RootState } from '@/store';
 import { debounce } from '@/utils/helpers';
@@ -40,11 +39,6 @@ const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [dispatch]);
 
-  const openBooking = () => {
-    dispatch(closeMobileMenu());
-    dispatch(setBookingRoomId(null));
-    dispatch(setBookingModalOpen(true));
-  };
 
   return (
     <>
@@ -80,13 +74,12 @@ const Navbar: React.FC = () => {
 
           {/* Actions */}
           <div className={styles['nav-actions']}>
-            <button
-              type="button"
+            <a
               className={styles['book-btn']}
-              onClick={openBooking}
+              href={BOOKING_URL}
             >
               Book Now
-            </button>
+            </a>
             <button
               type="button"
               className={styles.hamburger}
@@ -105,7 +98,6 @@ const Navbar: React.FC = () => {
       <MobileMenu
         isOpen={isMobileMenuOpen}
         onClose={() => dispatch(closeMobileMenu())}
-        onBookNow={openBooking}
       />
     </>
   );
@@ -114,10 +106,9 @@ const Navbar: React.FC = () => {
 interface MobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
-  onBookNow: () => void;
 }
 
-const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onBookNow }) => {
+const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
   const router = useRouter();
 
   useEffect(() => {
@@ -174,14 +165,13 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, onBookNow }) =
         );
       })}
 
-      <button
-        type="button"
-        onClick={onBookNow}
+      <a
+        href={BOOKING_URL}
         tabIndex={isOpen ? 0 : -1}
-        className="mt-4 w-full max-w-[240px] bg-amber-500 text-zinc-950 text-xs uppercase tracking-[0.15em] font-semibold py-4 px-6 hover:bg-amber-400 transition-colors"
+        className="block text-center mt-4 w-full max-w-[240px] bg-amber-500 text-zinc-950 text-xs uppercase tracking-[0.15em] font-semibold py-4 px-6 hover:bg-amber-400 transition-colors"
       >
         Book Now
-      </button>
+      </a>
     </div>
   );
 };

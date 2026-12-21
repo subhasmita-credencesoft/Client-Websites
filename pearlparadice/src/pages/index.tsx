@@ -32,7 +32,7 @@ export default function Home() {
       />
 
       <Hero />
-      <div className="hidden md:block relative z-10 mx-auto md:-mt-12 w-full max-w-7xl px-4 sm:px-6 lg:px-12">
+      <div className="relative z-10 mx-auto md:-mt-12 w-full max-w-7xl px-4 sm:px-6 lg:px-12">
         <BookingWidget />
       </div>
       <Highlights />

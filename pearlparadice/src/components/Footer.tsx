@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { CONTACT_INFO } from '@/utils/constants';
+import { useHotelContact } from './HotelContact';
 
 const NAV_LINKS = [
   { label: 'About', href: '/about' },
@@ -13,6 +13,7 @@ const NAV_LINKS = [
 ];
 
 const Footer: React.FC = () => {
+  const {contact: CONTACT_INFO} = useHotelContact();
   return (
     <footer className="bg-zinc-950 text-zinc-400">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12 pt-16 md:pt-20 pb-10">

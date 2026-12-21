@@ -45,7 +45,7 @@ export const HOTEL_FAQS: FaqItem[] = [
   {
     question: 'How do I confirm check-in times and direct reservations?',
     answer:
-      'Check-in and check-out times may vary by booking platform. You can submit a reservation request directly on our website or email reservations@hotelpearlparadise.in to confirm your stay details.',
+      'Check-in and check-out times may vary by booking platform. You can check availability on our website or email shakti1985.panigrahi@gmail.com to confirm your stay details.',
   },
 ];
 
@@ -107,7 +107,6 @@ export const buildHotelSchema = () => ({
     url: `${SITE_URL}/stay/${room.id}`,
     priceCurrency: 'INR',
     price: room.price,
-    availability: 'https://schema.org/InStock',
   })),
 });
 
@@ -179,7 +178,6 @@ export const buildRoomSchema = (room: Room) => ({
     priceCurrency: 'INR',
     price: room.price,
     url: `${SITE_URL}/stay/${room.id}`,
-    availability: 'https://schema.org/InStock',
   },
   containedInPlace: {
     '@id': `${SITE_URL}/#hotel`,
