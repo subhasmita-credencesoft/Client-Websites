@@ -10,7 +10,7 @@ export function bookOneUrl(checkIn: string, checkOut: string, adults: number, ch
   const [checkinYear, checkinMonth, checkinDay] = checkIn.split('-');
   const [checkoutYear, checkoutMonth, checkoutDay] = checkOut.split('-');
   const url = new URL(SITE.bookingUrl);
-  url.search = new URLSearchParams({
+  const params = {
     checkinDay,
     checkinMonth,
     checkinYear,
@@ -25,6 +25,7 @@ export function bookOneUrl(checkIn: string, checkOut: string, adults: number, ch
     numAdults: String(adults),
     Children: String(children),
     rooms: String(rooms),
-  }).toString();
+  };
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   return url.href;
 }

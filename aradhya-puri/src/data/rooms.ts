@@ -1,7 +1,8 @@
 ﻿import type { AssetKey } from './assets';
 import { addDaysKey, fromKey, nightsBetween } from '@/lib/dates';
+import { availabilityApiUrl, hotelId } from '@/lib/environment';
 
-export const HOTEL_ID = 3657;
+export const HOTEL_ID = hotelId;
 
 // Only static export paths and local photo assignments live here. New IDs use the shared detail page.
 export const roomRoutes: Record<number, { slug: string; photo: AssetKey }> = {
@@ -19,13 +20,16 @@ export interface Stay {
 }
 
 export function availabilityUrl(stay: Stay) {
-  const query = new URLSearchParams({
+  const url = new URL(availabilityApiUrl);
+  url.pathname = `${url.pathname.replace(/\/+$/, '')}/${HOTEL_ID}`;
+  const query = {
     fromDate: stay.from,
     toDate: stay.to,
     noOfRooms: String(stay.rooms),
     noOfPersons: String(stay.adults + stay.children),
-  });
-  return `https://api.thehotelmate.co/api/thm/checkAvailability/${HOTEL_ID}?${query}`;
+  };
+  for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
+  return url.href;
 }
 
 export interface Service { name: string; description: string }

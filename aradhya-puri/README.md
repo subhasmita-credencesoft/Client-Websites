@@ -10,7 +10,18 @@ npm run assets      # validate the local AVIF library
 npm run dev         # http://localhost:3000
 ```
 
-Production: `npm run build && npm start`. Type-check: `npm run typecheck`. Lint: `npm run lint`.
+Run `npm run build` and deploy the static `out/` directory. Use `npm run preview` to serve it locally.
+
+## Environment configuration
+
+The checked-in `.env` contains public defaults. To override them locally, copy `.env.example` to `.env.local` and edit the values. For deployment, set the variables in the build environment.
+
+- `NEXT_PUBLIC_SITE_URL` sets the site origin for metadata and the sitemap.
+- `NEXT_PUBLIC_AVAILABILITY_API_URL` sets the HotelMate availability endpoint, including its path but excluding the hotel ID.
+- `NEXT_PUBLIC_HOTEL_ID` sets the numeric property ID for requests and response validation.
+- `NEXT_PUBLIC_BOOKING_ENGINE_URL` sets the complete BookOne property link. Search and booking buttons preserve configured query parameters and update the stay details.
+
+Keep the property ID and booking link pointed at the same hotel. Restart the dev server after changes. Rebuild and redeploy static exports for changes to take effect. All four values are visible to visitors. Never include credentials or private keys.
 
 ## Pages (13 routes + 8 room pages)
 
@@ -86,7 +97,7 @@ src/styles/    _variables, _mixins, _reset, globals
 
 ## Live room availability
 
-The static export requests HotelMate availability for property 3657 in the browser. Dates, room count and total guests come from the shared booking controls. The site refreshes after a selection changes, when the tab returns to the foreground and every two minutes while visible. The host must allow HTTPS connections to api.thehotelmate.co.
+The browser requests availability for the configured property. Dates, room count and total guests come from the shared booking controls. The site refreshes after a selection changes, when the tab returns to the foreground and every two minutes while visible. The API must permit browser requests from the website origin.
 
 Room names, descriptions, capacities, room facilities, property services, daily inventory and plans come from the response. The site matches rate codes across all stay dates and uses the lowest nightly availability. Displayed totals sum the nightly base amounts for the requested rooms. Guest supplements and taxes are confirmed on BookOne, where the guest selects a room and plan.
 

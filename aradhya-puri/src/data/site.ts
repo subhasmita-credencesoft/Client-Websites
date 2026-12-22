@@ -1,3 +1,5 @@
+import { bookingEngineUrl, siteUrl } from '@/lib/environment';
+
 /**
  * Single source of truth for hotel facts.
  * Edit this file to change contact details, rating and amenities everywhere.
@@ -9,8 +11,8 @@ export const SITE = {
   tagline: 'A budget-friendly beachside stay in Puri',
   description:
     'Hotel Aradhya is a budget-friendly beachside hotel in Baliapanda, Puri, a short walk from the beach and behind the Lighthouse. Check availability and live room rates for your stay.',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://hotelaradhya.in',
-  bookingUrl: 'https://bookone.io/Hotel-Aradhya-Puri?bookingEngine=true',
+  url: siteUrl,
+  bookingUrl: bookingEngineUrl,
   phone: '+91 90408 59933',
   phoneHref: 'tel:+919040859933',
   whatsappNumber: '919040859933',
