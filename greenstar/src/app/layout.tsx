@@ -13,7 +13,13 @@ import { FloatingActions } from '@/components/layout/FloatingActions';
 import { INTRO_KEY } from '@/lib/intro';
 
 export const metadata: Metadata = {
-  icons: { icon: { url: '/icon.avif', type: 'image/avif' } },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48 64x64' },
+      { url: '/favicon-32.png', type: 'image/png', sizes: '32x32' },
+    ],
+    apple: { url: '/apple-touch-icon.png', type: 'image/png', sizes: '180x180' },
+  },
   metadataBase: new URL(SITE.url),
   title: {
     default: `${SITE.name}, Bhubaneswar | Airport & SUM Hospital hotels`,
@@ -63,6 +69,7 @@ const structuredData = {
       '@id': `${SITE.url}/#website`,
       url: `${SITE.url}/`,
       name: SITE.name,
+      publisher: { '@id': `${SITE.url}/#organization` },
       description: SITE.description,
       inLanguage: 'en-IN',
     },
@@ -88,7 +95,8 @@ const structuredData = {
       checkoutTime: hotelTime(p.checkOut),
       telephone: p.phone,
       email: p.email,
-      url: `${SITE.url}/rooms/?property=${p.slug}`,
+      url: `${SITE.url}/${p.slug}/`,
+      mainEntityOfPage: { '@id': `${SITE.url}/${p.slug}/#page` },
       logo: `${SITE.url}${img('logo', 207)}`,
       image: `${SITE.url}${img(index === 0 ? 'airportFront:2' : 'propPremium', 1200)}`,
       parentOrganization: { '@id': `${SITE.url}/#organization` },

@@ -23,7 +23,7 @@ RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
-RewriteRule ^icon\.svg$ /icon.avif [R=301,L]
+RewriteRule ^icon\.svg$ /favicon.ico [R=301,L]
 RewriteCond %{DOCUMENT_ROOT}/$1.avif -f
 RewriteRule ^(images/.+|logo)\.(?:jpe?g|png|webp)$ /$1.avif [R=301,L,NC]
 RewriteRule ^rooms/[^/.]+/?$ /rooms/ [R=301,L]
@@ -32,6 +32,8 @@ RewriteRule ^rooms/[^/.]+/?$ /rooms/ [R=301,L]
   AddType text/plain .txt
   AddType application/xml .xml
   AddType image/avif .avif
+  AddType image/x-icon .ico
+  AddType image/png .png
   AddType application/javascript .js
   AddCharset UTF-8 .html .txt .xml
 </IfModule>

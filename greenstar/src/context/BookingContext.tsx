@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { addDaysKey, nightsBetween, todayKey } from '@/lib/dates';
 import { bookingEngineLink, PROPERTIES } from '@/data/site';
@@ -92,7 +93,11 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   const [adults, setAdultsState] = useState(2);
   const [kids, setKids] = useState(0);
   const [roomCount, setRoomCountState] = useState(1);
-  const [propertySlug, setPropertySlug] = useState(PROPERTIES[0].slug);
+  const pathname = usePathname();
+  const router = useRouter();
+  const pageHotel = PROPERTIES.find(p => pathname === '/' + p.slug || pathname === '/' + p.slug + '/');
+  const [selectedSlug, setPropertySlug] = useState(PROPERTIES[0].slug);
+  const propertySlug = pageHotel?.slug ?? selectedSlug;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -115,6 +120,10 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
     setAdultsState(initialSearch.adults);
     setKids(initialSearch.kids);
   }, []);
+
+  useEffect(() => {
+    if (pageHotel) setPropertySlug(pageHotel.slug);
+  }, [pageHotel]);
 
   const setDates = useCallback((i: string | null, o: string | null) => {
     if (i && (!validDateKey(i) || i < todayKey())) return;
@@ -139,13 +148,18 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
       setPropertySlug(slug);
       try { window.localStorage.setItem(PROPERTY_STORAGE_KEY, slug); } catch { /* Keep the in-page selection usable without storage. */ }
       const url = new URL(window.location.href);
+      if (pageHotel) {
+        url.searchParams.delete('property');
+        if (slug !== pageHotel.slug) router.push('/' + slug + '/' + url.search);
+        return;
+      }
       if (url.searchParams.has('property')) {
         if (slug === PROPERTIES[0].slug) url.searchParams.delete('property');
         else url.searchParams.set('property', slug);
         window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
       }
     }
-  }, []);
+  }, [pageHotel, router]);
 
   const value = useMemo<BookingApi>(() => {
     const effectiveIn = checkIn && checkIn >= today ? checkIn : today;

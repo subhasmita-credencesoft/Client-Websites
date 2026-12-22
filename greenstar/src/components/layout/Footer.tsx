@@ -41,6 +41,7 @@ export function Footer() {
           <h3>Find us</h3>
           {PROPERTIES.map((p) => (
             <div key={p.slug} className={s.propertyContact}>
+              <Link href={`/${p.slug}/`}>{p.short} hotel guide</Link>
               <a href={p.mapsUrl} target="_blank" rel="noopener noreferrer" className={s.row}>
                 <PinIcon size={16} />
                 <span>{p.name}, {p.line1}, {p.line2}, Bhubaneswar, Odisha {p.pin}</span>

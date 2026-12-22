@@ -26,6 +26,9 @@ for (const url of urls) {
   assert(html.includes('rel="canonical" href="' + url + '"'), 'Canonical ' + url);
   assert(html.includes('property="og:url" content="' + url + '"'), 'Social URL ' + url);
   assert(!html.includes('noindex'), url);
+  for (const icon of ['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png']) {
+    assert(html.includes('href="/' + icon + '"'), 'Missing ' + icon + ' on ' + url);
+  }
   assert(!html.includes('checkinDay='), 'Build-time booking date in ' + url);
   assert(guide.includes('](' + url + ')'), 'Missing guide link ' + url);
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
@@ -36,7 +39,27 @@ for (const url of urls) {
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m => JSON.parse(m[1]));
   const hotels = schemas.flatMap(s => s['@graph'] || []).filter(n => n['@type'] === 'Hotel');
   assert.equal(hotels.length, 2);
+  assert.equal(new Set(hotels.map(h => h.url)).size, 2);
   for (const hotel of hotels) {
+    assert(urls.includes(hotel.url), 'Hotel missing from sitemap ' + hotel.url);
+    if (hotel.url === url) {
+      const graph = schemas.flatMap(s => s['@graph'] || []);
+      const page = graph.find(n => n['@type'] === 'WebPage');
+      assert.equal(page.mainEntity['@id'], hotel['@id']);
+      assert.equal(hotel.mainEntityOfPage['@id'], page['@id']);
+      const crumbs = graph.find(n => n['@type'] === 'BreadcrumbList');
+      assert.equal(crumbs.itemListElement.at(-1).item, url);
+      const faq = graph.find(n => n['@type'] === 'FAQPage');
+      assert.equal(faq.about['@id'], hotel['@id']);
+      const body = html.split('<body')[1].split('</main>')[0].replace(/<script[\s\S]*?<\/script>/g, '');
+      for (const question of faq.mainEntity) {
+        for (const text of [question.name, question.acceptedAnswer.text]) {
+          assert(body.includes(text) && guide.includes(text), 'Missing hotel answer ' + text);
+        }
+      }
+      assert(html.includes('property="og:image" content="' + hotel.image + '"'));
+      assert(body.includes('/rooms/?property=' + hotel['@id'].split('#')[1]));
+    }
     assert(guide.includes(hotel.address.postalCode) && guide.includes(hotel.telephone));
     assert(guide.includes(hotel.potentialAction.target));
     assert(existsSync(path.join(root, decodeURIComponent(new URL(hotel.image).pathname))));

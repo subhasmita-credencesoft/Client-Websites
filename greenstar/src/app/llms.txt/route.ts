@@ -1,4 +1,5 @@
-import { ALL_PAGES, PROPERTIES, SITE } from '@/data/site';
+import { ALL_PAGES, SITE } from '@/data/site';
+import { propertyPages } from '@/data/propertyPages';
 import { FAQS } from '@/data/faq';
 
 export const dynamic = 'force-static';
@@ -8,11 +9,12 @@ export function GET() {
     `# ${SITE.name}, Bhubaneswar, Odisha`,
     `> ${SITE.description}`,
     '## Hotels and direct reservations',
-    ...PROPERTIES.map(p => [
+    ...propertyPages.map(({ hotel: p, path, questions }) => [
       `### ${p.name} (${p.area})`,
-      `${p.line1}, ${p.line2}, Bhubaneswar, Odisha ${p.pin}, India`,
-      `Check-in at ${p.checkIn}. Check-out at ${p.checkOut}. All times are local to Bhubaneswar.`,
-      `Reservations at ${p.phone} or ${p.email}.`,
+      `- [${p.name} hotel guide](${SITE.url}${path})`,
+      `- [Rooms and rates](${SITE.url}/rooms/?property=${p.slug})`,
+      p.about,
+      ...questions.map(({ q, a }) => q + ' ' + a),
       `- [Book ${p.name}](${p.bookingEngineUrl})`,
       `- [Find ${p.name} on Google Maps](${p.mapsUrl})`,
     ].join('\n')),
