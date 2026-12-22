@@ -75,6 +75,8 @@ export function Calendar({ checkIn, checkOut, choosingEnd, onPick }: Props) {
               disabled={disabled}
               className={cx(s.day, isStart && s.start, isEnd && s.end, inRange && s.range, key === today && s.today)}
               onClick={() => onPick(key)}
+              aria-label={`${MONTHS[view.m]} ${day}, ${view.y}`}
+              aria-current={key === today ? 'date' : undefined}
               aria-pressed={isStart || isEnd}
             >
               {day}

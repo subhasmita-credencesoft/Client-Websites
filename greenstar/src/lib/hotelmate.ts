@@ -59,12 +59,38 @@ function number(value: Value): number | null {
 }
 
 
+const guestServices = new Set([
+  'breakfast', 'lunch', 'dinner', 'tea-coffee', 'hi-tea', 'laundry', 'housekeeping',
+  'late check-out', 'early check-in', 'extra bed', 'free wifi', 'free wi-fi', 'air conditioning',
+  'doctor on call', '24-hour room service', 'power backup', 'first aid services', 'cctv in public areas',
+  'flat screen tv (features)', '24-hour front desk', 'soundproof rooms', 'family rooms',
+  'parking', 'free parking', 'airport shuttle', 'restaurant', 'room service',
+]);
+
+export function filterGuestServices(names: string[]) {
+  const labels = new Map<string, string>();
+  for (const text of names) {
+    const key = text.trim().toLowerCase();
+    if (guestServices.has(key) && !labels.has(key)) labels.set(key, key === 'breakfast' ? 'Breakfast' : text.trim());
+  }
+  return [...labels.values()];
+}
+
+export function stayStatus(room: HotelMateRoom, rooms: number, plan?: HotelMateRatePlan) {
+  if (room.availabilityStatus?.toLowerCase() === 'closed' ||
+      (room.available !== null && room.available < rooms)) return 'unavailable';
+  const plans = plan ? [plan] : room.ratePlans;
+  if (plans.length && plans.every(p => p.active === false || p.status.toLowerCase() === 'closed')) return 'unavailable';
+  if (room.available === null || !plans.some(p => p.availableForStay)) return 'unknown';
+  return 'available';
+}
+
 function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
   const rates = (room.ratesAndAvailabilityDtos ?? [])
     .filter((rate) => rate.date)
     .map((rate) => ({ ...rate, dateKey: rate.date!.slice(0, 10) }));
   const stayRates = rates.filter((rate) => rate.dateKey >= search.fromDate && rate.dateKey < search.toDate);
-  const coveredStay = nights > 0 && stayRates.length === nights;
+  const coveredStay = nights > 0 && stayRates.length === nights && new Set(stayRates.map(r => r.dateKey)).size === nights;
   const plans = new Map<string, Omit<HotelMateRatePlan, 'nightlyRates' | 'availableForStay' | 'total' | 'averagePerNight'> & { nightlyRates: HotelMateNightRate[] }>();
 
   for (const rate of stayRates) {
@@ -93,8 +119,9 @@ function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
         extraChargePerChild3To5yrs: number(rawPlan.extraChargePerChild3To5yrs), childAgeLimit: number(rawPlan.childAgeLimit),
         noOfChildren: number(rawPlan.noOfChildren), minimumLengthOfStay: number(rawPlan.minimumLengthOfStay),
         maximumLengthOfStay: number(rawPlan.maximumLengthOfStay), weekdays: rawPlan.dayOfTheWeekList ?? [],
-        services: (rawPlan.propertyServicesList ?? []).map((service) => plainText(service.name)).filter(Boolean), active: rawPlan.active ?? null,
+        services: filterGuestServices((rawPlan.propertyServicesList ?? []).map(service => plainText(service.name))), active: rawPlan.active ?? null,
       };
+      if (rawPlan.active === false) plan.active = false;
       plan.nightlyRates.push({ date: rate.dateKey, amount: number(rawPlan.amount), status: plainText(rawPlan.status) || 'Unknown', available: number(rate.noOfAvailable) });
       if (plan.status.toLowerCase() !== 'closed' && rawPlan.status?.toLowerCase() === 'closed') plan.status = 'Closed';
       plans.set(key, plan);
@@ -103,9 +130,13 @@ function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
 
   const ratePlans: HotelMateRatePlan[] = [...plans.values()].map((plan) => {
     const nightlyRates = plan.nightlyRates.sort((a, b) => a.date.localeCompare(b.date));
-    const complete = nights > 0 && nightlyRates.length === nights && nightlyRates.every((night) => night.amount !== null && night.status.toLowerCase() !== 'closed');
+    const complete = nights > 0 && nightlyRates.length === nights && new Set(nightlyRates.map(n => n.date)).size === nights && nightlyRates.every((night) => night.amount !== null && night.status.toLowerCase() !== 'closed');
     const roomsInStock = coveredStay && stayRates.every((rate) => (number(rate.noOfAvailable) ?? 0) >= search.noOfRooms);
-    const availableForStay = complete && roomsInStock && !stayRates.some((rate) => rate.status?.toLowerCase() === 'closed');
+    const lengthAllowed = nights >= (plan.minimumLengthOfStay ?? 0) &&
+      (!plan.maximumLengthOfStay || nights <= plan.maximumLengthOfStay);
+    const availableForStay = complete && roomsInStock && lengthAllowed && plan.active !== false &&
+      stayRates.every(rate => /^(open|available)$/i.test(rate.status ?? '')) &&
+      nightlyRates.every(rate => /^(open|available)$/i.test(rate.status));
     const total = complete ? nightlyRates.reduce((sum, night) => sum + (night.amount ?? 0), 0) : null;
     return { ...plan, nightlyRates, availableForStay, total, averagePerNight: total === null || nights <= 0 ? null : total / nights };
   });
@@ -117,14 +148,14 @@ function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
   ].filter(Boolean);
   const highlights = (room.highlights ?? []).map((item) => plainText(typeof item === 'string' ? item : item.name)).filter(Boolean);
   const firstNight = stayRates.find((rate) => rate.dateKey === search.fromDate);
-  const prices = ratePlans.map((plan) => plan.averagePerNight).filter((value): value is number => value !== null);
+  const prices = ratePlans.filter(plan => plan.availableForStay).map((plan) => plan.averagePerNight).filter((value): value is number => value !== null);
   const closed = stayRates.some((rate) => rate.status?.toLowerCase() === 'closed');
 
   return {
     id: room.id ?? 0,
     name: plainText(room.name),
     description: plainText(room.description),
-    price: prices.length ? Math.min(...prices) : number(firstNight?.price) ?? number(room.roomOnlyPrice),
+    price: prices.length ? Math.min(...prices) : null,
     available: coveredStay && available.length === nights ? Math.min(...available) : null,
     availabilityStatus: closed ? 'Closed' : coveredStay ? firstNight?.status ?? null : null,
     minimumOccupancy: number(room.minimumOccupancy) ?? 1,
@@ -176,6 +207,6 @@ export async function fetchHotelMateAvailability(search: Search, signal: AbortSi
     fromDate: search.fromDate,
     toDate: search.toDate,
     rooms: raw.roomList.map((room) => mapRoom(room, search, nights)),
-    services: (raw.propertyServicesList ?? []).map((service) => plainText(service.name)).filter(Boolean),
+    services: filterGuestServices((raw.propertyServicesList ?? []).map(service => plainText(service.name))),
   };
 }

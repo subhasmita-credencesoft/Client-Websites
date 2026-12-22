@@ -449,20 +449,23 @@
     }
   }
 
-  // Hide the booking bar inputs on mobile view; keep quick action buttons cleanly styled
   .dock {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px;
+    gap: 6px;
+    border-radius: 18px;
   }
 
   .dockField {
-    display: none;
+    padding: 6px;
+    background: rgba(29, 26, 28, .04);
+    svg { display: none; }
+    input { min-height: 26px; font-size: 16px; }
   }
 
   .dockActions {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     width: 100%;
@@ -473,7 +476,8 @@
   .bookBtn {
     width: 100%;
     min-height: 46px;
-    padding: 0 14px;
+    padding: 0 6px;
+    gap: 4px;
     font-size: 13px;
   }
 }
@@ -552,5 +556,20 @@
   }
   to {
     transform: translate3d(24px, -18px, 0) scale(1.12);
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1100px) {
+  .dock { display: grid; grid-template-columns: 2fr 2fr 1fr 1fr; }
+  .dockField { padding-inline: 6px; gap: 4px; }
+  .dockActions { grid-column: 1 / -1; width: 100%; > * { flex: 1; } }
+}
+@media (max-width: 760px) {
+  .dockField svg { display: none; }
+}
+@media (max-width: 399px) {
+  .dockField:not(.dockCompact) {
+    grid-column: 1 / -1;
+    > span { grid-template-columns: 1fr minmax(145px, 60%); align-items: center; }
   }
 }

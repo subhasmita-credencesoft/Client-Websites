@@ -294,3 +294,89 @@
   .field { gap: 6px; padding: 0 8px; }
   .field svg { width: 14px; height: 14px; }
 }
+.mobileBar, .shortAction { display: none; }
+
+@media (min-width: 1001px) {
+  .search { width: min(1100px, calc(100% - 8vw)); }
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(258px, 2fr) repeat(2, minmax(132px, 1fr)) minmax(192px, 1.4fr) auto;
+  }
+  .label { font-size: clamp(15px, 1.25vw, 16px); }
+  .field { padding-inline: 10px; gap: 8px; }
+}
+
+@media (min-width: 1001px) and (max-width: 1150px) {
+  .hotelName { display: none; }
+  .shortAction { display: inline; }
+}
+
+@media (max-width: 640px), (max-height: 600px) {
+  .search { display: none; }
+  .mobileBar {
+    position: relative;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    width: var(--hero-content-width);
+    margin: 0 auto;
+    padding: 8px;
+    flex: none;
+    background: white;
+    color: $ink;
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(20, 12, 16, .2);
+  }
+  .mobileTrigger {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 8px;
+    padding: 2px 4px;
+    min-height: 46px;
+    color: inherit;
+    svg { color: $mauve; flex: none; }
+    span { display: grid; gap: 3px; line-height: 1.25; }
+    strong { font-size: clamp(14px, 4vw, 16px); }
+    small { color: $ink-muted; font-size: clamp(12px, 3.2vw, 14px); }
+  }
+  .mobileBook {
+    background: $ink;
+    color: white;
+    border-radius: 12px;
+    padding: 0 clamp(12px, 4vw, 24px);
+    min-height: 46px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
+
+.mobileDialog {
+  width: min(390px, calc(100vw - 24px));
+  max-height: 90svh;
+  overflow-y: auto;
+  margin: auto;
+  padding: 18px;
+  border: none;
+  border-radius: 20px;
+  color: $ink;
+  background: white;
+  overscroll-behavior: contain;
+  &::backdrop { background: rgba(0,0,0,.55); }
+  label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 10px; font-size: 14px; }
+  select, input {
+    width: 100%; min-width: 0; min-height: 44px; padding: 8px; color: $ink; font-size: 16px;
+    border: 1px solid #ddd; border-radius: 8px; background: white;
+  }
+  [role="group"] { width: 100%; padding: 0; box-shadow: none; }
+  .send { width: 100%; margin: 8px 0 0; }
+}
+.mobileHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  button { width: 40px; height: 40px; font-size: 24px; }
+}

@@ -3,15 +3,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useBooking } from '@/context/BookingContext';
-import { bg } from '@/data/assets';
-import { PROPERTIES, bookingEngineLink } from '@/data/site';
-import { addDaysKey, fmtShort, nightsBetween, todayKey } from '@/lib/dates';
-import { fetchHotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
+import { PROPERTIES } from '@/data/site';
+import { fmtShort } from '@/lib/dates';
+import { stayStatus, fetchHotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
 import { getRoomPhotos } from '@/lib/roomPhotos';
 import { cx, formatINR } from '@/lib/utils';
-import { ArrowRightIcon, CheckIcon, PinIcon, PhoneIcon } from '@/components/ui/Icons';
+import { ChevronLeftIcon, ChevronRightIcon, ArrowRightIcon, CheckIcon, PinIcon, PhoneIcon } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useRoomSlides } from '@/hooks/useRoomSlides';
 import s from './HomeRoomsShowcase.module.scss';
 
 interface ShowcaseFallback {
@@ -93,27 +93,26 @@ export function HomeRoomsShowcase() {
   const booking = useBooking();
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const airportSelected = selectedProperty.slug === PROPERTIES[0].slug;
-  const fromDate = booking.checkIn ?? todayKey();
-  const toDate = booking.checkOut ?? addDaysKey(fromDate, 1);
-  const nights = Math.max(1, nightsBetween(fromDate, toDate));
-  const reducedMotion = useReducedMotion();
+  const { effectiveIn: fromDate, effectiveOut: toDate } = booking;
+  const nights = booking.nights;
 
   const [rooms, setRooms] = useState<HotelMateRoom[]>([]);
   const [loading, setLoading] = useState(true);
   const [liveError, setLiveError] = useState(false);
-  const [photoIndices, setPhotoIndices] = useState<Record<number, number>>({});
+  const roomSlides = useRoomSlides(selectedProperty.slug);
 
   useEffect(() => {
+    if (!fromDate || !toDate) return;
     const controller = new AbortController();
     setLoading(true);
     setLiveError(false);
     fetchHotelMateAvailability({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, controller.signal, selectedProperty.hotelmatePropertyId)
       .then((res) => {
-        setRooms(res.rooms);
+        if (!controller.signal.aborted) setRooms(res.rooms);
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === 'AbortError') return;
-        setLiveError(true);
+        if (!controller.signal.aborted) setLiveError(true);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -122,35 +121,11 @@ export function HomeRoomsShowcase() {
   }, [fromDate, toDate, booking.roomCount, booking.guests, selectedProperty.hotelmatePropertyId]);
 
   const fallbackRooms = useMemo(() => toFallbackRooms(), []);
-  const usingFallback = airportSelected && !loading && (liveError || rooms.length === 0);
+  const usingFallback = airportSelected && !loading && liveError;
   const list = usingFallback ? fallbackRooms : rooms;
 
-  useEffect(() => {
-    if (reducedMotion || !list.length) return;
-    const timer = window.setInterval(() => {
-      setPhotoIndices((current) => {
-        const next = { ...current };
-        let changed = false;
-        for (const room of list) {
-          const photoCount = getRoomPhotos(room, selectedProperty.slug).length;
-          if (photoCount < 2) continue;
-          next[room.id] = ((current[room.id] ?? 0) + 1) % photoCount;
-          changed = true;
-        }
-        return changed ? next : current;
-      });
-    }, 2000);
-    return () => window.clearInterval(timer);
-  }, [list, reducedMotion, selectedProperty.slug]);
 
-  const bookUrl = bookingEngineLink({
-    fromDate,
-    toDate,
-    noOfRooms: booking.roomCount,
-    noOfPersons: booking.guests,
-    noOfAdults: booking.adults,
-    noOfChildren: booking.children,
-  }, selectedProperty.slug);
+  const bookUrl = booking.bookUrl;
 
   return (
     <section id="rooms" className={s.section} aria-labelledby="home-rooms-title">
@@ -160,7 +135,7 @@ export function HomeRoomsShowcase() {
             <div>
               <p className={s.eyebrow}>
                 <span className={cx(s.dot, usingFallback ? s.dotWarm : s.dotLive)} aria-hidden="true" />
-                The Greenstar Collection · {fmtShort(fromDate)} – {fmtShort(toDate)} ({nights} night{nights === 1 ? '' : 's'})
+                The Greenstar Collection · {booking.ready ? `${fmtShort(fromDate)} - ${fmtShort(toDate)}` : 'Today - Tomorrow'} ({nights} night{nights === 1 ? '' : 's'})
               </p>
               <h2 id="home-rooms-title" className={s.title}>
                 {airportSelected ? 'Sanctuaries for restful arrivals' : selectedProperty.name}
@@ -183,7 +158,7 @@ export function HomeRoomsShowcase() {
                   </button>
                 ))}
               </div>
-              <Link href={airportSelected ? '/rooms/' : `/rooms/?property=${selectedProperty.slug}`} className={s.allRooms}>
+              <Link href={booking.roomsUrl} className={s.allRooms}>
                 All rooms &amp; live rates <ArrowRightIcon size={15} />
               </Link>
             </div>
@@ -199,26 +174,29 @@ export function HomeRoomsShowcase() {
               </article>
             ))}
           </div>
-        ) : !airportSelected && (liveError || rooms.length === 0) ? (
+        ) : !usingFallback && (liveError || rooms.length === 0) ? (
           <Reveal delay={80}>
             <div className={s.premiumCard}>
-              <div className={s.premiumThumb} style={{ backgroundImage: bg('propPremium', 800) }} />
+              <div className={s.premiumThumb} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={airportSelected ? 'propAirport' : 'propPremium'} width={320} />
+              </div>
               <div className={s.premiumInfo}>
                 <p className={s.premiumKicker}><PinIcon size={12} /> {selectedProperty.area}</p>
-                <h4>Live Premium room data could not be loaded</h4>
-                <p>Open the Premium rooms page to retry HotelMate availability or continue to its booking engine.</p>
-                <Link href={`/rooms/?property=${selectedProperty.slug}`}>View Premium live rooms <ArrowRightIcon size={14} /></Link>
+                <h4>{liveError ? 'Live availability is temporarily unavailable' : 'No rooms returned for these dates'}</h4>
+                <p>{liveError ? 'Try again or check directly on BookOne.' : 'Try another date range or change your room count.'}</p>
+                <Link href={booking.roomsUrl}>Search rooms <ArrowRightIcon size={14} /></Link>
                 <a href={bookUrl} target="_blank" rel="noopener noreferrer">Book {selectedProperty.name}</a>
               </div>
             </div>
           </Reveal>
         ) : (
           <div className={s.roomGrid}>
+            {usingFallback && <p role="status" style={{ gridColumn: '1 / -1' }}>Live availability is temporarily unavailable. These are example room categories. Confirm dates and rates on BookOne.</p>}
             {list.map((room, index) => {
               const photos = getRoomPhotos(room, selectedProperty.slug);
-              const photoIndex = (photoIndices[room.id] ?? 0) % photos.length;
+              const { index: photoIndex, select, bind } = roomSlides(room.id, photos.length);
               const photo = photos[photoIndex];
-              const soldOut = (room.available !== null && room.available < booking.roomCount) || room.availabilityStatus === 'Closed';
+              const status = stayStatus(room, booking.roomCount);
               const detailQuery = new URLSearchParams({
                 id: String(room.id),
                 property: selectedProperty.slug,
@@ -229,22 +207,22 @@ export function HomeRoomsShowcase() {
                 noOfAdults: String(booking.adults),
                 noOfChildren: String(booking.children),
               });
-              const detailsUrl = usingFallback ? `/rooms/?property=${selectedProperty.slug}` : `/room/?${detailQuery.toString()}`;
+              const detailsUrl = usingFallback ? booking.roomsUrl : `/room/?${detailQuery.toString()}`;
 
               return (
                 <Reveal key={room.id} delay={index * 70} className={s.roomCardWrap}>
                   <article className={s.roomCard}>
-                    <div className={s.cardMedia}>
+                    <div className={s.cardMedia} {...bind}>
                       <img
-                        key={`${room.id}-${photo.url}`}
+                        key={room.id}
                         src={photo.url}
                         alt={photo.description || `${room.name} at ${selectedProperty.name}`}
                         className={s.cardPhoto}
-                        loading={index === 0 ? 'eager' : 'lazy'}
+                        loading="lazy" decoding="async"
                         onError={(event) => {
                           const image = event.currentTarget;
-                          if (image.dataset.fallbackApplied) return;
-                          image.dataset.fallbackApplied = '1';
+                          if (image.getAttribute('src') === photo.fallback) return;
+                          image.alt = selectedProperty.name + ' exterior';
                           image.src = photo.fallback;
                         }}
                       />
@@ -253,8 +231,14 @@ export function HomeRoomsShowcase() {
                         {room.price !== null ? <><strong>{formatINR(room.price)}</strong><small> / night</small></> : 'View live rates'}
                       </span>
                       <span className={s.cardBadge}>{room.badge || `${selectedProperty.short} · ${String(index + 1).padStart(2, '0')}`}</span>
+                      {photos.length > 1 && (
+                        <div className={s.slideArrows}>
+                          <button type="button" aria-label={`Previous photo of ${room.name}`} onClick={() => select(photoIndex - 1)}><ChevronLeftIcon size={18} /></button>
+                          <button type="button" aria-label={`Next photo of ${room.name}`} onClick={() => select(photoIndex + 1)}><ChevronRightIcon size={18} /></button>
+                        </div>
+                      )}
                       <div className={s.cardImageTitle}>
-                        <small>PHOTO {String(photoIndex + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small>
+                        <small>{photo.propertyView ? 'HOTEL EXTERIOR' : 'PHOTO'} {String(photoIndex + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small>
                         <h3>{room.name}</h3>
                       </div>
                     </div>
@@ -266,7 +250,7 @@ export function HomeRoomsShowcase() {
                       <div className={s.cardFacts}>
                         <span>Sleeps {room.minimumOccupancy}{room.maximumOccupancy && room.maximumOccupancy !== room.minimumOccupancy ? `–${room.maximumOccupancy}` : ''}</span>
                         {room.roomSize !== null && <span>{room.roomSize}</span>}
-                        <span className={soldOut ? s.closedStatus : s.openStatus}>{soldOut ? 'Unavailable for these dates' : room.available !== null ? `${room.available} available` : 'Availability on request'}</span>
+                        <span className={status !== 'available' ? s.closedStatus : s.openStatus}>{status === 'unavailable' ? 'Unavailable for these dates' : status === 'available' ? `${room.available} available` : 'Availability on request'}</span>
                       </div>
                       {room.amenities.length > 0 && (
                         <ul className={s.cardAmenities}>
@@ -275,7 +259,7 @@ export function HomeRoomsShowcase() {
                       )}
                       <div className={s.cardActions}>
                         <Link href={detailsUrl} className={s.cardDetails}>View details <ArrowRightIcon size={14} /></Link>
-                        <a href={bookUrl} target="_blank" rel="noopener noreferrer" className={s.cardBook}>{soldOut ? 'Check dates' : 'Book now'}</a>
+                        <a href={bookUrl} target="_blank" rel="noopener noreferrer" className={s.cardBook}>{status === 'unavailable' ? 'Check dates' : ' Booknow'}</a>
                       </div>
                     </div>
                   </article>

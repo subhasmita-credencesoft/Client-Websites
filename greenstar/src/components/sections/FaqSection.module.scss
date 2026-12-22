@@ -53,7 +53,8 @@
     justify-content: space-between;
     gap: 20px;
     width: 100%;
-    padding: 22px 0;
+    padding: 22px 5px 22px 0;
+    overflow-wrap: anywhere;
     font-family: $font-serif;
     font-size: clamp(18px, 1.6vw, 23px);
     line-height: 1.3;
@@ -100,6 +101,6 @@
 
 @include mobile {
   .section { gap: 24px; }
-  .item button { gap: 12px; padding: 18px 0; font-size: clamp(17px, 5vw, 20px); }
+  .item button { gap: 12px; padding: 18px 5px 18px 0; font-size: clamp(17px, 5vw, 20px); }
   .panel p { padding-bottom: 18px; font-size: 14px; line-height: 1.65; }
 }

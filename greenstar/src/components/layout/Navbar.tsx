@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { NAV_LINKS, PROPERTIES, SITE, bookingEngineLink } from '@/data/site';
+import { NAV_LINKS, PROPERTIES, SITE } from '@/data/site';
 import { img } from '@/data/assets';
 import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
@@ -14,14 +14,7 @@ import s from './Navbar.module.scss';
 export function Navbar() {
   const booking = useBooking();
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
-  const bookingUrl = bookingEngineLink({
-    fromDate: booking.effectiveIn,
-    toDate: booking.effectiveOut,
-    noOfRooms: booking.roomCount,
-    noOfPersons: booking.guests,
-    noOfAdults: booking.adults,
-    noOfChildren: booking.children,
-  }, selectedProperty.slug);
+  const bookingUrl = booking.bookUrl;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -58,7 +51,7 @@ export function Navbar() {
         <div className={s.inner}>
           <div className={s.left}>
             <Link href="/" className={s.logo} aria-label={`${SITE.name} – home`}>
-              <img src={img('logo', 207)} alt={SITE.name} width={207} height={76} className={s.logoImg} />
+              <img loading="eager" decoding="async" src={img('logo', 207)} alt={SITE.name} width={207} height={76} className={s.logoImg} />
             </Link>
             <span className={s.divider} aria-hidden="true" />
             <span className={s.where}>

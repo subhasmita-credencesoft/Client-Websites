@@ -1,8 +1,8 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { img, type AssetKey } from '@/data/assets';
-import { bookingEngineLink, PROPERTIES } from '@/data/site';
+import { photoAlt, img, type AssetKey } from '@/data/assets';
+import { PROPERTIES } from '@/data/site';
 import { MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, useBooking } from '@/context/BookingContext';
 import { addDaysKey, todayKey } from '@/lib/dates';
 import { cssVars, cx } from '@/lib/utils';
@@ -25,10 +25,10 @@ const AIRPORT_SCENES: Scene[] = [
 ];
 
 const PREMIUM_SCENES: Scene[] = [
-  { key: 'premiumHeroOpening', label: 'Premium stay', area: 'Near SUM Hospital', pos: '50%' },
-  { key: 'premiumRoom01', label: 'Guest room', area: 'Comfortable room interiors', pos: '50%' },
-  { key: 'premiumRoom02', label: 'Room details', area: 'A second room view', pos: '50%' },
-  { key: 'premiumReception', label: 'Reception', area: 'The Greenstar Inn Premium', pos: '50%' },
+  { key: 'premiumRoom01', label: 'Premium Room', area: 'Near SUM Hospital', pos: '50%' },
+  { key: 'premiumRoom02', label: 'Executive Room', area: 'The Greenstar Inn Premium', pos: '50%' },
+  { key: 'premiumRoom03', label: 'Suite Room', area: 'The Greenstar Inn Premium', pos: '50%' },
+  { key: 'balcony:0', label: 'Deluxe with Balcony', area: 'The Greenstar Inn Premium', pos: '50%' },
 ];
 
 const HEADLINE = 'Rooms made for easy stays';
@@ -45,6 +45,7 @@ export function RoomsHero() {
   const [guestsDraft, setGuestsDraft] = useState(String(booking.guests));
   const [roomsDraft, setRoomsDraft] = useState(String(booking.roomCount));
 
+  useEffect(() => { setSceneIndex(0); }, [isPremium]);
   useEffect(() => { setGuestsDraft(String(booking.guests)); }, [booking.guests]);
   useEffect(() => { setRoomsDraft(String(booking.roomCount)); }, [booking.roomCount]);
 
@@ -54,7 +55,7 @@ export function RoomsHero() {
       setSceneIndex((prev) => (prev + 1) % scenes.length);
     }, SCENE_MS);
     return () => window.clearInterval(id);
-  }, [reducedMotion, scenes]);
+  }, [reducedMotion, scenes, sceneIndex]);
 
   useEffect(() => {
     const el = heroRef.current;
@@ -81,16 +82,8 @@ export function RoomsHero() {
     };
   }, [reducedMotion]);
 
-  const fromDate = booking.checkIn ?? todayKey();
-  const toDate = booking.checkOut ?? addDaysKey(fromDate, 1);
-  const bookUrl = bookingEngineLink({
-    fromDate,
-    toDate,
-    noOfRooms: booking.roomCount,
-    noOfPersons: booking.guests,
-    noOfAdults: booking.adults,
-    noOfChildren: booking.children,
-  }, selectedProperty.slug);
+  const { effectiveIn: fromDate, effectiveOut: toDate } = booking;
+  const bookUrl = booking.bookUrl;
 
   const scrollToRooms = () => {
     const target = document.getElementById('rooms');
@@ -103,7 +96,7 @@ export function RoomsHero() {
   return (
     <header ref={heroRef} className={s.hero} style={cssVars({ '--px': '0px', '--py': '0px' })}>
       {/* Multi-scene Ken Burns background stage */}
-      <div className={s.stage} aria-hidden="true">
+      <div className={s.stage} role="img" aria-label={photoAlt(activeScene.key)}>
         {scenes.map((scene, i) => (
           <div
             key={scene.key}
@@ -188,14 +181,14 @@ export function RoomsHero() {
         </div>
 
         {/* Glassmorphic Search & Quick-Jump Dock */}
-        <div className={s.dock} role="search" aria-label="Filter rooms by dates and guests">
+        <div id="room-search" className={s.dock} role="search" aria-label="Filter rooms by dates and guests">
           <label className={s.dockField}>
             <CalendarIcon size={16} />
             <span>
               <small>Check in</small>
               <input
                 type="date"
-                min={todayKey()}
+                min={booking.ready ? todayKey() : undefined}
                 value={fromDate}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -211,7 +204,7 @@ export function RoomsHero() {
               <small>Check out</small>
               <input
                 type="date"
-                min={addDaysKey(fromDate, 1)}
+                min={fromDate ? addDaysKey(fromDate, 1) : undefined}
                 value={toDate}
                 onChange={(event) => {
                   if (event.target.value) booking.setDates(fromDate, event.target.value);
@@ -235,8 +228,7 @@ export function RoomsHero() {
                   if (!raw) return;
                   const count = Number(raw);
                   if (!Number.isInteger(count) || count < 1 || count > MAX_ADULTS + MAX_CHILDREN) return;
-                  booking.setAdults(Math.min(count, MAX_ADULTS));
-                  booking.setChildren(Math.min(MAX_CHILDREN, Math.max(0, count - MAX_ADULTS)));
+                  booking.setGuests(count);
                 }}
                 onBlur={() => setGuestsDraft(String(booking.guests))}
               />

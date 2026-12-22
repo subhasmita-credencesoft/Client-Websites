@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { img } from '@/data/assets';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
 import { AIRPORT_STORY, STORY } from '@/data/experiences';
 import { PROPERTIES } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
@@ -52,9 +52,11 @@ export function StorySection() {
           <div
             key={step.time}
             className={cx(s.scene, i === active && s.on)}
-            style={{ backgroundImage: `url("${img(step.image, step.width)}")`, backgroundPosition: `center ${step.position}` }}
-            aria-hidden="true"
-          />
+            style={{ isolation: 'isolate' }}
+            aria-hidden={i !== active}
+          >
+            <CoverPhoto asset={step.image} position={`center ${step.position}`} />
+          </div>
         ))}
         <div className={s.shade} aria-hidden="true" />
 

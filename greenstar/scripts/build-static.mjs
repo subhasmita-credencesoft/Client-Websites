@@ -1,63 +1,59 @@
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { access, mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
+import { cp, mkdtemp, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const require = createRequire(import.meta.url);
-const nextBin = require.resolve('next/dist/bin/next');
-const parkedDir = path.join(root, `.static-build-${process.pid}`);
-const routes = [
-  'src/app/rooms/[slug]/page.tsx',
-];
-const parked = [];
-const exists = async (file) => access(file).then(() => true, () => false);
+const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
+const stage = await mkdtemp(path.join(root, '.static-build-'));
+const current = path.join(root, 'out');
+const previous = path.join(stage, 'previous');
+const candidate = path.join(stage, 'out');
+let preserve = false;
 
-// Restore route files left behind if a previous build process was forcibly stopped.
-for (const entry of await readdir(root, { withFileTypes: true })) {
-  if (!entry.isDirectory() || !entry.name.startsWith('.static-build-')) continue;
-  const staleDir = path.resolve(root, entry.name);
-  if (Date.now() - (await stat(staleDir)).mtimeMs < 10 * 60 * 1000) continue;
-  for (const relativePath of routes) {
-    const source = path.join(root, relativePath);
-    const backup = path.join(staleDir, relativePath.replaceAll('/', '__'));
-    if (!(await exists(source)) && await exists(backup)) {
-      await mkdir(path.dirname(source), { recursive: true });
-      await rename(backup, source);
-    }
-  }
-  await rm(staleDir, { recursive: true, force: true });
+function run(args) {
+  const result = spawnSync(process.execPath, args, {
+    cwd: stage, stdio: 'inherit',
+    env: { ...process.env, NEXT_OUTPUT_MODE: 'static', NEXT_DIST_DIR: '.next' },
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error('Static build or validation failed. Existing export retained.');
 }
 
 try {
-  await mkdir(parkedDir, { recursive: true });
-  for (const relativePath of routes) {
-    const source = path.join(root, relativePath);
-    const destination = path.join(parkedDir, relativePath.replaceAll('/', '__'));
+  // Next can share dependencies via the parent, but must not share the dev cache.
+  for (const name of ['src', 'public', 'package.json', 'next.config.mjs', 'tsconfig.json', 'next-env.d.ts',
+    '.eslintrc.json', '.env', '.env.local', '.env.production', '.env.production.local']) {
     try {
-      await rename(source, destination);
-      parked.push({ source, destination });
+      await cp(path.join(root, name), path.join(stage, name), { recursive: true });
     } catch (error) {
-      if (error?.code !== 'ENOENT') throw error;
+      if (!name.startsWith('.env') || error.code !== 'ENOENT') throw error;
     }
   }
+  // The old dynamic route is served by the Hostinger redirect.
+  await rm(path.join(stage, 'src/app/rooms/[slug]/page.tsx'), { force: true });
+  run([nextBin, 'build']);
+  run([path.join(root, 'scripts/check-hostinger.mjs'), candidate]);
 
-  const outputDir = path.resolve(root, 'out');
-  if (!outputDir.startsWith(`${root}${path.sep}`)) throw new Error('Refusing to clean an output directory outside the project.');
-  await rm(outputDir, { recursive: true, force: true });
-
-  const result = spawnSync(process.execPath, [nextBin, 'build'], {
-    cwd: root,
-    env: { ...process.env, NEXT_OUTPUT_MODE: 'static' },
-    stdio: 'inherit',
-  });
-  if (result.error) throw result.error;
-  if (result.status !== 0) process.exitCode = result.status ?? 1;
-} finally {
-  for (const { source, destination } of parked.reverse()) {
-    await mkdir(path.dirname(source), { recursive: true });
-    await rename(destination, source);
+  let hadPrevious = false;
+  try {
+    await rename(current, previous);
+    hadPrevious = true;
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
   }
-  await rm(parkedDir, { recursive: true, force: true });
+  try {
+    await rename(candidate, current);
+  } catch (error) {
+    if (hadPrevious) {
+      preserve = true;
+      await rename(previous, current);
+      preserve = false;
+    }
+    throw error;
+  }
+} finally {
+  if (!preserve) await rm(stage, { recursive: true, force: true, maxRetries: 3 });
+  else console.error('Restore the previous export from', previous);
 }

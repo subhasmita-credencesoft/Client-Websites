@@ -1,4 +1,4 @@
-import { bg } from '@/data/assets';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
 import { Parallax } from '@/components/ui/Parallax';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -29,12 +29,16 @@ export function AboutStory() {
       <div className={s.collage}>
         <Reveal className={s.big}>
           <Parallax speed={0.12} className={s.frame}>
-            <div className={s.photo} style={{ backgroundImage: bg('hotel1', 1400) }} />
+            <div className={s.photo} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={'hotel1'} />
+              </div>
           </Parallax>
         </Reveal>
         <Reveal delay={150} className={s.small}>
           <Parallax speed={0.2} className={s.frame}>
-            <div className={s.photo} style={{ backgroundImage: bg('hotel2', 1000) }} />
+            <div className={s.photo} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={'hotel2'} />
+              </div>
           </Parallax>
         </Reveal>
       </div>

@@ -1,0 +1,65 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Greenstar website audit | 22 December 2026</title>
+<style>@page{size:A4;margin:15mm}*{box-sizing:border-box}body{background:#edf3ef;color:#203530;font:15px/1.43 'Segoe UI',Arial,sans-serif;margin:0}section{background:white;max-width:850px;padding:5%;margin:22px auto;break-after:page}section:last-child{break-after:auto}header{display:flex;justify-content:space-between;border-bottom:2px solid #28654e;padding:0 0 12px;color:#21614d;letter-spacing:1.3px;text-transform:uppercase;font-size:12px;font-weight:bold}h1,h2{font:normal 37px/1.13 Georgia;color:#114635;margin:23px 0 15px}h3{font-size:17px;margin:17px 0 5px;color:#16513f}p{margin:5px 0 10px}aside{background:#e8f4ed;padding:14px 16px;border-left:4px solid #226c50;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 5px;text-align:left;border-bottom:1px solid #d8e4dd}th{background:#174838;color:white}small{color:#486457;display:block;overflow-wrap:anywhere}a{color:#145d49}strong{color:#893918}article{break-inside:avoid}@media print{body{background:white;font-size:10.6pt}section{padding:0;margin:0;max-width:none}h2{font-size:24pt}h3{font-size:12pt}table{font-size:9.7pt}*{print-color-adjust:exact}}</style>
+<section><header>Greenstar Inn &nbsp; / &nbsp; Website audit <span>22 December 2026 &nbsp; 01</span></header>
+<h1>Booking accuracy comes first</h1>
+<p><a href="https://www.thegreenstarinn.com/">The Greenstar Inn, Bhubaneswar</a> &nbsp; &middot; &nbsp; Airport Road and SUM Hospital</p>
+<aside><b>Fix the date, room identity and photo mapping before the next release.</b> A visitor can start with a past date, open a different room from the one requested, or see a balcony attached to a category that does not promise one.</aside>
+<h3>Priorities</h3>
+<table><tr><th>Priority</th><th>Action</th><th>Owner</th></tr>
+<tr><td>High</td><td>01&ndash;03 &nbsp; Correct dates, unavailable room IDs and Deluxe photos.</td><td>Frontend + hotel</td></tr>
+<tr><td>High</td><td>04&ndash;05 &nbsp; Preserve the guest split and clarify inventory status.</td><td>Booking team</td></tr>
+<tr><td>Medium</td><td>06&ndash;08 &nbsp; Confirm the booking handoff, remove internal charges from facilities and correct enquiry handling.</td><td>Integration + content</td></tr>
+<tr><td>Medium</td><td>09&ndash;12 &nbsp; Improve mobile search, image loading, keyboard access and export reliability.</td><td>Frontend + release</td></tr></table>
+<h3>What passed</h3>
+<p>All 12 sitemap URLs returned HTML with a matching canonical URL, matching Open Graph URL and one H1. The room detail route is excluded from indexing. The live <a href="https://www.thegreenstarinn.com/robots.txt">robots file</a>, <a href="https://www.thegreenstarinn.com/sitemap.xml">sitemap</a>, <a href="https://www.thegreenstarinn.com/llms.txt">AI guide</a> and rooms navigation payload returned HTTP 200.</p>
+<p>Both hotel availability endpoints returned room lists. A Premium search with two adults and one child preserved those counts on initial load. No horizontal overflow was measured in 15 browser samples. The local export contained 158 AVIF files, all below 250 KB.</p>
+<h3>Scope and limits</h3>
+<p>Reviewed source at commit 1b8d7334, live HTML, public availability responses and the Hostinger build. Sampled 390 &times; 844 and 1440 &times; 900 in headless Chrome. Findings are dated observations. Availability and network results can change.</p>
+<small>No booking, payment or enquiry was submitted. No hosting configuration, analytics, Search Console or private account was accessed. This is not a formal accessibility certification or a field Core Web Vitals study.</small></section>
+<section><header>Greenstar Inn &nbsp; / &nbsp; Booking accuracy <span>High priority &nbsp; 02</span></header>
+<h2>Protect the guest&rsquo;s selection</h2>
+<h3>01 &nbsp; Seven pages linked to a past date</h3>
+<p><strong>Reproduced live.</strong> On December 22, the first visible BookOne link after loading Facilities, Packages, Experiences, Where to go, How to reach, Reviews and About used December 19. All 12 sitemap pages also contained that date in their initial HTML. The hydrated homepage showed December 22&ndash;23 correctly.</p>
+<p>Make the first render date-neutral, calculate defaults on the client, and revalidate before opening BookOne. Preserve explicit future dates. Test a day after building, after midnight and with a saved hotel preference.</p>
+<small>BookingContext.tsx 126&ndash;128 &middot; Navbar.tsx 17&ndash;24 &middot; <a href="https://www.thegreenstarinn.com/about/">Check About</a></small>
+<h3>02 &nbsp; Invalid room ID silently opens a Suite</h3>
+<p><strong>Reproduced live.</strong> <a href="https://www.thegreenstarinn.com/room/?id=999999999&amp;property=the-greenstar-inn-premium">Open this invalid Premium room link</a>. The heading displayed Suite Room. The selection logic substitutes the first result whenever lookup fails.</p>
+<p>Use a default only when no ID was supplied. If a requested room is missing, explain that it is unavailable and offer alternatives with the original hotel, dates and occupancy intact.</p>
+<small>src/components/rooms/RoomDetailsClient.tsx 69&ndash;73</small>
+<h3>03 &nbsp; Two Premium categories share balcony photos</h3>
+<p><strong>API and source confirmed.</strong> Property 425 listed Deluxe Room and Deluxe Room with Balcony separately for December 28&ndash;29. The matcher routes both names to the balcony folder. Confirm the plain Deluxe set with the hotel and map by property and room ID. Until confirmed, use a clearly labeled property photo.</p>
+<small>src/lib/roomPhotos.ts 11&ndash;19 &middot; src/data/hotelPhotos.json</small>
+<h3>04 &nbsp; Editing guest totals can change children into adults</h3>
+<p>Start with two adults and one child, then increase total guests to four on Rooms. Both guest controls assign the first six guests to adults. Preserve the child count or use separate steppers. Verify three adults and one child reach the booking link.</p>
+<small>RoomsHero.tsx guest input &middot; LiveRooms.tsx 312&ndash;313</small>
+<h3>05 &nbsp; Unknown stock can appear available</h3>
+<p>Missing nightly coverage produces a null count, yet the card can say &ldquo;Available to book&rdquo;. Empty responses and outages also share fallback paths. Separate confirmed availability, sold out, missing data and transport errors. Check the selected plan for every night and requested room before labeling it available.</p>
+<small>hotelmate.ts 105&ndash;129 &middot; LiveRooms.tsx 160, 402, 452&ndash;456 &middot; HomeRoomsShowcase.tsx 125</small></section><section><header>Greenstar Inn &nbsp; / &nbsp; Guest experience <span>Medium priority &nbsp; 03</span></header>
+<h2>Make the next step clear</h2>
+<h3>06 &nbsp; Room and plan selection stop at the booking link</h3>
+<p>On the Premium Rooms test, 11 displayed BookOne links resolved to one URL. Dates and occupancy were present, but there was no selected room or rate-plan ID. Confirm supported parameters with BookOne before changing anything. If the engine requires a new selection, label the action &ldquo;Choose room on BookOne&rdquo;. Checkout behavior remains unverified.</p>
+<small>src/data/site.ts 109&ndash;136 &middot; LiveRooms.tsx 189, 604 &middot; RoomDetailsClient.tsx 137&ndash;147</small>
+<h3>07 &nbsp; Internal charges appear as hotel facilities</h3>
+<p><strong>Reproduced live.</strong> Airport <a href="https://www.thegreenstarinn.com/facilities/?property=the-greenstar-inn">Facilities</a> and Rooms displayed &ldquo;Booking Commisson&rdquo; and &ldquo;Other Service Charges&rdquo;. The component publishes the entire service list. Approve a list of guest amenities, separate paid extras and exclude accounting entries before display.</p>
+<small>src/lib/hotelmate.ts &middot; src/components/sections/FacilitiesGrid.tsx 35, 53&ndash;55</small>
+<h3>08 &nbsp; Premium enquiry text is discarded</h3>
+<p>The contact form requires a name and offers a special-request field. The Premium action opens the booking engine without those values. Airport uses a WhatsApp draft. The form also accepts past check-in dates and same-day departure. Separate enquiries from reservations and validate both dates before opening either destination.</p>
+<small>src/components/contact/EnquiryForm.tsx 42&ndash;65, 74, 95&ndash;99, 116&ndash;124</small>
+<h3>09 &nbsp; Homepage dates are hidden on phones</h3>
+<p>At 390 px the default dates were present in the DOM but the hero search bar was hidden. The desktop bar was visible. Offer a compact &ldquo;Dates and guests&rdquo; control that opens a sheet or takes guests to the Rooms filters with the correct property.</p>
+<small>src/components/hero/SearchBar.module.scss 19&ndash;21 &middot; mobile breakpoint 640 px</small>
+<h3>10 &nbsp; Gallery and hero request many images</h3>
+<p>Mobile Gallery reported 85 AVIF resources totaling 10.99 MB of encoded image bodies. The helper ignores thumbnail width, and the hero creates every background at once. Generate smaller derivatives, defer offscreen groups and preload only the first slide. Retest the initial request count and bytes with a cold cache.</p>
+<small>src/data/assets.ts &middot; GalleryGrid.tsx 49 &middot; EndlessDive.tsx imageStack</small>
+<h3>11 &nbsp; Keyboard navigation needs attention</h3>
+<p>Calendar day buttons announce only a number. The photo dialog handles Escape but lacks explicit focus entry, containment and restoration. Provide full date labels and test keyboard-only booking and photo navigation, including Shift+Tab and Escape.</p>
+<small>src/components/hero/Calendar.tsx 72&ndash;81 &middot; src/components/ui/Lightbox.tsx</small></section>
+<section><header>Greenstar Inn &nbsp; / &nbsp; Evidence and release <span>Verification &nbsp; 04</span></header>
+<h2>Live browser checks</h2>
+<p>Each row is a separate page load. The date is the first visible BookOne link&rsquo;s December 2026 check-in day. Image sizes are encoded AVIF body sizes recorded after about four to five seconds, including cached resources where reported. They do not measure unique network transfer or load time.</p>
+<table><tr><th>Page</th><th>Width</th><th>Check-in</th><th>AVIFs</th><th>MB</th></tr>
+<tr><td>Home &middot; Airport</td><td>390</td><td>Dec 22</td><td>18</td><td>1.88</td></tr><tr><td>Home &middot; Premium</td><td>1440</td><td>Dec 22</td><td>32</td><td>3.96</td></tr><tr><td>Rooms &middot; Premium</td><td>390</td><td>Dec 22</td><td>19</td><td>2.40</td></tr><tr><td>Gallery</td><td>390</td><td>Dec 22</td><td>85</td><td>10.99</td></tr><tr><td>Contact</td><td>390</td><td>Dec 22</td><td>3</td><td>0.35</td></tr><tr><td>FAQ</td><td>390</td><td>Dec 22</td><td>5</td><td>0.53</td></tr><tr><td>Facilities &middot; Airport</td><td>390</td><td><strong>Dec 19</strong></td><td>4</td><td>0.27</td></tr><tr><td>Room &middot; invalid ID</td><td>390</td><td>Dec 22</td><td>12</td><td>1.53</td></tr><tr><td>Rooms &middot; Airport</td><td>1440</td><td>Dec 22</td><td>11</td><td>0.85</td></tr><tr><td>Packages</td><td>390</td><td><strong>Dec 19</strong></td><td>5</td><td>0.35</td></tr><tr><td>Experiences</td><td>390</td><td><strong>Dec 19</strong></td><td>13</td><td>1.47</td></tr><tr><td>Where to go</td><td>390</td><td><strong>Dec 19</strong></td><td>10</td><td>1.15</td></tr><tr><td>How to reach</td><td>390</td><td><strong>Dec 19</strong></td><td>3</td><td>0.24</td></tr><tr><td>Reviews</td><td>390</td><td><strong>Dec 19</strong></td><td>3</td><td>0.24</td></tr><tr><td>About</td><td>390</td><td><strong>Dec 19</strong></td><td>5</td><td>0.36</td></tr></table>
+<h3>12 &nbsp; Local export reliability</h3>
+<p>The workspace initially lacked the out folder. The first production build compiled but failed while collecting page data for /_document. An isolated build passed all 19 generated routes, lint, type checks and the Hostinger checker for all 12 indexable pages. Font optimization was skipped because Google Fonts could not be downloaded. The cause of the first failure is unconfirmed.</p>
+<p>Build in a clean location, validate before replacing a previous export, and keep the last verified ZIP available for rollback. The current build script removes out before success is known.</p>
+<aside><b>Release checks</b> &nbsp; Repeat the seven stale-date cases on a different calendar day, check each Premium photo set against the inventory, and verify the handoff for two rooms with a child. Retest an unavailable ID and a failed availability request.</aside></section></html>

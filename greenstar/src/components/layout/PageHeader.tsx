@@ -1,7 +1,8 @@
 'use client';
 
 import { Fragment, type ReactNode } from 'react';
-import { bg, type AssetKey } from '@/data/assets';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
+import { type AssetKey } from '@/data/assets';
 import { PROPERTIES } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
 import { Parallax } from '@/components/ui/Parallax';
@@ -31,7 +32,9 @@ export function PageHeader({ eyebrow, title, lead, image = 'slide1', position = 
   return (
     <header className={s.header}>
       <Parallax speed={0.2} className={s.bg}>
-        <div className={s.photo} style={{ backgroundImage: bg(heroImage, 2400), backgroundPosition: `center ${position}` }} />
+        <div className={s.photo} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={heroImage} position={`center ${position}`} eager />
+              </div>
       </Parallax>
       <div className={s.orb} aria-hidden="true" />
       <div className={s.tint} aria-hidden="true" />

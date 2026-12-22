@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { bookingEngineLink, PROPERTIES, SITE, whatsappLink } from '@/data/site';
-import { useBooking } from '@/context/BookingContext';
+import { addDaysKey, todayKey } from '@/lib/dates';
+import { guestSplit, useBooking } from '@/context/BookingContext';
 import { ChatIcon, CheckIcon } from '@/components/ui/Icons';
 import { cx } from '@/lib/utils';
 import s from './EnquiryForm.module.scss';
@@ -18,7 +19,7 @@ interface FormState {
 
 const INITIAL: FormState = { name: '', checkIn: '', checkOut: '', hotel: PROPERTIES[0].name, guests: '2', message: '' };
 
-/** No backend: the enquiry is composed into a WhatsApp message to the front desk. */
+/** Prepare a draft only. The visitor sends it from WhatsApp or their mail app. */
 export function EnquiryForm() {
   const booking = useBooking();
   const [form, setForm] = useState<FormState>(() => ({
@@ -32,6 +33,19 @@ export function EnquiryForm() {
     setForm((current) => current.hotel === selectedProperty.name ? current : { ...current, hotel: selectedProperty.name });
   }, [selectedProperty.name]);
 
+  const premium = selectedProperty.slug === PROPERTIES[1].slug;
+  const today = booking.ready ? todayKey() : '';
+  const start = form.checkIn || booking.effectiveIn;
+  const earliestOut = start ? addDaysKey(start, 1) : '';
+  const datesValid = (!form.checkIn || form.checkIn >= today) && (!form.checkOut || form.checkOut >= earliestOut);
+  const guests = Number(form.guests);
+  const split = guestSplit(guests, booking.children);
+  const premiumUrl = bookingEngineLink(booking.ready ? {
+    fromDate: start,
+    toDate: form.checkOut || (booking.effectiveOut > start ? booking.effectiveOut : earliestOut),
+    noOfRooms: booking.roomCount, noOfPersons: guests, noOfAdults: split.adults, noOfChildren: split.children,
+  } : undefined, selectedProperty.slug);
+
   const update =
     (key: keyof FormState) =>
     (event: { target: { value: string } }) => {
@@ -42,26 +56,21 @@ export function EnquiryForm() {
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     const property = PROPERTIES.find((item) => item.name === form.hotel) ?? PROPERTIES[0];
-    if (property.slug === PROPERTIES[1].slug) {
-      const bookingUrl = bookingEngineLink({
-        fromDate: form.checkIn || booking.effectiveIn,
-        toDate: form.checkOut || booking.effectiveOut,
-        noOfRooms: booking.roomCount,
-        noOfPersons: Number(form.guests) || booking.guests,
-      }, property.slug);
-      window.open(bookingUrl, '_blank', 'noopener,noreferrer');
-      setSent(true);
-      return;
-    }
+    if (!datesValid) return;
     const lines = [
-      `Hello ${SITE.name}, this is ${form.name || 'a guest'}.`,
+      `Hello ${property.name}, this is ${form.name || 'a guest'}.`,
       `Hotel: ${form.hotel}`,
       form.checkIn && `Check-in: ${form.checkIn}`,
       form.checkOut && `Check-out: ${form.checkOut}`,
       `Guests: ${form.guests}`,
       form.message && `\n${form.message}`,
     ].filter(Boolean);
-    window.open(whatsappLink(lines.join('\n')), '_blank', 'noopener,noreferrer');
+    const body = lines.join('\n');
+    if (premium) {
+      window.location.href = 'mailto:' + property.email + '?subject=Stay%20enquiry&body=' + encodeURIComponent(body);
+    } else {
+      window.open(whatsappLink(body), '_blank', 'noopener,noreferrer');
+    }
     setSent(true);
   };
 
@@ -92,11 +101,11 @@ export function EnquiryForm() {
       <div className={s.two}>
         <label className={s.field}>
           <span>Check in</span>
-          <input type="date" value={form.checkIn} onChange={update('checkIn')} />
+          <input type="date" min={today || undefined} value={form.checkIn} onChange={update('checkIn')} />
         </label>
         <label className={s.field}>
           <span>Check out</span>
-          <input type="date" value={form.checkOut} min={form.checkIn || undefined} onChange={update('checkOut')} />
+          <input type="date" value={form.checkOut} min={earliestOut || undefined} onChange={update('checkOut')} />
         </label>
       </div>
 
@@ -116,15 +125,22 @@ export function EnquiryForm() {
         <textarea rows={4} value={form.message} onChange={update('message')} placeholder="Special requests, number of rooms…" />
       </label>
 
+      {!datesValid && <p role="alert">Choose today or later for check-in and a later date for check-out.</p>}
       <button type="submit" className={cx(s.submit, sent && s.done)}>
         {sent ? (
-          <>{form.hotel === PROPERTIES[1].name ? 'Opened Premium booking' : 'Opened WhatsApp'} <CheckIcon size={16} /></>
+          <>{premium ? 'Email draft prepared' : 'WhatsApp draft prepared'} <CheckIcon size={16} /></>
         ) : (
           <>
-            {form.hotel === PROPERTIES[1].name ? <><ChatIcon size={16} /> Book Premium online</> : <><ChatIcon size={16} /> Send via WhatsApp</>}
+            {premium ? <>Email Premium reception</> : <><ChatIcon size={16} /> Send via WhatsApp</>}
           </>
         )}
       </button>
+      {premium && (
+        <div>
+          <p>Send the draft in your email app or write to {selectedProperty.email}.</p>
+          {datesValid && <a className={s.online} href={premiumUrl} target="_blank" rel="noopener noreferrer">Book Premium online</a>}
+        </div>
+      )}
     </form>
   );
 }

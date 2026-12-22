@@ -151,6 +151,7 @@
 
   > span {
     display: grid;
+    min-width: 0;
     width: 100%;
     gap: 2px;
   }
@@ -233,6 +234,7 @@
 }
 
 .profileImage {
+  position: relative;
   min-height: 430px;
   background-position: center;
   background-size: cover;
@@ -994,9 +996,15 @@
   .profileFacts { grid-template-columns: minmax(0, 1fr); }
   .profileActions { flex-direction: column; .book, .detailsButton { width: 100%; } }
 
-  // Hide booking input bar on mobile view; keep filter tabs and direct booking links
   .dateRow {
-    display: none;
+    padding: 10px;
+    label {
+      min-width: 0;
+      padding: 6px;
+      background: rgba(29, 26, 28, .04);
+      svg { display: none; }
+      input { min-width: 0; font-size: 16px; }
+    }
   }
 
   .grid,
@@ -1069,4 +1077,24 @@
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+.propertyView {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,.7);
+  color: white;
+  padding: 5px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+@media (max-width: 399px) {
+  .dateRow label:not(.numField) {
+    grid-column: 1 / -1;
+    > span { grid-template-columns: 1fr minmax(145px, 60%); align-items: center; }
+  }
 }

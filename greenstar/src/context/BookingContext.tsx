@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { addDaysKey, nightsBetween, todayKey } from '@/lib/dates';
-import { PROPERTIES } from '@/data/site';
+import { bookingEngineLink, PROPERTIES } from '@/data/site';
 const PROPERTY_STORAGE_KEY = 'greenstar-selected-property';
 export const MAX_ADULTS = 6;
 export const MAX_CHILDREN = 4;
@@ -41,7 +41,16 @@ export function readBookingParams(params: URLSearchParams, fallback: {
   return { fromDate, toDate, noOfRooms, noOfPersons: adults + kids, adults, kids };
 }
 
+export function guestSplit(total: number, currentChildren: number) {
+  const adults = Math.min(MAX_ADULTS, Math.max(1, total - currentChildren));
+  return { adults, children: total - adults };
+}
+
 interface BookingApi {
+  ready: boolean;
+  bookUrl: string;
+  roomsUrl: string;
+  setGuests: (total: number) => void;
   propertySlug: string;
   /** raw selection from the search bar (null = not chosen yet) */
   checkIn: string | null;
@@ -64,6 +73,20 @@ interface BookingApi {
 const BookingContext = createContext<BookingApi | null>(null);
 
 export function BookingProvider({ children: content }: { children: ReactNode }) {
+  const [today, setToday] = useState('');
+  useEffect(() => {
+    const refresh = () => setToday(todayKey());
+    refresh();
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('pageshow', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
   const [checkIn, setCheckIn] = useState<string | null>(null);
   const [checkOut, setCheckOut] = useState<string | null>(null);
   const [adults, setAdultsState] = useState(2);
@@ -94,8 +117,9 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   }, []);
 
   const setDates = useCallback((i: string | null, o: string | null) => {
+    if (i && (!validDateKey(i) || i < todayKey())) return;
     setCheckIn(i);
-    setCheckOut(o);
+    setCheckOut(i && validDateKey(o) && o > i ? o : null);
   }, []);
 
   const setAdults = useCallback((n: number) => {
@@ -124,18 +148,34 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   }, []);
 
   const value = useMemo<BookingApi>(() => {
-    const effectiveIn = checkIn ?? todayKey();
-    const effectiveOut = checkOut ?? addDaysKey(effectiveIn, 1);
+    const effectiveIn = checkIn && checkIn >= today ? checkIn : today;
+    const effectiveOut = effectiveIn && checkOut && checkOut > effectiveIn ? checkOut
+      : effectiveIn ? addDaysKey(effectiveIn, 1) : '';
+    const params = {
+      fromDate: effectiveIn, toDate: effectiveOut, noOfRooms: roomCount,
+      noOfPersons: adults + kids, noOfAdults: adults, noOfChildren: kids,
+    };
+    const query = new URLSearchParams({ property: propertySlug });
+    if (today) Object.entries(params).forEach(([key, value]) => query.set(key, String(value)));
     return {
-      checkIn,
-      checkOut,
+      ready: Boolean(today),
+      bookUrl: bookingEngineLink(today ? params : undefined, propertySlug),
+      roomsUrl: '/rooms/?' + query.toString(),
+      setGuests(total) {
+        if (!Number.isInteger(total) || total < 1 || total > MAX_ADULTS + MAX_CHILDREN) return;
+        const split = guestSplit(total, kids);
+        setAdults(split.adults);
+        setChildren(split.children);
+      },
+      checkIn: checkIn && checkIn >= today ? checkIn : null,
+      checkOut: checkOut && checkOut > effectiveIn ? checkOut : null,
       propertySlug,
       adults,
       children: kids,
       roomCount,
       effectiveIn,
       effectiveOut,
-      nights: Math.max(1, nightsBetween(effectiveIn, effectiveOut)),
+      nights: today ? Math.max(1, nightsBetween(effectiveIn, effectiveOut)) : 1,
       guests: adults + kids,
       setDates,
       setAdults,
@@ -143,7 +183,7 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
       setRoomCount,
       setProperty,
     };
-  }, [checkIn, checkOut, adults, kids, roomCount, propertySlug, setDates, setAdults, setChildren, setRoomCount, setProperty]);
+  }, [today, checkIn, checkOut, adults, kids, roomCount, propertySlug, setDates, setAdults, setChildren, setRoomCount, setProperty]);
 
   return <BookingContext.Provider value={value}>{content}</BookingContext.Provider>;
 }

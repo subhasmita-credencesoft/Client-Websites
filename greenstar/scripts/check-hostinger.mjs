@@ -26,6 +26,7 @@ for (const url of urls) {
   assert(html.includes('rel="canonical" href="' + url + '"'), 'Canonical ' + url);
   assert(html.includes('property="og:url" content="' + url + '"'), 'Social URL ' + url);
   assert(!html.includes('noindex'), url);
+  assert(!html.includes('checkinDay='), 'Build-time booking date in ' + url);
   assert(guide.includes('](' + url + ')'), 'Missing guide link ' + url);
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const description = html.match(/name="description" content="([^"]+)"/)?.[1];
@@ -51,4 +52,7 @@ for (const url of urls) {
 }
 assert.equal(titles.size, urls.length);
 assert.equal(descriptions.size, urls.length);
+for (const file of readdirSync(path.join(root, 'images/greenstar-avif'), { recursive: true })) {
+  if (file.endsWith('.avif')) assert(existsSync(path.join(root, 'images/thumbs/greenstar-avif', file)), 'Missing thumbnail for ' + file);
+}
 console.log('Verified ' + urls.length + ' sitemap pages, metadata, local links, hotel and FAQ data, robots.txt and llms.txt.');

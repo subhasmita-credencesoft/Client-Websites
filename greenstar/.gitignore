@@ -7,3 +7,4 @@ out
 .build-room-diagnostic
 .asset-sources/
 /greenstar-hostinger.zip
+.static-build-*/

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { bg } from '@/data/assets';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
 import { PACKAGES } from '@/data/packages';
 import { PROPERTIES, whatsappLink } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
@@ -51,7 +51,8 @@ export function PackagesSection({ showAll = false, heading = true }: Props) {
           <Reveal key={pkg.slug} delay={i * 90}>
             <Tilt3D maxTilt={3}>
             <article className={s.card}>
-              <div className={s.media} style={{ backgroundImage: bg(image, pkg.width) }}>
+              <div className={s.media} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={image} />
                 <span className={s.nights}>{pkg.nights}</span>
               </div>
               <div className={s.body}>

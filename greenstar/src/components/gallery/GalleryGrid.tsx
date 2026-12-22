@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { img } from '@/data/assets';
+import { useEffect, useMemo, useState } from 'react';
+import { useInView } from '@/hooks/useInView';
+import { img, photoAlt } from '@/data/assets';
 import { GALLERY, GALLERY_CATEGORIES, galleryForProperty, type GalleryItem } from '@/data/gallery';
 import { PROPERTIES } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
@@ -9,6 +10,11 @@ import { cx } from '@/lib/utils';
 import { Lightbox } from '@/components/ui/Lightbox';
 import { Reveal } from '@/components/ui/Reveal';
 import s from './GalleryGrid.module.scss';
+
+function GalleryPhoto({ item }: { item: GalleryItem }) {
+  const [ref, nearby] = useInView<HTMLImageElement>(0, '600px');
+  return <img ref={ref} className={s.photo} src={nearby ? img(item.key, Math.min(560, item.thumbW)) : undefined} decoding="async" loading="lazy" alt={photoAlt(item.key)} />;
+}
 
 interface Props {
   /** defaults to the full gallery */
@@ -25,8 +31,9 @@ export function GalleryGrid({ items = GALLERY, filterable = false }: Props) {
 
   const propertyItems = useMemo(() => galleryForProperty(items, selectedProperty.slug), [items, selectedProperty.slug]);
   const visible = useMemo(() => (filter === 'All' ? propertyItems : propertyItems.filter((item) => item.cat === filter)), [propertyItems, filter]);
+  useEffect(() => { setOpen(null); }, [filter, selectedProperty.slug]);
   const lightboxItems = useMemo(
-    () => visible.map((item) => ({ src: img(item.key, item.fullW), alt: item.label, caption: `${item.label} · ${item.cat}` })),
+    () => visible.map((item) => ({ src: img(item.key, item.fullW), alt: photoAlt(item.key), caption: `${item.label} · ${item.cat}` })),
     [visible],
   );
 
@@ -45,8 +52,8 @@ export function GalleryGrid({ items = GALLERY, filterable = false }: Props) {
       <div className={s.grid}>
         {visible.map((item, i) => (
           <Reveal key={`${item.key}-${filter}`} delay={(i % 4) * 70} className={cx(s.cell, s[item.size])}>
-            <button type="button" className={s.tile} onClick={() => setOpen(i)} aria-label={`Open photo: ${item.label}`}>
-              <img className={s.photo} src={img(item.key, item.thumbW)} loading="lazy" decoding="async" alt="" />
+            <button type="button" className={s.tile} onClick={() => setOpen(i)} aria-label={`Open photo: ${photoAlt(item.key)}`}>
+              <GalleryPhoto item={item} />
               <span className={s.shade} />
               <span className={s.caption}>
                 <strong>{item.label}</strong>

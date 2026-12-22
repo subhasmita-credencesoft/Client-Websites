@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { bg } from '@/data/assets';
-import { ALL_PAGES, bookingEngineLink, PROPERTIES, SITE } from '@/data/site';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
+import { ALL_PAGES, PROPERTIES, SITE } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
 import { PhoneIcon, PinIcon } from '@/components/ui/Icons';
@@ -18,7 +18,7 @@ interface Props {
 export function MenuOverlay({ open, onClose }: Props) {
   const booking = useBooking();
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
-  const bookingUrl = bookingEngineLink({ fromDate: booking.effectiveIn, toDate: booking.effectiveOut, noOfRooms: booking.roomCount, noOfPersons: booking.guests, noOfAdults: booking.adults, noOfChildren: booking.children }, selectedProperty.slug);
+  const bookingUrl = booking.bookUrl;
   const pathname = usePathname();
   return (
     <div id="site-menu" className={cx(s.menu, open && s.open)} aria-hidden={!open}>
@@ -44,7 +44,9 @@ export function MenuOverlay({ open, onClose }: Props) {
         </nav>
 
         <aside className={s.side}>
-          <div className={s.photo} style={{ backgroundImage: bg('slide2', 1200) }} />
+          <div className={s.photo} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={'slide2'} />
+              </div>
           <div className={s.contact}>
             <a href={SITE.phoneHref} tabIndex={open ? 0 : -1}>
               <PhoneIcon size={16} /> {SITE.phone}

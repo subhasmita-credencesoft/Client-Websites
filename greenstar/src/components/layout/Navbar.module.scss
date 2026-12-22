@@ -369,3 +369,15 @@
     padding: 0 12px;
   }
 }
+
+@media (max-width: 520px) {
+  .nav { padding-inline: 10px; }
+  .inner, .right { gap: 6px; }
+  .propertySwitch { display: grid; grid-template-columns: 2fr 3fr; width: clamp(146px, 40vw, 194px); }
+  .propertyOption { padding-inline: 2px; font-size: clamp(10px, 2.6vw, 12px); white-space: normal; }
+}
+@media (max-width: 389px) {
+  .logo { padding-inline: 5px; }
+  .logoImg { height: 22px; }
+  .book { padding-inline: 7px; }
+}

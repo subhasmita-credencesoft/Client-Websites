@@ -1,7 +1,8 @@
 'use client';
 
 import { useBooking } from '@/context/BookingContext';
-import { bg, type AssetKey } from '@/data/assets';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
+import { type AssetKey } from '@/data/assets';
 import { Parallax } from '@/components/ui/Parallax';
 import { Reveal } from '@/components/ui/Reveal';
 import s from './ParallaxBand.module.scss';
@@ -25,7 +26,9 @@ export function ParallaxBand({ image = 'slide1', width = 2400, position = '60%',
   return (
     <section className={s.band}>
       <Parallax speed={0.28} className={s.bg}>
-        <div className={s.photo} style={{ backgroundImage: bg(cover, width), backgroundPosition: `center ${position}` }} />
+        <div className={s.photo} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={cover} position={`center ${position}`} width={width} />
+              </div>
       </Parallax>
       <div className={s.shade} aria-hidden="true" />
       <Reveal className={s.copy}>

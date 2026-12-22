@@ -13,7 +13,7 @@ export function Footer() {
       <div className={s.inner}>
         <div className={s.brand}>
           <Link href="/" className={s.logoLink} aria-label={`${SITE.name} – home`}>
-            <img src={img('logo', 207)} alt={SITE.name} width={207} height={76} className={s.logoImg} />
+            <img loading="lazy" decoding="async" src={img('logo', 207)} alt={SITE.name} width={207} height={76} className={s.logoImg} />
           </Link>
           <p className={s.tag}>{SITE.tagline}.</p>
           <a

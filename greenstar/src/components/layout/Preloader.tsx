@@ -53,7 +53,7 @@ export function Preloader() {
       <div className={s.glow} />
       <div className={s.inner}>
         <div className={s.brandPill}>
-          <img src={img('logo', 207)} alt={SITE.name} width={207} height={76} className={s.logoImg} />
+          <img loading="eager" decoding="async" src={img('logo', 207)} alt={SITE.name} width={207} height={76} className={s.logoImg} />
         </div>
         <div className={s.barTrack}>
           <span className={s.barFill} />

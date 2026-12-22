@@ -51,7 +51,7 @@ export function FacilitiesGrid() {
     ...selectedProperty.features,
   ], [selectedProperty]);
   const facilityCards = [
-    { title: 'Hotel facilities', values: apiServices, icon: 'food' as const },
+    { title: 'Hotel facilities and services', values: apiServices, icon: 'food' as const },
     { title: 'Room amenities', values: roomAmenities, icon: 'wifi' as const },
   ];
 
@@ -93,7 +93,7 @@ export function FacilitiesGrid() {
           <ul>
             <li>{selectedProperty.line1}, {selectedProperty.line2}, Odisha {selectedProperty.pin}</li>
             <li><a href={selectedProperty.phoneHref}>{selectedProperty.phone}</a> · <a href={`mailto:${selectedProperty.email}`}>{selectedProperty.email}</a></li>
-            <li>Facility availability can vary by room and date. Confirm specific requests with the hotel before booking.</li>
+            <li>Services such as extra beds, meals and late check-out may cost extra. Confirm availability and charges with the hotel.</li>
           </ul>
         </aside>
       </Reveal>

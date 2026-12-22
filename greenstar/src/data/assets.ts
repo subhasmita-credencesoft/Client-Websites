@@ -19,20 +19,49 @@ export function photoKey(group: PhotoGroup, index: number): PhotoKey {
   return `${group}:${index}`;
 }
 
-/**
- * Resolve a locally bundled image. The width argument remains part of the public
- * helper signature because visual components request different display sizes.
- */
-export function img(key: AssetKey, _width: number): string {
+export function thumbnail(url: string) {
+  return url.replace(/^\/images\//, '/images/thumbs/');
+}
+
+export function img(key: AssetKey, width: number): string {
+  const prefix = width <= 560 ? '/images/thumbs/' : '/images/';
   const asset = key as keyof typeof manifest.assets;
   const local = key.includes(':') ? key : covers[asset];
   if (local) {
     const [group, index] = local.split(':');
     const path = photos[group as PhotoGroup].files[Number(index)];
-    return '/images/greenstar-avif/' + path.split('/').map(encodeURIComponent).join('/');
+    return prefix + 'greenstar-avif/' + path.split('/').map(encodeURIComponent).join('/');
   }
-  return '/images/' + manifest.assets[asset];
+  return prefix + manifest.assets[asset];
 }
 
 /** CSS `background-image` value for an asset. */
 export const bg = (key: AssetKey, width: number): string => `url("${img(key, width)}")`;
+
+const landmarks: Record<string, string> = {
+  skyLanternDay: 'Sky Lantern in daylight', skyLanternEvening: 'Sky Lantern in the evening',
+  sumHospital: 'SUM Hospital', khandagiri: 'Khandagiri caves', lingaraj: 'Lingaraj Temple',
+  nandankanan: 'Nandankanan Zoological Park', wonderla: 'Wonderla amusement park',
+  dhauli: 'Dhauli Peace Pagoda', puri: 'Puri', konark: 'Konark Sun Temple', logo: 'The Greenstar Inn',
+};
+
+export function photoAlt(key: AssetKey): string {
+  const local = key.includes(':') ? key : covers[key as keyof typeof manifest.assets];
+  if (!local) return landmarks[key] || 'The Greenstar Inn, Bhubaneswar';
+  const [name, number] = local.split(':');
+  const group = name as PhotoGroup;
+  const i = Number(number);
+  const label = photos[group].label;
+  if (group === 'airportFront') {
+    return ['Entrance sign', 'Front entrance', 'Green hotel facade', 'Reception desk', 'Guest corridor', 'Hallway'][i] + ' at The Greenstar Inn Airport';
+  }
+  if (group === 'premiumCommon') {
+    return (['Hotel exterior', 'Reception desk', 'Lobby', 'Lift'][i] || (i === 9 || i === 13 ? 'Lobby seating' : 'Lobby and reception')) + ' at The Greenstar Inn Premium';
+  }
+  const bathroomStart: Partial<Record<PhotoGroup, number>> = { deluxe: 5, twin: 15, premiumRoom: 10, executive: 5, suite: 6 };
+  const view = i >= (bathroomStart[group] ?? Infinity) ? 'bathroom'
+    : group === 'conference' ? 'meeting table' : group === 'suite' && i === 5 ? 'entrance'
+    : group === 'airportSuite' ? 'double bed with gold tree mural' : 'bedroom';
+  const hotel = ['premiumRoom', 'executive', 'suite', 'balcony', 'conference'].includes(group) ? 'Premium' : 'Airport';
+  return `${label} ${view} at The Greenstar Inn ${hotel}, view ${i + 1}`;
+}

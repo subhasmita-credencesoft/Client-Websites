@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { bg } from '@/data/assets';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
 import { EXPERIENCES } from '@/data/experiences';
 import { PROPERTIES } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
@@ -127,7 +127,9 @@ export function ExperienceRows() {
         <article key={item.slug} id={item.slug} data-experience-row data-experience-index={i} className={cx(s.row, i % 2 === 1 && s.flip)}>
           <Reveal className={s.media}>
             <Parallax speed={0.12} className={s.frame}>
-              <div data-experience-media className={s.photo} style={{ backgroundImage: bg(item.image, item.width >= 2400 ? 1200 : item.width), backgroundPosition: `center ${item.position}` }} />
+              <div data-experience-media className={s.photo} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={item.image} position={`center ${item.position}`} />
+              </div>
             </Parallax>
           </Reveal>
 

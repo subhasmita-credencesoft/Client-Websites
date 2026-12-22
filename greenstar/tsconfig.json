@@ -38,6 +38,8 @@
     ".next-export-build/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    ".static-build-*",
+    ".build-room-diagnostic"
   ]
 }

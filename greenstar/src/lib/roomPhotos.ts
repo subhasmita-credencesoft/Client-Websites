@@ -1,4 +1,4 @@
-import { img, photoKey, type PhotoGroup } from '@/data/assets';
+import { img, photoAlt, photoKey, type PhotoGroup } from '@/data/assets';
 import photos from '@/data/hotelPhotos.json';
 import type { HotelMateRoom } from '@/lib/hotelmate';
 
@@ -6,14 +6,25 @@ export interface RoomPhoto {
   url: string;
   description: string;
   fallback: string;
+  propertyView?: boolean;
 }
 
-function roomGroup(name: string, premium: boolean): PhotoGroup {
+// Room IDs are scoped to their HotelMate property. No verified photo exists for 1489.
+const airportRooms: Record<number, PhotoGroup> = {
+  1372: 'classic', 1373: 'saver', 1374: 'airportSuite', 2698: 'deluxe', 3005: 'saver',
+};
+const premiumRooms: Record<number, PhotoGroup> = {
+  1375: 'suite', 1376: 'balcony', 1489: 'premiumCommon', 3013: 'executive', 3014: 'premiumRoom',
+};
+
+function roomGroup(id: number, name: string, premium: boolean): PhotoGroup {
+  const known = (premium ? premiumRooms : airportRooms)[id];
+  if (known) return known;
   const type = name.toLowerCase();
   if (/\bsuites?\b|\bsuit\b/.test(type)) return premium ? 'suite' : 'airportSuite';
   if (premium) {
     if (/exec|exhu/.test(type)) return 'executive';
-    if (/balcon|delux/.test(type)) return 'balcony';
+    if (/balcon/.test(type)) return 'balcony';
     if (/conference|meeting/.test(type)) return 'conference';
     if (type.includes('premium')) return 'premiumRoom';
     return 'premiumCommon';
@@ -26,14 +37,17 @@ function roomGroup(name: string, premium: boolean): PhotoGroup {
 }
 
 // Never substitute another room category when a hotel has no matching photos.
-export function getRoomPhotos(room: Pick<HotelMateRoom, 'name'>, propertySlug?: string): RoomPhoto[] {
+export function getRoomPhotos(room: Pick<HotelMateRoom, 'id' | 'name'>, propertySlug?: string): RoomPhoto[] {
   const premium = propertySlug === 'the-greenstar-inn-premium';
-  const group = roomGroup(room.name, premium);
+  const group = roomGroup(room.id, room.name, premium);
   const set = photos[group];
   const fallback = img(premium ? 'propPremium' : 'propAirport', 1200);
+  if (group === 'premiumCommon' || group === 'airportFront') {
+    return [{ url: fallback, fallback, description: set.label + ' exterior', propertyView: true }];
+  }
   return set.files.map((_, index) => ({
     url: img(photoKey(group, index), 1400),
-    description: `${set.label} · ${index + 1} of ${set.files.length}`,
+    description: photoAlt(photoKey(group, index)),
     fallback,
   }));
 }

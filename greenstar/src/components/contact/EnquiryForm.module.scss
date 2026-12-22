@@ -81,3 +81,10 @@
     background: $green;
   }
 }
+.online {
+  display: inline-block;
+  margin-top: 10px;
+  color: $green;
+  font-weight: 700;
+  text-decoration: underline;
+}

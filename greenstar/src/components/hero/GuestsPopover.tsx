@@ -34,10 +34,10 @@ export function Stepper({ label, hint, value, min, max, onChange }: StepperProps
 }
 
 /** Adult, child, and room counters shown under the search bar. */
-export function GuestsPopover() {
+export function GuestsPopover({ embedded = false }: { embedded?: boolean }) {
   const { adults, children, roomCount, setAdults, setChildren, setRoomCount } = useBooking();
   return (
-    <div className={s.card} role="dialog" aria-label="Choose guests">
+    <div className={s.card} role={embedded ? 'group' : 'dialog'} aria-label="Choose guests">
       <Stepper label="Adults" hint="13+ years" value={adults} min={1} max={MAX_ADULTS} onChange={setAdults} />
       <Stepper label="Children" hint="2–12 years" value={children} min={0} max={MAX_CHILDREN} onChange={setChildren} />
       <Stepper label="Rooms" hint="Number of rooms" value={roomCount} min={1} max={MAX_ROOMS} onChange={setRoomCount} />

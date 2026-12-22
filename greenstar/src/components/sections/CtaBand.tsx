@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { bg } from '@/data/assets';
-import { PROPERTIES, bookingEngineLink } from '@/data/site';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
+import { PROPERTIES } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
 import { Reveal } from '@/components/ui/Reveal';
 import { PhoneIcon } from '@/components/ui/Icons';
@@ -11,18 +11,12 @@ import s from './CtaBand.module.scss';
 export function CtaBand() {
   const booking = useBooking();
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
-  const bookingUrl = bookingEngineLink({
-    fromDate: booking.effectiveIn,
-    toDate: booking.effectiveOut,
-    noOfRooms: booking.roomCount,
-    noOfPersons: booking.guests,
-    noOfAdults: booking.adults,
-    noOfChildren: booking.children,
-  }, selectedProperty.slug);
+  const bookingUrl = booking.bookUrl;
   return (
     <section className={s.section}>
       <Reveal>
-        <div className={s.band} style={{ backgroundImage: bg(selectedProperty.slug === PROPERTIES[1].slug ? 'premiumRoom01' : 'hotel1', 1200) }}>
+        <div className={s.band} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={selectedProperty.slug === PROPERTIES[1].slug ? 'premiumRoom01' : 'hotel1'} position="center 55%" />
           <div className={s.overlay} />
           <div className={s.content}>
             <h2>Plan your stay in Bhubaneswar</h2>

@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, readBookingParams, useBooking } from '@/context/BookingContext';
-import { img } from '@/data/assets';
-import { bookingEngineLink, PROPERTIES } from '@/data/site';
+import { guestSplit, MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, readBookingParams, useBooking } from '@/context/BookingContext';
+import { img, thumbnail } from '@/data/assets';
+import { PROPERTIES } from '@/data/site';
 import { addDaysKey, todayKey } from '@/lib/dates';
-import { fetchHotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
+import { stayStatus, fetchHotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
 import { getRoomPhotos } from '@/lib/roomPhotos';
 import { cx, formatINR } from '@/lib/utils';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/ui/Icons';
@@ -46,7 +46,7 @@ export function RoomDetailsClient() {
     const requestedProperty = params.get('property') ?? fallback.propertySlug;
     setProperty(requestedProperty);
     const parsedId = Number(params.get('id'));
-    setRoomId(Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null);
+    setRoomId(params.has('id') ? (Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : -1) : null);
     const { fromDate, toDate, noOfRooms, noOfPersons, adults, kids } = readBookingParams(params, fallback);
     setSearch({ fromDate, toDate, noOfRooms, noOfPersons });
     setGuestsDraft(String(noOfPersons));
@@ -61,22 +61,24 @@ export function RoomDetailsClient() {
     if (!search) return;
     const controller = new AbortController();
     setLoading(true);
+    setRoom(null);
+    setAllRooms([]);
+    setLightboxIndex(null);
     setError('');
     fetchHotelMateAvailability(search, controller.signal, selectedProperty.hotelmatePropertyId)
       .then((result) => {
+        if (controller.signal.aborted) return;
         setAllRooms(result.rooms);
         setPropertyServices(result.services);
-        const match = (roomId !== null ? result.rooms.find((item) => item.id === roomId) : null) ?? result.rooms[0] ?? null;
-        setRoom(match);
+        const match = roomId === null ? result.rooms[0] : result.rooms.find(item => item.id === roomId);
+        setRoom(match ?? null);
         setImageIndex(0);
-        if (match && roomId === null) setRoomId(match.id);
-        if (!match) setError('No rooms were returned by HotelMate for the selected dates. Try another date range.');
+        if (!match) setError(roomId === null ? 'No rooms were returned for these dates. Try another date range.' : 'This room is unavailable for your search. Browse other rooms or change your dates.');
       })
       .catch((reason: unknown) => {
+        if (controller.signal.aborted) return;
         if (reason instanceof DOMException && reason.name === 'AbortError') return;
-        setError(reason instanceof TypeError
-          ? 'Could not reach HotelMate directly. The API may be offline or may block browser requests from this website (CORS).'
-          : reason instanceof Error ? reason.message : 'Room details could not be loaded. Please try again.');
+        setError('We could not check this room right now. Please retry or contact the hotel.');
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
@@ -99,14 +101,19 @@ export function RoomDetailsClient() {
   const updateSearch = useCallback((patch: Partial<Search>) => {
     if (!search) return;
     const next = { ...search, ...patch };
+    if (next.fromDate < todayKey()) return;
     if (next.toDate <= next.fromDate) next.toDate = addDaysKey(next.fromDate, 1);
+    const url = new URL(window.location.href);
+    const split = guestSplit(next.noOfPersons, booking.children);
+    Object.entries({ ...next, noOfAdults: split.adults, noOfChildren: split.children })
+      .forEach(([key, value]) => url.searchParams.set(key, String(value)));
+    window.history.replaceState(window.history.state, '', url);
     setSearch(next);
     setDates(next.fromDate, next.toDate);
     setRoomCount(next.noOfRooms);
     if (next.noOfPersons !== search.noOfPersons) {
-      const adults = Math.max(1, Math.min(MAX_ADULTS, next.noOfPersons - booking.children));
-      setAdults(adults);
-      setChildren(next.noOfPersons - adults);
+      setAdults(split.adults);
+      setChildren(split.children);
     }
   }, [search, booking.children, setDates, setRoomCount, setAdults, setChildren]);
 
@@ -135,18 +142,9 @@ export function RoomDetailsClient() {
   const safeGalleryIdx = imageIndex % galleryImages.length;
   const currentHeroPhoto = galleryImages[safeGalleryIdx] ?? galleryImages[0];
   const selectedAlt = currentHeroPhoto?.description || room?.name || `${selectedProperty.name} guest room`;
-  const bookUrl = bookingEngineLink({
-    ...(search ?? {
-      fromDate: booking.effectiveIn,
-      toDate: booking.effectiveOut,
-      noOfRooms: booking.roomCount,
-      noOfPersons: booking.guests,
-    }),
-    noOfAdults: booking.adults,
-    noOfChildren: booking.children,
-  }, selectedProperty.slug);
-  const roomSoldOut = room && ((room.available !== null && room.available < (search?.noOfRooms ?? 1)) || room.availabilityStatus?.toLowerCase() === 'closed');
-  const heroTitle = room?.name ?? (loading ? 'Loading your room' : 'Explore our rooms');
+  const bookUrl = booking.bookUrl;
+  const status = room ? stayStatus(room, booking.roomCount) : 'unknown';
+  const heroTitle = room?.name ?? (loading ? 'Loading your room' : 'Room unavailable');
   const titleWords = heroTitle.split(' ');
 
   const lightboxItems = useMemo(
@@ -163,7 +161,7 @@ export function RoomDetailsClient() {
       {/* Always-present full-bleed cinematic hero */}
       <section className={s.heroStage} aria-label={`${heroTitle} showcase`}>
         <div className={s.heroBackdrop}>
-          <img
+          <img loading="eager" decoding="async"
             key={currentHeroPhoto.url}
             src={currentHeroPhoto.url}
             alt={selectedAlt}
@@ -181,14 +179,14 @@ export function RoomDetailsClient() {
 
         <div className={s.heroShell}>
           <div className={s.topline}>
-            <Link href="/rooms/" className={s.backLink}>← All rooms</Link>
+            <Link href={booking.roomsUrl} className={s.backLink}>← All rooms</Link>
             <span>{selectedProperty.name} - {selectedProperty.area}</span>
           </div>
 
           <div className={s.heroMain}>
             <div className={s.heroContent}>
               <p className={s.eyebrow}>
-                <span className={cx(s.dot, roomSoldOut ? s.dotClosed : s.dotOpen)} aria-hidden="true" />
+                <span className={cx(s.dot, status !== 'available' ? s.dotClosed : s.dotOpen)} aria-hidden="true" />
                 {room ? (room.businessProductName || `${selectedProperty.area} live room`) : `${selectedProperty.name} live inventory`}
                 {room?.hourly ? ' · Flexible hourly stay' : ''}
               </p>
@@ -208,14 +206,15 @@ export function RoomDetailsClient() {
               <p className={s.heroLead}>
                 {room
                   ? (room.summary || room.description || `Comfortable, air-conditioned stay in the ${room.name} at ${selectedProperty.name}.`)
-                  : 'Fetching real-time room details, photo gallery, amenities and nightly rate plans from HotelMate.'}
+                  : error || 'Checking room details and nightly rates.'}
               </p>
 
               {room && (
                 <div className={s.heroFacts}>
                   <span>Sleeps {room.minimumOccupancy}{room.maximumOccupancy ? `–${room.maximumOccupancy}` : ''}</span>
                   {room.roomSize !== null && <span>{room.roomSize} room size</span>}
-                  {room.available !== null && <span>{room.available} available for dates</span>}
+                  {galleryImages[0].propertyView && <span>Hotel exterior</span>}
+                  {status === 'available' && <span>{room.available} available for dates</span>}
                   {room.price !== null && <span>From {formatINR(room.price)} / night</span>}
                 </div>
               )}
@@ -282,8 +281,8 @@ export function RoomDetailsClient() {
                 onClick={() => setImageIndex(index)}
               >
                 <img
-                  src={image.url}
-                  alt=""
+                  src={thumbnail(image.url)}
+                  alt={image.description} decoding="async"
                   loading="lazy"
                   onError={(event) => {
                     const imgEl = event.currentTarget;
@@ -309,7 +308,7 @@ export function RoomDetailsClient() {
             <p>{error}</p>
             <div>
               <button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button>
-              <Link href="/rooms/">Browse rooms</Link>
+              <Link href={booking.roomsUrl}>Browse rooms</Link>
               <a href={bookUrl} target="_blank" rel="noopener noreferrer">Open {selectedProperty.name} booking engine</a>
             </div>
           </div>
@@ -355,8 +354,8 @@ export function RoomDetailsClient() {
                   <div className={s.rateHeading}><div><p className={s.kicker}>HotelMate live inventory</p><h2>Plans for your stay</h2></div><p>{dateLabel(search.fromDate)} – {dateLabel(search.toDate)}</p></div>
                   {room.ratePlans.length > 0 ? <div className={s.plans}>
                     {room.ratePlans.map((plan) => <article className={s.rateCard} key={`${plan.code}-${plan.name}`}>
-                      <div className={s.rateTop}><div><span className={s.planCode}>{plan.code}</span><h3>{plan.name}</h3>{plan.description && <p>{plan.description}</p>}</div><span className={plan.availableForStay ? s.open : s.closed}>{plan.availableForStay ? 'Available for selected stay' : plan.status}</span></div>
-                      <div className={s.moneyRow}><strong>{plan.averagePerNight !== null ? <>{formatINR(plan.averagePerNight)}<small> average / night</small></> : 'Rate unavailable'}</strong>{plan.total !== null && <span>{formatINR(plan.total)}<small> total for {plan.nightlyRates.length} night{plan.nightlyRates.length === 1 ? '' : 's'}</small></span>}</div>
+                      <div className={s.rateTop}><div><span className={s.planCode}>{plan.code}</span><h3>{plan.name}</h3>{plan.description && <p>{plan.description}</p>}</div><span className={plan.availableForStay ? s.open : s.closed}>{plan.availableForStay ? 'Available for selected stay' : stayStatus(room, booking.roomCount, plan) === 'unavailable' ? 'Unavailable' : 'Confirm availability'}</span></div>
+                      <div className={s.moneyRow}><strong>{plan.averagePerNight !== null ? <>{formatINR(plan.averagePerNight)}<small> average / night</small></> : 'Rate unavailable'}</strong>{plan.total !== null && <span>{formatINR(plan.total)}<small> rate total for {plan.nightlyRates.length} night{plan.nightlyRates.length === 1 ? '' : 's'}</small></span>}</div>
                       <div className={s.nightlyTable}><div className={s.tableHeader}><span>Date</span><span>Rate</span><span>Availability</span></div>{plan.nightlyRates.map((night) => <div className={s.tableRow} key={night.date}><span>{dateLabel(night.date)}</span><strong>{night.amount !== null ? formatINR(night.amount) : 'No rate'}</strong><span>{night.available !== null ? `${night.available} rooms · ` : ''}{night.status}</span></div>)}</div>
                       <div className={s.planRules}>
                         {plan.currency && <span>Currency: {plan.currency}</span>}
@@ -388,9 +387,11 @@ export function RoomDetailsClient() {
                 <label>Check out<input type="date" min={addDaysKey(search.fromDate, 1)} value={search.toDate} onChange={(event) => event.target.value && updateSearch({ toDate: event.target.value })} /></label>
                 <div className={s.controlRow}><label>Guests<input type="number" min={1} max={MAX_ADULTS + MAX_CHILDREN} value={guestsDraft} onChange={(event) => { const raw = event.target.value; setGuestsDraft(raw); if (!raw) return; const value = Number(raw); if (Number.isInteger(value) && value >= 1 && value <= MAX_ADULTS + MAX_CHILDREN) updateSearch({ noOfPersons: value }); }} onBlur={() => setGuestsDraft(String(search.noOfPersons))} /></label><label>Rooms<input type="number" min={1} max={MAX_ROOMS} value={roomsDraft} onChange={(event) => { const raw = event.target.value; setRoomsDraft(raw); if (!raw) return; const value = Number(raw); if (Number.isInteger(value) && value >= 1 && value <= MAX_ROOMS) updateSearch({ noOfRooms: value }); }} onBlur={() => setRoomsDraft(String(search.noOfRooms))} /></label></div>
                 {room.price !== null && <p className={s.asidePrice}><strong>{formatINR(room.price)}</strong><span>starting average per night</span></p>}
-                <p className={roomSoldOut ? s.asideUnavailable : s.asideAvailable}>{roomSoldOut ? 'No matching inventory for this search' : room.available !== null ? `${room.available} room${room.available === 1 ? '' : 's'} available` : 'Availability shown by each rate plan'}</p>
-                <a className={s.bookButton} href={bookUrl} target="_blank" rel="noopener noreferrer">Continue to booking <span aria-hidden="true">↗</span></a>
-                <p className={s.bookingNote}>Your selected dates and guest count will be carried to the secure booking page.</p>
+                <p className={status !== 'available' ? s.asideUnavailable : s.asideAvailable}>
+                  {status === 'unavailable' ? 'No matching inventory for this search' : status === 'available' ? `${room.available} room${room.available === 1 ? '' : 's'} available` : 'Confirm availability on BookOne'}
+                </p>
+                <a title="Select your room and rate plan on BookOne" className={s.bookButton} href={bookUrl} target="_blank" rel="noopener noreferrer">{status === 'unavailable' ? 'Check other dates' : 'Choose room on BookOne'} <span aria-hidden="true">↗</span></a>
+                <p className={s.bookingNote}>Your dates, rooms and guests carry over. Choose your room and rate plan on BookOne.</p>
               </div>
             </aside>
           </div>

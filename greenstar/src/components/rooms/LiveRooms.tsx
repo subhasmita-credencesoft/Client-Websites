@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, useBooking } from '@/context/BookingContext';
-import { bg } from '@/data/assets';
-import { PROPERTIES, SITE, bookingEngineLink, whatsappLink } from '@/data/site';
-import { addDaysKey, fmtShort, nightsBetween, todayKey } from '@/lib/dates';
-import { fetchHotelMateAvailability, type HotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
+import { thumbnail } from '@/data/assets';
+import { PROPERTIES, SITE, whatsappLink } from '@/data/site';
+import { addDaysKey, fmtShort, todayKey } from '@/lib/dates';
+import { stayStatus, fetchHotelMateAvailability, type HotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
 import { getRoomPhotos } from '@/lib/roomPhotos';
 import { cx, formatINR } from '@/lib/utils';
 import {
@@ -22,7 +23,7 @@ import {
 } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
 import { Tilt3D } from '@/components/ui/Tilt3D';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useRoomSlides } from '@/hooks/useRoomSlides';
 import s from './LiveRooms.module.scss';
 
 type AvailabilityResult = HotelMateAvailability & { error?: string };
@@ -121,14 +122,12 @@ function buildFallbackRooms(): HotelMateRoom[] {
 export function LiveRooms({ compact = false }: { compact?: boolean }) {
   const booking = useBooking();
   const { setProperty } = booking;
-  const reducedMotion = useReducedMotion();
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
-  const fromDate = booking.checkIn ?? todayKey();
-  const toDate = booking.checkOut ?? addDaysKey(fromDate, 1);
-  const nights = Math.max(1, nightsBetween(fromDate, toDate));
+  const { effectiveIn: fromDate, effectiveOut: toDate } = booking;
+  const nights = booking.nights;
   const [result, setResult] = useState<AvailabilityResult | null>(null);
-  const [slideMap, setSlideMap] = useState<Record<number, number>>({});
+  const roomSlides = useRoomSlides(selectedProperty.slug);
   const [planMap, setPlanMap] = useState<Record<number, number>>({});
   const [filter, setFilter] = useState<RoomFilter>('all');
   const [guestsDraft, setGuestsDraft] = useState(String(booking.guests));
@@ -140,15 +139,16 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
   useEffect(() => { setRoomsDraft(String(booking.roomCount)); }, [booking.roomCount]);
 
   useEffect(() => {
+    if (!fromDate || !toDate) return;
     const controller = new AbortController();
     setLoading(true);
+    setResult(null);
     fetchHotelMateAvailability({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, controller.signal, selectedProperty.hotelmatePropertyId)
-      .then(setResult)
+      .then(data => { if (!controller.signal.aborted) setResult(data); })
       .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
         if (error instanceof DOMException && error.name === 'AbortError') return;
-        const message = error instanceof TypeError
-          ? 'Live HotelMate feed is unreachable from this browser origin (CORS or offline).'
-          : error instanceof Error ? error.message : 'Room availability could not be loaded.';
+        const message = 'Live rates are temporarily unavailable.';
         setResult({ property: selectedProperty.name, fromDate, toDate, rooms: [], services: [], error: message });
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
@@ -157,9 +157,17 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
 
   const fallbackRooms = useMemo(() => buildFallbackRooms(), []);
   const liveRooms = useMemo(() => result?.rooms ?? [], [result]);
-  const usingFallback = !isPremium && !loading && (Boolean(result?.error) || liveRooms.length === 0);
+  const usingFallback = !isPremium && !loading && Boolean(result?.error);
   const availabilityFailed = !loading && (Boolean(result?.error) || liveRooms.length === 0);
   const allRooms = usingFallback ? fallbackRooms : liveRooms;
+
+  useEffect(() => {
+    setFilter('all');
+  }, [selectedProperty.slug]);
+
+  useEffect(() => {
+    setPlanMap({});
+  }, [selectedProperty.slug, fromDate, toDate, booking.roomCount, booking.guests]);
 
   const visibleRooms = useMemo(() => {
     if (filter === 'hourly') return allRooms.filter((r) => r.hourly || r.dayTrip);
@@ -167,26 +175,9 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
     return allRooms;
   }, [allRooms, filter]);
 
-  useEffect(() => {
-    if (reducedMotion || loading || !visibleRooms.length) return;
-    const timer = window.setInterval(() => {
-      setSlideMap((current) => {
-        const next = { ...current };
-        let changed = false;
-        for (const room of visibleRooms) {
-          const photoCount = getRoomPhotos(room, selectedProperty.slug).length;
-          if (photoCount < 2) continue;
-          next[room.id] = ((current[room.id] ?? 0) + 1) % photoCount;
-          changed = true;
-        }
-        return changed ? next : current;
-      });
-    }, 2000);
-    return () => window.clearInterval(timer);
-  }, [loading, reducedMotion, selectedProperty.slug, visibleRooms]);
 
   const hasHourly = useMemo(() => allRooms.some((r) => r.hourly || r.dayTrip), [allRooms]);
-  const bookUrl = bookingEngineLink({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests, noOfAdults: booking.adults, noOfChildren: booking.children }, selectedProperty.slug);
+  const bookUrl = booking.bookUrl;
   const airportProperty = PROPERTIES[0];
   const premiumProperty = PROPERTIES[1];
 
@@ -222,7 +213,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
             </div>
             <div className={s.headerRight}>
               <span className={s.staySummary}>
-                {fmtShort(fromDate)} – {fmtShort(toDate)} · {nights} night{nights === 1 ? '' : 's'}
+                {booking.ready ? `${fmtShort(fromDate)} - ${fmtShort(toDate)}` : 'Today - Tomorrow'} · {nights} night{nights === 1 ? '' : 's'}
               </span>
               <a className={s.engine} href={bookUrl} target="_blank" rel="noopener noreferrer" aria-label={`Book ${selectedProperty.name} on BookOne`}>
                 Book on BookOne
@@ -240,7 +231,9 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
         </div>
 
         <article className={s.propertyProfile} aria-label={`${selectedProperty.name} information`}>
-            <div className={s.profileImage} style={{ backgroundImage: bg(isPremium ? 'propPremium' : 'propAirport', 1400) }} />
+            <div className={s.profileImage} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={isPremium ? 'propPremium' : 'propAirport'} />
+              </div>
             <div className={s.profileContent}>
               <p className={s.eyebrow}>{selectedProperty.area} · Bhubaneswar</p>
               <h3>About this hotel</h3>
@@ -251,10 +244,10 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                 <div><dt>Address</dt><dd>{selectedProperty.line1}, {selectedProperty.line2}, Odisha {selectedProperty.pin}</dd></div>
                 <div><dt>{isPremium ? 'Health and safety' : 'Guest policy'}</dt><dd>{selectedProperty.features.join(', ')}</dd></div>
                 <div><dt>Email</dt><dd><a href={`mailto:${selectedProperty.email}`}>{selectedProperty.email}</a></dd></div>
-                {result?.property === selectedProperty.name && result.services.length > 0 && <div className={s.profileServices}><dt>Hotel facilities</dt><dd>{result.services.join(' · ')}</dd></div>}
+                {result?.property === selectedProperty.name && result.services.length > 0 && <div className={s.profileServices}><dt>Facilities and services</dt><dd>{result.services.join(' · ')}</dd></div>}
               </dl>
               <div className={s.profileActions}>
-                <a className={s.book} href={bookUrl} target="_blank" rel="noopener noreferrer">Book this hotel online</a>
+                <a title="Choose your room and rate plan on BookOne" className={s.book} href={bookUrl} target="_blank" rel="noopener noreferrer">Book this hotel online</a>
                 <a className={s.detailsButton} href={selectedProperty.phoneHref}><PhoneIcon size={14} /> {selectedProperty.phone}</a>
                 <a className={s.detailsButton} href={selectedProperty.mapsUrl} target="_blank" rel="noopener noreferrer"><PinIcon size={14} /> Directions</a>
               </div>
@@ -271,7 +264,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                 <small>Check in</small>
                 <input
                   type="date"
-                  min={todayKey()}
+                  min={booking.ready ? todayKey() : undefined}
                   value={fromDate}
                   onChange={(event) => {
                     const value = event.target.value;
@@ -286,7 +279,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                 <small>Check out</small>
                 <input
                   type="date"
-                  min={addDaysKey(fromDate, 1)}
+                  min={fromDate ? addDaysKey(fromDate, 1) : undefined}
                   value={toDate}
                   onChange={(event) => {
                     if (event.target.value) booking.setDates(fromDate, event.target.value);
@@ -309,8 +302,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                     if (!raw) return;
                     const count = Number(raw);
                     if (!Number.isInteger(count) || count < 1 || count > MAX_ADULTS + MAX_CHILDREN) return;
-                    booking.setAdults(Math.min(count, MAX_ADULTS));
-                    booking.setChildren(Math.min(MAX_CHILDREN, Math.max(0, count - MAX_ADULTS)));
+                    booking.setGuests(count);
                   }}
                   onBlur={() => setGuestsDraft(String(booking.guests))}
                 />
@@ -376,20 +368,21 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
               <strong>Showing our Airport Road room categories</strong>
               <p>
                 {result?.error ?? 'HotelMate returned no live slots for these dates.'}{' '}
-                Check exact real-time tariffs directly on BookOne or retry live sync.
+                Confirm availability directly on BookOne or try again.
               </p>
             </div>
             <div className={s.noticeActions}>
-              <button type="button" onClick={() => setRetry((value) => value + 1)}>Retry live sync</button>
+              <button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button>
               <a href={bookUrl} target="_blank" rel="noopener noreferrer">Check live rates on BookOne ↗</a>
             </div>
           </div>
         )}
 
-        {availabilityFailed && isPremium && (
+        {availabilityFailed && !usingFallback && (
           <div className={s.notice} role="status">
-            <div><strong>Premium live rooms are temporarily unavailable</strong><p>{result?.error ?? 'HotelMate returned no rooms for these dates.'} You can retry or check the Premium booking engine directly.</p></div>
-            <div className={s.noticeActions}><button type="button" onClick={() => setRetry((value) => value + 1)}>Retry live sync</button><a href={bookUrl} target="_blank" rel="noopener noreferrer">Open Premium booking engine</a></div>
+            <div><strong>{result?.error ? 'Live availability is temporarily unavailable' : 'No rooms returned for this search'}</strong>
+              <p>{result?.error ? 'Please try again or check the hotel directly.' : 'Try other dates or change the number of rooms.'}</p></div>
+            <div className={s.noticeActions}><button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button><a href={bookUrl} target="_blank" rel="noopener noreferrer">Check on BookOne</a></div>
           </div>
         )}
 
@@ -397,10 +390,10 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
           <div className={s.grid}>
             {visibleRooms.map((room, index) => {
               const photos = getRoomPhotos(room, selectedProperty.slug);
-              const activeSlide = (slideMap[room.id] ?? 0) % photos.length;
+              const { index: activeSlide, select, bind } = roomSlides(room.id, photos.length);
               const currentPhoto = photos[activeSlide] ?? photos[0];
-              const soldOut = (room.available !== null && room.available < booking.roomCount) || room.availabilityStatus === 'Closed';
-              const activePlanIdx = Math.min(planMap[room.id] ?? 0, Math.max(0, room.ratePlans.length - 1));
+              const preferred = Math.max(0, room.ratePlans.findIndex(plan => plan.availableForStay));
+              const activePlanIdx = room.ratePlans[planMap[room.id]] ? planMap[room.id] : preferred;
               const activePlan = room.ratePlans[activePlanIdx] ?? null;
 
               const detailQuery = new URLSearchParams({
@@ -414,23 +407,25 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
               });
               detailQuery.set('property', selectedProperty.slug);
               const detailsUrl = usingFallback ? bookUrl : `/room/?${detailQuery.toString()}`;
-              const displayPrice = activePlan?.averagePerNight ?? room.price;
+              const status = stayStatus(room, booking.roomCount, activePlan ?? undefined);
+              const displayPrice = status === 'available' ? activePlan?.averagePerNight ?? room.price : null;
 
               return (
                 <Reveal key={room.id} delay={(index % 3) * 70} className={s.roomCardWrap}>
                   <Tilt3D maxTilt={2.4} className={s.cardTilt}>
                   <article className={s.card}>
                     <div className={s.mediaColumn}>
-                      <div className={s.mediaWrap}>
-                        <img
-                          key={`${room.id}-${currentPhoto.url}`}
+                      <div className={s.mediaWrap} {...bind}>
+                        {currentPhoto.propertyView && <span className={s.propertyView}>Hotel exterior</span>}
+                        <img loading="lazy" decoding="async"
+                          key={room.id}
                           src={currentPhoto.url}
                           alt={currentPhoto.description || `${room.name} at ${selectedProperty.name}`}
                           className={cx(s.photo, s.photoActive)}
                           onError={(event) => {
                             const imgEl = event.currentTarget;
-                            if (imgEl.dataset.fallbackApplied) return;
-                            imgEl.dataset.fallbackApplied = '1';
+                            if (imgEl.getAttribute('src') === currentPhoto.fallback) return;
+                          imgEl.alt = selectedProperty.name + ' exterior';
                             imgEl.src = currentPhoto.fallback;
                           }}
                         />
@@ -447,13 +442,9 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                               'Live tariff on BookOne'
                             )}
                           </p>
-                          <p className={cx(s.availability, soldOut ? s.availClosed : s.availOpen)}>
+                          <p className={cx(s.availability, status !== 'available' ? s.availClosed : s.availOpen)}>
                             <i aria-hidden="true" />
-                            {soldOut
-                              ? 'Sold out'
-                              : room.available !== null
-                                ? `${room.available} left`
-                                : 'Available to book'}
+                            {status === 'unavailable' ? 'Unavailable' : status === 'available' ? `${room.available} left` : 'Confirm availability'}
                           </p>
                         </div>
 
@@ -462,7 +453,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                             <button
                               type="button"
                               aria-label={`Previous photo of ${room.name}`}
-                              onClick={() => setSlideMap((m) => ({ ...m, [room.id]: (activeSlide - 1 + photos.length) % photos.length }))}
+                              onClick={() => select(activeSlide - 1)}
                             >
                               <ChevronLeftIcon size={16} />
                             </button>
@@ -470,7 +461,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                             <button
                               type="button"
                               aria-label={`Next photo of ${room.name}`}
-                              onClick={() => setSlideMap((m) => ({ ...m, [room.id]: (activeSlide + 1) % photos.length }))}
+                              onClick={() => select(activeSlide + 1)}
                             >
                               <ChevronRightIcon size={16} />
                             </button>
@@ -478,7 +469,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                         )}
 
                         <div className={s.mediaTitle}>
-                          <p className={s.roomEyebrow}>{room.businessProductName || 'Airport Road · Bhubaneswar'}</p>
+                          <p className={s.roomEyebrow}>{room.businessProductName || selectedProperty.short}</p>
                           <h3>{room.name}</h3>
                         </div>
                       </div>
@@ -492,11 +483,20 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                               className={cx(s.imageChoice, imageIndex === activeSlide && s.imageChoiceActive)}
                               aria-label={image.description || `${room.name} photo ${imageIndex + 1}`}
                               aria-pressed={imageIndex === activeSlide}
-                              onClick={() => setSlideMap((m) => ({ ...m, [room.id]: imageIndex }))}
+                              ref={node => {
+                                const strip = node?.parentElement;
+                                if (!node || !strip || imageIndex !== activeSlide) return;
+                                const item = node.getBoundingClientRect();
+                                const box = strip.getBoundingClientRect();
+                                if (item.left < box.left || item.right > box.right) {
+                                  strip.scrollLeft += item.left - box.left - (box.width - item.width) / 2;
+                                }
+                              }}
+                              onClick={() => select(imageIndex)}
                             >
                               <img
-                                src={image.url}
-                                alt=""
+                                src={thumbnail(image.url)}
+                                alt={image.description} decoding="async"
                                 loading="lazy"
                                 onError={(event) => {
                                   const imgEl = event.currentTarget;
@@ -581,7 +581,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                             </div>
                             <div className={s.planRight}>
                               <span className={activePlan.availableForStay ? s.planOpen : s.planClosed}>
-                                {activePlan.availableForStay ? 'Available' : activePlan.status}
+                                {status === 'available' ? 'Available' : status === 'unavailable' ? 'Unavailable' : 'Confirm availability'}
                               </span>
                               {activePlan.total !== null && (
                                 <small>{formatINR(activePlan.total)} for {nights} night{nights === 1 ? '' : 's'}</small>
@@ -601,8 +601,8 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                             Explore room <ArrowRightIcon size={14} />
                           </Link>
                         )}
-                        <a className={s.book} href={bookUrl} target="_blank" rel="noopener noreferrer">
-                          {soldOut ? 'View other dates' : 'Reserve now'} <span aria-hidden="true">↗</span>
+                        <a title="Choose your room and rate plan on BookOne" className={s.book} href={bookUrl} target="_blank" rel="noopener noreferrer">
+                          {status === 'unavailable' ? 'View other dates' : ' Booknow'} <span aria-hidden="true">↗</span>
                         </a>
                       </div>
                     </div>
@@ -618,7 +618,8 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
           <Reveal delay={100}>
             <aside className={s.propertyCompare} aria-label="Our two Bhubaneswar hotels">
               <div className={s.compareCard}>
-                <div className={s.compareMedia} style={{ backgroundImage: bg('propAirport', 1200) }}>
+                <div className={s.compareMedia} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={'propAirport'} />
                   <span className={s.compareBadge}><PinIcon size={12} /> 1 km from Airport</span>
                 </div>
                 <div className={s.compareBody}>
@@ -637,7 +638,8 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
               </div>
 
               <div className={s.compareCard}>
-                <div className={s.compareMedia} style={{ backgroundImage: bg('propPremium', 1200) }}>
+                <div className={s.compareMedia} style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={'propPremium'} />
                   <span className={s.compareBadge}><PinIcon size={12} /> Near SUM Hospital</span>
                 </div>
                 <div className={s.compareBody}>

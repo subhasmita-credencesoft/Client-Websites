@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from './Icons';
 import s from './Lightbox.module.scss';
@@ -20,7 +20,29 @@ interface Props {
 }
 
 export function Lightbox({ items, index, onClose, onIndex }: Props) {
-  const open = index !== null && items.length > 0;
+  const open = index !== null && Boolean(items[index]);
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open || !dialog.current) return;
+    const previous = document.activeElement;
+    const buttons = dialog.current.querySelectorAll('button');
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    first?.focus();
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const outside = !dialog.current?.contains(document.activeElement);
+      if (outside || document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    };
+    document.addEventListener('keydown', trap);
+    return () => {
+      document.removeEventListener('keydown', trap);
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open || index === null) return;
@@ -45,7 +67,7 @@ export function Lightbox({ items, index, onClose, onIndex }: Props) {
 
   // portal: ancestors with transforms would otherwise trap a fixed element
   return createPortal(
-    <div className={s.overlay} role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={onClose}>
+    <div ref={dialog} className={s.overlay} role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={onClose}>
       <button type="button" className={s.close} onClick={onClose} aria-label="Close">
         <CloseIcon size={22} />
       </button>
@@ -61,7 +83,7 @@ export function Lightbox({ items, index, onClose, onIndex }: Props) {
         <ChevronLeftIcon size={24} />
       </button>
       <figure className={s.figure} onClick={(e) => e.stopPropagation()}>
-        <img key={item.src} src={item.src} alt={item.alt} className={s.image} />
+        <img loading="eager" decoding="async" key={item.src} src={item.src} alt={item.alt} className={s.image} />
         <figcaption className={s.caption}>
           <span>{item.caption ?? item.alt}</span>
           <span>

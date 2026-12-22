@@ -2,7 +2,7 @@
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import Link from 'next/link';
-import { img } from '@/data/assets';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
 import { EXPERIENCES } from '@/data/experiences';
 import { PROPERTIES } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
@@ -91,8 +91,9 @@ export function ExperiencesRail() {
           <article key={item.slug} className={s.card}>
             <div
               className={s.photo}
-              style={{ backgroundImage: `url("${img(item.image, item.width >= 2400 ? 1200 : item.width)}")`, backgroundPosition: `center ${item.position}` }}
-            />
+              style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={item.image} position={`center ${item.position}`} />
+              </div>
             <div className={s.shade} />
             <span className={s.no}>{String(i + 1).padStart(2, '0')}</span>
             <div className={s.body}>

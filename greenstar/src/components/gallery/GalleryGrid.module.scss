@@ -40,9 +40,6 @@
   .grid { grid-auto-rows: clamp(120px, 38vw, 190px); gap: 9px; }
   .tile { border-radius: 10px; }
   .shade { opacity: 1; }
-  .caption { left: 10px; right: 10px; bottom: 10px; opacity: 1; transform: none; }
-  .caption strong { font-size: 15.5px; line-height: 1.2; }
-  .caption small { font-size: 9px; }
 }
 
 .cell {
@@ -140,4 +137,10 @@
     opacity: 1;
     transform: none;
   }
+}
+
+@include mobile {
+  .caption { inset: auto 10px 10px; opacity: 1; transform: none; }
+  .caption strong { font-size: clamp(13px, 3.6vw, 16px); line-height: 1.2; overflow-wrap: anywhere; }
+  .caption small { font-size: 9px; }
 }

@@ -1,7 +1,7 @@
  'use client';
 
 import Link from 'next/link';
-import { img } from '@/data/assets';
+import { CoverPhoto } from '@/components/ui/CoverPhoto';
 import { attractionsForProperty } from '@/data/content';
 import { PROPERTIES } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
@@ -52,8 +52,9 @@ export function ExploreSection({ limit, showAll = false, title = 'Explore around
               <article className={cx(s.card, isGuide && s.editorialCard, isGuide && index === 0 && s.featured)}>
                 <div
                   className={s.photo}
-                  style={{ backgroundImage: `url("${img(attraction.imageKey, attraction.imageWidth)}")` }}
-                />
+                  style={{ isolation: 'isolate' }}>
+                <CoverPhoto asset={attraction.imageKey} />
+              </div>
                 <div className={s.shade} />
                 <div className={s.cardTop}>
                   {isGuide && <span className={s.index}>{String(index + 1).padStart(2, '0')} <i>/ {String(visibleItems.length).padStart(2, '0')}</i></span>}
