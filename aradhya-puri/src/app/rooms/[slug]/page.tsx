@@ -4,13 +4,13 @@ import { roomRoutes } from '@/data/rooms';
 import { LiveRoom } from '@/components/rooms/LiveRoom';
 
 const legacy: Record<string, string> = {
-  'family-suite': '/rooms/family-room/',
-  'premium-ac-double': '/rooms/',
-  'standard-ac-room': '/rooms/',
-  'twin-bed-comfort': '/rooms/',
-  'terrace-sea-glimpse': '/rooms/',
-  'triple-occupancy': '/rooms/',
-  'cosy-single': '/rooms/',
+  'family-suite': '/rooms/family-room',
+  'premium-ac-double': '/rooms',
+  'standard-ac-room': '/rooms',
+  'twin-bed-comfort': '/rooms',
+  'terrace-sea-glimpse': '/rooms',
+  'triple-occupancy': '/rooms',
+  'cosy-single': '/rooms',
 };
 
 export function generateStaticParams() {

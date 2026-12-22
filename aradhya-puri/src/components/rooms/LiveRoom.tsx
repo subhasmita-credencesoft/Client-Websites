@@ -18,7 +18,7 @@ export function LiveRoom({ id }: { id?: number }) {
       <StayFields />
       <InventoryStatus />
       {!loading && !error && rooms.length > 0 && <p>This room is not listed for your selection.</p>}
-      <Link href="/rooms/">Browse all rooms</Link>
+      <Link href="/rooms">Browse all rooms</Link>
     </section>
   );
   return <RoomDetail key={room.id} room={room} services={services} similar={rooms.filter(item => item.id !== room.id)} />;

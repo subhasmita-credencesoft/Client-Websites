@@ -173,7 +173,7 @@ export function readAvailability(data: ResponseData, stay: Stay) {
     return {
       id: record.id, name: plain(record.name), description: plain(record.description),
       capacity, size: plain(record.size), status, plans, available,
-      href: route ? `/rooms/${route.slug}/` : `/rooms/detail/?id=${record.id}`,
+      href: route ? `/rooms/${route.slug}` : `/rooms/detail?id=${record.id}`,
       imageKey: route?.photo ?? 'lobby' as AssetKey,
       facilities: features(record.roomFacilities, record.amenities),
     };

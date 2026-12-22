@@ -57,7 +57,15 @@ export function Footer() {
 
       <div className={s.bar}>
         <span>
-          © {new Date().getFullYear()} {SITE.name}, Puri. All rights reserved.
+          Designed and Developed By{' '}
+          <a href="https://credencesoft.in/" target="_blank" rel="noopener noreferrer">
+            CredenceSoft
+          </a>
+          , Powered By{' '}
+          <a href="https://bookonepms.com/" target="_blank" rel="noopener noreferrer">
+            BookOne
+          </a>
+          .
         </span>
         <span>Room rates are indicative and subject to availability. Please confirm with the front desk.</span>
         <a href="#page-top">Back to top &uarr;</a>
