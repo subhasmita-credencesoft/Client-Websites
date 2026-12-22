@@ -41,7 +41,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(20, 10, 10, 0) 45%, rgba(20, 10, 10, 0.68) 100%);
+  background: linear-gradient(180deg, rgba(20, 10, 10, 0) 40%, rgba(20, 10, 10, 0.78) 100%);
 }
 
 // whole card is one link; overlays sit above it and ignore the pointer
@@ -102,14 +102,36 @@
   gap: 4px;
   margin-top: 4px;
   font-size: 12px;
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
-.rating {
-  display: flex;
+.cta {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 10px;
+  padding: 7px 14px;
   font-size: 12px;
   font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 999px;
+  transition: background 0.3s $out, color 0.3s $out, border-color 0.3s $out;
+
+  svg {
+    transition: transform 0.3s $out;
+  }
+
+  .card:hover & {
+    color: $ink;
+    background: #fff;
+    border-color: #fff;
+
+    svg {
+      transform: translateX(3px);
+    }
+  }
 }

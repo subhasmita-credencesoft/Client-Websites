@@ -29,28 +29,28 @@ export const ATTRACTIONS: Attraction[] = [
     name: 'Puri Lighthouse',
     distance: 'Next door',
     blurb: 'Right beside the hotel. Climb for a sweeping view across the coast and the town.',
-    imageKey: 'destination1',
+    imageKey: 'puriLighthouse',
   },
   {
     slug: 'raghurajpur',
     name: 'Raghurajpur Heritage Village',
     distance: '≈ 14 km',
     blurb: 'A village of artisans known for pattachitra paintings, palm-leaf engravings and masks.',
-    imageKey: 'destination2',
+    imageKey: 'raghurajpur',
   },
   {
     slug: 'konark',
     name: 'Konark Sun Temple',
     distance: '≈ 35 km',
     blurb: 'The 13th-century UNESCO World Heritage chariot temple, a half-day trip along the Marine Drive.',
-    imageKey: 'destination3',
+    imageKey: 'konark',
   },
   {
     slug: 'chilika',
     name: 'Chilika Lake',
     distance: '≈ 50 km',
     blurb: "Asia's largest brackish-water lagoon, famous for migratory birds and Irrawaddy dolphins.",
-    imageKey: 'destination1',
+    imageKey: 'chilika',
   },
 ];
 

@@ -5,12 +5,11 @@ import Link from 'next/link';
 import { CoverPhoto } from '@/components/ui/CoverPhoto';
 import { img } from '@/data/assets';
 import type { Room } from '@/data/rooms';
-import { SITE } from '@/data/site';
 import { useFlight } from '@/context/FlightContext';
 import { formatINR } from '@/lib/utils';
 import { HeartButton } from '@/components/ui/HeartButton';
+import { ArrowRightIcon } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
-import { Stars } from '@/components/ui/Stars';
 import s from './RoomCard.module.scss';
 
 interface Props {
@@ -55,10 +54,9 @@ export function RoomCard({ room, index = 0 }: Props) {
           <p className={s.area}>
             {room.status}
           </p>
-          <p className={s.rating}>
-            <Stars value={SITE.rating} size={11} />
-            <span>{SITE.rating.toFixed(1)}</span>
-          </p>
+          <span className={s.cta} aria-hidden="true">
+            View details <ArrowRightIcon size={13} />
+          </span>
         </div>
       </article>
     </Reveal>
