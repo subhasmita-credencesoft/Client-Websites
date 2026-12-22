@@ -18,14 +18,19 @@ interface Props {
 
 /** Round destination thumbnails on concentric rings, with connector + caption. */
 export function ThumbRail({ active, w, heroH, ready, captionOn, onSelect }: Props) {
-  // Reserve space for the booking panel on short landscape screens.
-  const activeSize = Math.min(clamp(w * 0.113, 76, 190), heroH * 0.19);
-  const inactiveSize = Math.min(clamp(w * 0.054, 44, 92), heroH * 0.09);
-  const gap = clamp(w * 0.009, 12, 22);
-  const centerX = w * (w <= 640 ? 0.82 : 0.855);
+  const compact = w <= 640;
+  // Reserve space for the booking panel on short landscape & mobile screens.
+  const activeSize = compact
+    ? Math.min(68, heroH * 0.11)
+    : Math.min(clamp(w * 0.11, 76, 176), heroH * 0.18);
+  const inactiveSize = compact
+    ? Math.min(42, heroH * 0.07)
+    : Math.min(clamp(w * 0.052, 44, 88), heroH * 0.09);
+  const gap = compact ? 10 : clamp(w * 0.009, 12, 22);
+  const centerX = compact ? w - Math.max(46, activeSize / 2 + 18) : w * (w <= 1000 ? 0.87 : 0.855);
 
   // vertical column: the lit thumbnail swells in place, the others shrink
-  let y = 74 + (heroH < 580 ? 20 : heroH * 0.085);
+  let y = (compact ? 64 : 74) + (heroH < 580 ? 18 : heroH * (compact ? 0.045 : 0.08));
   const items = HERO_THUMBS.map((thumb) => {
     const isActive = thumb.slide === active;
     const size = isActive ? activeSize : inactiveSize;
@@ -39,11 +44,11 @@ export function ThumbRail({ active, w, heroH, ready, captionOn, onSelect }: Prop
   const innerR = lit.size / 2 + w * 0.05;
   const outerR = lit.size / 2 + w * 0.108;
 
-  const connectorW = Math.max(40, w * 0.047);
+  const connectorW = Math.max(36, w * 0.045);
   const connectorRight = lit.left - w * 0.008;
   const connectorLeft = connectorRight - connectorW;
   const captionRight = w - (connectorLeft - 16);
-  const barH = Math.max(84, w * 0.065);
+  const barH = Math.max(80, w * 0.062);
   const caption = HERO_SLIDES[active].caption;
 
   return (
@@ -69,6 +74,12 @@ export function ThumbRail({ active, w, heroH, ready, captionOn, onSelect }: Prop
           <p className={s.desc}>{caption.text}</p>
         </div>
         <span className={cx(s.bar, captionOn && s.on)} style={{ height: barH }} aria-hidden="true" />
+      </div>
+
+      {/* Mobile & small tablet caption pill positioned cleanly above the search bar */}
+      <div className={cx(s.mobileCaption, captionOn && s.on)} aria-live="polite">
+        <span className={s.mobileEyebrow}>{caption.heading}</span>
+        <p className={s.mobileDesc}>{caption.text}</p>
       </div>
 
       {items.map((item, i) => (

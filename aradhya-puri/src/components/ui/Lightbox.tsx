@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from './Icons';
 import s from './Lightbox.module.scss';
@@ -21,9 +21,12 @@ interface Props {
 
 export function Lightbox({ items, index, onClose, onIndex }: Props) {
   const open = index !== null && items.length > 0;
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open || index === null) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus({ preventScroll: true });
     const count = items.length;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -36,6 +39,7 @@ export function Lightbox({ items, index, onClose, onIndex }: Props) {
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = previous;
+      prevFocus?.focus?.({ preventScroll: true });
     };
   }, [open, index, items.length, onClose, onIndex]);
 
@@ -46,7 +50,7 @@ export function Lightbox({ items, index, onClose, onIndex }: Props) {
   // portal: ancestors with transforms would otherwise trap a fixed element
   return createPortal(
     <div className={s.overlay} role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={onClose}>
-      <button type="button" className={s.close} onClick={onClose} aria-label="Close">
+      <button ref={closeRef} type="button" className={s.close} onClick={onClose} aria-label="Close">
         <CloseIcon size={22} />
       </button>
       <button

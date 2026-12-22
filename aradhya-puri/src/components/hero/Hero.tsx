@@ -55,6 +55,7 @@ export function Hero() {
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
   const [captionOn, setCaptionOn] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   const stackRef = useRef<HTMLDivElement>(null);
   const mistRef = useRef<HTMLDivElement>(null);
@@ -114,6 +115,7 @@ export function Hero() {
 
     const tick = (now: number) => {
       const a = anim.current;
+      const heroVisible = !document.hidden && window.scrollY < window.innerHeight * 1.15;
 
       if (a.running) {
         const duration = reducedRef.current ? 1 : WIPE_MS;
@@ -149,7 +151,7 @@ export function Hero() {
           a.running = false;
           a.idleSince = now;
         }
-      } else {
+      } else if (!reducedRef.current && heroVisible) {
         // very slow Ken Burns + eased pointer parallax on the live photo
         a.px += (a.tx - a.px) * 0.06;
         a.py += (a.ty - a.py) * 0.06;
@@ -178,11 +180,12 @@ export function Hero() {
     return () => window.removeEventListener('pointermove', onMove);
   }, []);
 
-  // auto advance 1 → 2 → 3 → 1
+  // auto advance 1 → 2 → 3 → 1 (paused while user interacts with search popovers)
   useEffect(() => {
+    if (paused) return;
     const timer = window.setTimeout(() => goTo((active + 1) % HERO_SLIDES.length), AUTO_MS);
     return () => window.clearTimeout(timer);
-  }, [active, goTo]);
+  }, [active, goTo, paused]);
 
   // intro choreography
   useEffect(() => {
@@ -262,7 +265,7 @@ export function Hero() {
         </div>
       </section>
 
-      <SearchBar ready={ready} />
+      <SearchBar ready={ready} onOpenChange={setPaused} />
     </div>
   );
 }

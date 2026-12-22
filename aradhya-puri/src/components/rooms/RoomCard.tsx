@@ -48,7 +48,7 @@ export function RoomCard({ room, index = 0 }: Props) {
         <span className={s.price}>
           {plan ? <>From {formatINR(Math.min(...plan.breakdown.map(day => day.base)))}<small>/night</small></> : 'Check dates'}
         </span>
-        <HeartButton className={s.heart} />
+        <HeartButton className={s.heart} roomId={room.id} />
 
         <div className={s.info}>
           <h3 className={s.name}>{room.name}</h3>

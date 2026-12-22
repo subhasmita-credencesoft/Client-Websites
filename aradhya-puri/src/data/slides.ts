@@ -20,13 +20,13 @@ export interface HeroSlideData {
 export const HERO_SLIDES: HeroSlideData[] = [
   {
     id: 'welcome',
-    title: 'WELCOME TO PURI',
+    title: 'WELCOME\nTO PURI',
     image: 'slide1',
     position: '62%',
-    size: 8.25,
+    size: 7.4,
     left: 2.6,
     top: 3.2,
-    lineHeight: 0.9,
+    lineHeight: 0.92,
     caption: {
       heading: 'Discover Puri',
       text: 'A budget-friendly stay a short walk from the Bay of Bengal, tucked behind the Lighthouse at Baliapanda.',
@@ -34,13 +34,13 @@ export const HERO_SLIDES: HeroSlideData[] = [
   },
   {
     id: 'stay',
-    title: 'FIND PLACE TO STAY',
+    title: 'FIND PLACE\nTO STAY',
     image: 'slide2',
     position: '55%',
-    size: 8.25,
+    size: 7.4,
     left: 2.6,
     top: 3.2,
-    lineHeight: 0.9,
+    lineHeight: 0.92,
     caption: {
       heading: 'Places to stay',
       text: 'See current room options and rates for your dates.',
@@ -51,10 +51,10 @@ export const HERO_SLIDES: HeroSlideData[] = [
     title: 'EXPLORE\nPURI',
     image: 'slide3',
     position: '40%',
-    size: 9.6,
-    left: 7,
-    top: 5,
-    lineHeight: 0.95,
+    size: 8.8,
+    left: 4.5,
+    top: 4.2,
+    lineHeight: 0.94,
     caption: {
       heading: 'Places to go',
       text: 'Jagannath Temple, golden sands, Konark and Chilika, all within easy reach.',

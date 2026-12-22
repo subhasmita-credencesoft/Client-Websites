@@ -71,6 +71,14 @@
     transform: translateY(-6px);
     box-shadow: $shadow-card-hover;
   }
+
+  &:active {
+    transform: scale(0.985);
+  }
+
+  @include mobile {
+    aspect-ratio: 4 / 3.4;
+  }
 }
 
 .photo {

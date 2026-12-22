@@ -24,7 +24,14 @@ export function EnquiryForm() {
   const update =
     (key: keyof FormState) =>
     (event: { target: { value: string } }) => {
-      setForm((f) => ({ ...f, [key]: event.target.value }));
+      const val = event.target.value;
+      setForm((f) => {
+        const next = { ...f, [key]: val };
+        if (key === 'checkIn' && f.checkOut && val && f.checkOut <= val) {
+          next.checkOut = '';
+        }
+        return next;
+      });
       setSent(false);
     };
 

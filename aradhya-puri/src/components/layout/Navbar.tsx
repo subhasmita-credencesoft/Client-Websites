@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { NAV_LINKS, SITE } from '@/data/site';
 import { cx } from '@/lib/utils';
-import { ChevronDownIcon, CloseIcon, MenuIcon, UserIcon } from '@/components/ui/Icons';
+import { CloseIcon, MenuIcon, PinIcon, UserIcon } from '@/components/ui/Icons';
 import { BookNow } from '@/components/ui/BookNow';
 import { MenuOverlay } from './MenuOverlay';
 import { HotelLogo } from './HotelLogo';
@@ -15,6 +15,7 @@ export function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const pillRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.3);
@@ -29,6 +30,7 @@ export function Navbar() {
 
   useEffect(() => {
     if (!menuOpen) return;
+    const trigger = pillRef.current;
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setMenuOpen(false);
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -36,6 +38,7 @@ export function Navbar() {
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = previous;
+      trigger?.focus({ preventScroll: true });
     };
   }, [menuOpen]);
 
@@ -53,7 +56,7 @@ export function Navbar() {
           </Link>
           <span className={s.divider} aria-hidden="true" />
           <span className={s.where}>
-            Puri, Odisha <ChevronDownIcon size={12} />
+            <PinIcon size={12} /> Puri, Odisha
           </span>
         </div>
 
@@ -71,6 +74,7 @@ export function Navbar() {
           </a>
           <BookNow className={s.book} />
           <button
+            ref={pillRef}
             type="button"
             className={s.pill}
             aria-expanded={menuOpen}

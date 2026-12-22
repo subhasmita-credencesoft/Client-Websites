@@ -78,7 +78,7 @@ export function RoomDetail({ room, similar, services }: Props) {
             <div className={s.mainHigh}>
               <CoverPhoto asset={mainKey} critical />
             </div>
-            <HeartButton className={s.mainHeart} size={18} />
+            <HeartButton className={s.mainHeart} size={18} roomId={room.id} />
           </div>
 
           <Rise step={1}>

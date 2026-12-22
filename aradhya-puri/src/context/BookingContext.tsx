@@ -35,7 +35,7 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   const [checkIn, setCheckIn] = useState<string | null>(null);
   const [checkOut, setCheckOut] = useState<string | null>(null);
   const [adults, setAdultsState] = useState(1);
-  const [rooms, setRooms] = useState(1);
+  const [rooms, setRoomsState] = useState(1);
   const [kids, setKids] = useState(0);
 
   const setDates = useCallback((i: string | null, o: string | null) => {
@@ -44,8 +44,14 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   }, []);
 
   const setAdults = useCallback((n: number) => {
-    setAdultsState(Math.min(MAX_ADULTS, Math.max(1, n)));
+    const next = Math.min(MAX_ADULTS, Math.max(1, n));
+    setAdultsState(next);
+    setRoomsState((prev) => Math.min(prev, next));
   }, []);
+
+  const setRooms = useCallback((n: number) => {
+    setRoomsState(Math.min(adults, Math.max(1, n)));
+  }, [adults]);
 
   const setChildren = useCallback((n: number) => {
     setKids(Math.min(MAX_CHILDREN, Math.max(0, n)));
@@ -71,7 +77,7 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
       setAdults,
       setChildren,
     };
-  }, [today, checkIn, checkOut, adults, kids, rooms, setDates, setAdults, setChildren]);
+  }, [today, checkIn, checkOut, adults, kids, rooms, setDates, setAdults, setChildren, setRooms]);
 
   return <BookingContext.Provider value={value}>{content}</BookingContext.Provider>;
 }

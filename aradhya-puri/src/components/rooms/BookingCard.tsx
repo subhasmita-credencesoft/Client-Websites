@@ -11,9 +11,23 @@ import s from './BookingCard.module.scss';
 
 export function BookingCard({ room }: { room: Room }) {
   const { nights, rooms } = useBooking();
+  const lowestNightly = room.plans[0]
+    ? Math.min(...room.plans[0].breakdown.map((day) => day.base))
+    : null;
   return (
     <div className={s.card} data-booking-card>
-      <h2 className={s.price}>Rates &amp; availability</h2>
+      <div className={s.header}>
+        <h2 className={s.price}>
+          {lowestNightly !== null ? (
+            <>
+              From {formatINR(lowestNightly)}
+              <small>/night</small>
+            </>
+          ) : (
+            'Rates & availability'
+          )}
+        </h2>
+      </div>
       <StayFields />
       <InventoryStatus />
       <p aria-live="polite"><strong>{room.status}</strong></p>

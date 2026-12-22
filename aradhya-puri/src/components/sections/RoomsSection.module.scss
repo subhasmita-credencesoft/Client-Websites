@@ -12,6 +12,10 @@
 .pull {
   margin-top: calc(var(--room-gap) - var(--search-offset));
   padding-top: 0;
+
+  @media (max-width: 820px) {
+    margin-top: clamp(20px, 4vw, 32px);
+  }
 }
 
 .head {
@@ -43,5 +47,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @include mobile { grid-template-columns: 1fr; }
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
 }

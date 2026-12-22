@@ -138,6 +138,10 @@
   align-items: center;
   gap: 28px;
   padding: 0 $gutter;
+
+  @include mobile {
+    gap: 14px;
+  }
 }
 
 .bar {

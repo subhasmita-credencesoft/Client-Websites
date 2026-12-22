@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useBooking } from '@/context/BookingContext';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useIsoLayoutEffect } from '@/hooks/useIsoLayoutEffect';
@@ -13,13 +13,17 @@ import s from './SearchBar.module.scss';
 
 type Field = 'in' | 'out' | 'guests';
 
-export function SearchBar({ ready }: { ready: boolean }) {
+export function SearchBar({ ready, onOpenChange }: { ready: boolean; onOpenChange?: (open: boolean) => void }) {
   const { effectiveIn, effectiveOut, setDates, guests, rooms, bookingUrl } = useBooking();
   const [active, setActive] = useState<Field | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setActive(null), []);
   useClickOutside(root, close, !!active);
+
+  useEffect(() => {
+    onOpenChange?.(Boolean(active));
+  }, [active, onOpenChange]);
 
   const dismiss = () => {
     root.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus({ preventScroll: true });

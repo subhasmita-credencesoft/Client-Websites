@@ -6,13 +6,18 @@
   isolation: isolate;
   display: flex;
   align-items: flex-end;
-  min-height: clamp(400px, 66vh, 680px);
+  min-height: clamp(380px, 60svh, 640px);
   margin-bottom: clamp(16px, 3vw, 40px);
   // bottom padding keeps the text clear of the peach fade
-  padding: calc(#{$nav-h} + 48px) $gutter clamp(130px, 12vw, 180px);
+  padding: calc(#{$nav-h} + 48px) $gutter clamp(110px, 11vw, 165px);
   overflow: hidden;
   color: #fff;
   background: $mauve;
+
+  @include mobile {
+    min-height: clamp(320px, 52svh, 440px);
+    padding: calc(64px + 36px) $gutter clamp(84px, 13vw, 116px);
+  }
 }
 
 .bg {
@@ -26,6 +31,7 @@
   inset: 0;
   background-size: cover;
   background-repeat: no-repeat;
+  animation: photoSettle 1.4s $out both;
 }
 
 .tint {
@@ -113,5 +119,14 @@
 @keyframes fade {
   to {
     opacity: 1;
+  }
+}
+
+@keyframes photoSettle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
   }
 }

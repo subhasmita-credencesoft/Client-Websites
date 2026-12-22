@@ -2,8 +2,8 @@
 
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 40px, 0);
-  transition: opacity 1s $out, transform 1s $out;
+  transform: translate3d(0, 28px, 0) scale(0.985);
+  transition: opacity 0.85s $out, transform 0.85s $out;
   will-change: opacity, transform;
 }
 

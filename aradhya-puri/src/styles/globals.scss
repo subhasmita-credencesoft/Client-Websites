@@ -6,10 +6,11 @@
   --section-gap: clamp(40px, 6vw, 90px);
   --card-gap: clamp(14px, 2vw, 26px);
   // The booking panel and the following heading share one vertical reference.
-  --search-offset: clamp(70px, 25svh - 30px, 220px);
+  --search-offset: clamp(70px, 24svh - 24px, 210px);
   --room-gap: clamp(24px, 3svh, 36px);
   @media (max-width: 820px) {
-    --search-offset: clamp(68px, 13svh, 140px);
+    --search-offset: clamp(44px, 9svh, 96px);
+    --room-gap: 24px;
   }
   --ink: #{$ink};
   --ink-muted: #{$ink-muted};

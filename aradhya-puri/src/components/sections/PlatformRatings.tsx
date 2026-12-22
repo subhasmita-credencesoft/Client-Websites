@@ -1,6 +1,10 @@
+'use client';
+
 import { SITE } from '@/data/site';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { useInView } from '@/hooks/useInView';
+import { cx } from '@/lib/utils';
 import s from './PlatformRatings.module.scss';
 
 /** Ratings as listed publicly at the time of writing. Update these numbers periodically. */
@@ -11,6 +15,7 @@ const PLATFORMS = [
 ];
 
 export function PlatformRatings() {
+  const [gridRef, seen] = useInView<HTMLDivElement>();
   return (
     <section className={s.section} aria-labelledby="platforms-title">
       <SectionHeading
@@ -20,7 +25,7 @@ export function PlatformRatings() {
         lead="Scores from the platforms where guests review us. Every stay is different, so read the latest reviews before you book."
       />
 
-      <div className={s.grid}>
+      <div ref={gridRef} className={cx(s.grid, seen && s.seen)}>
         {PLATFORMS.map((p, i) => (
           <Reveal key={p.name} delay={i * 90}>
             <article className={s.card}>
@@ -30,7 +35,7 @@ export function PlatformRatings() {
                 <span>{p.scale}</span>
               </p>
               <span className={s.meter} aria-hidden="true">
-                <span style={{ width: `${p.fill * 100}%` }} />
+                <span style={{ transform: `scaleX(${seen ? p.fill : 0})`, transitionDelay: `${180 + i * 110}ms` }} />
               </span>
               <p className={s.count}>{p.count}</p>
             </article>

@@ -29,22 +29,30 @@
   left: var(--left);
   top: var(--top);
   z-index: 3;
-  font-size: min(var(--size), 7.25vw, 158px);
+  max-width: 54vw;
+  font-size: min(var(--size), 7vw, 132px);
   font-weight: 700;
-  line-height: var(--lh, 0.9);
-  letter-spacing: -0.01em;
+  line-height: var(--lh, 0.92);
+  letter-spacing: -0.015em;
   text-transform: uppercase;
-  white-space: nowrap;
+  white-space: normal;
   pointer-events: none;
   user-select: none;
 
+  @include tablet {
+    left: $gutter;
+    top: calc(#{$nav-h} + 4.5vh);
+    max-width: 64vw;
+    font-size: clamp(42px, 8.2vw, 76px);
+    line-height: 0.94;
+  }
+
   @include mobile {
-    left: 6vw;
-    top: calc(74px + 5vh);
-    max-width: 65vw;
-    font-size: 11vw;
+    left: $gutter;
+    top: calc(64px + 4vh);
+    max-width: 66vw;
+    font-size: clamp(34px, 10.5vw, 52px);
     line-height: 0.95;
-    white-space: normal;
   }
 }
 
