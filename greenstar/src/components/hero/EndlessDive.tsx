@@ -5,6 +5,7 @@ import { img, photoAlt } from '@/data/assets';
 import { PROPERTIES } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
 import { AIRPORT_HERO_DIVE_CHAPTERS, AIRPORT_HERO_DIVE_IMAGES, HERO_DIVE_CHAPTERS, HERO_DIVE_IMAGES } from './heroDiveImages';
+import { cx } from '@/lib/utils';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { SearchBar } from './SearchBar';
 import s from './EndlessDive.module.scss';
@@ -133,8 +134,8 @@ export function EndlessDive({ trackRef }: {
   return (
     <div
       ref={wrapRef}
-      className={s.wrap}
-      style={{ backgroundImage: `url("${img(images[0].key, 1800)}")`, backgroundSize: 'cover', backgroundPosition: isPremium ? 'center' : '45% 60%' }}
+      className={cx(s.wrap, isPremium && s.premiumWrap)}
+      style={{ backgroundImage: `url("${img(images[0].key, 1800)}")`, backgroundSize: 'cover', backgroundPosition: isPremium ? 'center 35%' : '45% 60%' }}
     >
       <div className={s.imageStack} role="img" aria-label={photoAlt(current.key)}>
         {images.map((entry, index) => (
@@ -144,7 +145,7 @@ export function EndlessDive({ trackRef }: {
             style={{
               backgroundImage: index === active || index === nextIndex || index === active - 1
                 ? `url("${img(entry.key, 1800)}")` : undefined,
-              backgroundPosition: entry.key === 'airportFront:2' ? '45% 60%' : undefined,
+              backgroundPosition: entry.key === 'airportFront:2' ? '45% 60%' : isPremium && index === 0 ? 'center 35%' : undefined,
               opacity: active === index ? 1 : 0,
               zIndex: active === index ? 1 : 0,
             }}

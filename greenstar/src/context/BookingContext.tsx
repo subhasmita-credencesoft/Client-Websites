@@ -50,6 +50,7 @@ export function guestSplit(total: number, currentChildren: number) {
 
 interface BookingApi {
   ready: boolean;
+  isPropertyScoped: boolean;
   bookUrl: string;
   roomsUrl: string;
   hrefFor: (href: string) => string;
@@ -179,6 +180,7 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
     const roomsBase = propertyHref(propertySlug, '/rooms');
     return {
       ready: Boolean(today),
+      isPropertyScoped,
       bookUrl: bookingEngineLink(today ? params : undefined, propertySlug),
       roomsUrl: query.toString() ? `${roomsBase}?${query.toString()}` : roomsBase,
       hrefFor,
@@ -204,7 +206,7 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
       setRoomCount,
       setProperty,
     };
-  }, [today, checkIn, checkOut, adults, kids, roomCount, propertySlug, hrefFor, setDates, setAdults, setChildren, setRoomCount, setProperty]);
+  }, [today, isPropertyScoped, checkIn, checkOut, adults, kids, roomCount, propertySlug, hrefFor, setDates, setAdults, setChildren, setRoomCount, setProperty]);
 
   return <BookingContext.Provider value={value}>{content}</BookingContext.Provider>;
 }

@@ -269,6 +269,10 @@
 
 .mouse i { position: absolute; top: 5px; left: 50%; width: 2px; height: 4px; border-radius: 2px; background: #fff; transform: translateX(-50%); animation: scroll-dot 1.5s ease-in-out infinite; }
 
+.premiumWrap .location {
+  top: 86px;
+}
+
 @include tablet {
   .ruler { display: none; }
   .hint { display: none; }

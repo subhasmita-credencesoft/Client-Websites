@@ -19,13 +19,18 @@ export function SearchBar({ ready }: { ready: boolean }) {
   const { effectiveIn: checkIn, effectiveOut: checkOut, setDates } = booking;
   const [open, setOpen] = useState<PopoverId>(null);
   const [activeField, setActiveField] = useState<FieldId>('in');
+  const [promptProperty, setPromptProperty] = useState(false);
   const [compactPopover, setCompactPopover] = useState(false);
   const [mobileLayout, setMobileLayout] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const hasProperty = booking.isPropertyScoped;
 
-  const close = useCallback(() => setOpen(null), []);
+  const close = useCallback(() => {
+    setOpen(null);
+    setPromptProperty(false);
+  }, []);
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 1000px), (max-height: 740px)');
@@ -87,7 +92,13 @@ export function SearchBar({ ready }: { ready: boolean }) {
   };
 
   const goToBooking = () => {
-    setOpen(null);
+    if (!hasProperty) {
+      setPromptProperty(true);
+      setActiveField('dest');
+      setOpen('property');
+      return;
+    }
+    close();
     const url = booking.bookUrl;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -95,7 +106,7 @@ export function SearchBar({ ready }: { ready: boolean }) {
   const fieldClass = (id: FieldId) => cx(s.field, open !== null && activeField === id && s.raised);
 
   const popoverTitle =
-    open === 'property' ? 'Choose your hotel'
+    open === 'property' ? (promptProperty ? 'Select your property to book' : 'Select your property')
       : open === 'calendar' ? (activeField === 'out' ? 'Check-out date' : 'Check-in date')
         : mobileLayout ? 'Guests & children'
           : activeField === 'child' ? 'Children' : 'Guests';
@@ -106,9 +117,11 @@ export function SearchBar({ ready }: { ready: boolean }) {
 
   const popoverBody = open === 'property' ? (
     <div className={s.propertyPanel} role="dialog" aria-label="Choose a hotel">
-      <p className={s.propertyHeading}>Choose your hotel</p>
+      <p className={s.propertyHeading}>
+        {promptProperty ? 'Please select your property first' : 'Choose your hotel'}
+      </p>
       {PROPERTIES.map((property) => {
-        const selected = property.slug === selectedProperty.slug;
+        const selected = hasProperty && property.slug === selectedProperty.slug;
         return (
           <button
             key={property.slug}
@@ -117,7 +130,7 @@ export function SearchBar({ ready }: { ready: boolean }) {
             aria-pressed={selected}
             onClick={() => {
               booking.setProperty(property.slug);
-              setOpen(null);
+              close();
             }}
           >
             <PinIcon size={17} />
@@ -145,14 +158,15 @@ export function SearchBar({ ready }: { ready: boolean }) {
           aria-haspopup="dialog"
           aria-expanded={open === 'property'}
           onClick={() => {
+            setPromptProperty(false);
             setActiveField('dest');
             setOpen(open === 'property' ? null : 'property');
           }}
         >
           <PinIcon size={16} />
           <span className={s.text}>
-            <span className={s.label}>{selectedProperty.name}</span>
-            <span className={s.sub}>{selectedProperty.area} · Bhubaneswar</span>
+            <span className={s.label}>{hasProperty ? selectedProperty.name : 'Select your property'}</span>
+            <span className={s.sub}>{hasProperty ? `${selectedProperty.area} · Bhubaneswar` : 'Airport Road or SUM Hospital'}</span>
           </span>
         </button>
 
@@ -224,7 +238,12 @@ export function SearchBar({ ready }: { ready: boolean }) {
           </span>
         </button>
 
-        <button type="button" className={s.send} aria-label={`Book ${selectedProperty.name}`} onClick={goToBooking}>
+        <button
+          type="button"
+          className={s.send}
+          aria-label={hasProperty ? `Book ${selectedProperty.name}` : 'Select a property and book'}
+          onClick={goToBooking}
+        >
           <SendIcon size={18} />
           <span className={s.sendText}>Book now</span>
         </button>

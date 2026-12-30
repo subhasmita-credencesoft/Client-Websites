@@ -24,15 +24,17 @@ export function thumbnail(url: string) {
 }
 
 export function img(key: AssetKey, width: number): string {
-  const prefix = width <= 560 ? '/images/thumbs/' : '/images/';
   const asset = key as keyof typeof manifest.assets;
   const local = key.includes(':') ? key : covers[asset];
   if (local) {
     const [group, index] = local.split(':');
     const path = photos[group as PhotoGroup].files[Number(index)];
+    const prefix = width <= 560 && path.endsWith('.avif') ? '/images/thumbs/' : '/images/';
     return prefix + 'greenstar-avif/' + path.split('/').map(encodeURIComponent).join('/');
   }
-  return prefix + manifest.assets[asset];
+  const file = manifest.assets[asset];
+  const prefix = width <= 560 && !file.includes('/') ? '/images/thumbs/' : '/images/';
+  return prefix + file;
 }
 
 /** CSS `background-image` value for an asset. */
