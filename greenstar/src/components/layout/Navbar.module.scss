@@ -30,7 +30,6 @@
     .links,
     .host,
     .book,
-    .propertySwitch,
     .where,
     .divider {
       opacity: 0;
@@ -148,50 +147,6 @@
 
 .right {
   gap: 12px;
-}
-
-.propertySwitch {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.propertyOption {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  color: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.1;
-  text-align: center;
-  white-space: nowrap;
-  transition: color 0.2s ease, background 0.2s ease;
-
-  &:hover,
-  &.propertyOptionActive {
-    color: #fff;
-    background: $ink;
-  }
-
-  .nav:not(.solid) &:hover,
-  .nav:not(.solid) &.propertyOptionActive {
-    color: $ink;
-    background: #fff;
-  }
-}
-
-@media (max-width: 480px) {
-  .propertySwitch { width: clamp(148px, calc(100vw - 280px), 200px); flex: none; }
-  .propertyOption { flex: 1; min-height: 36px; padding: 3px 5px; font-size: 10px; }
 }
 
 .host {
@@ -343,7 +298,6 @@
 @media (max-width: 480px) {
   .inner { gap: 8px; }
   .right { gap: 6px; }
-  .propertyOption { min-height: 34px; padding: 2px 4px; font-size: 10px; }
   .avatar { display: none; }
   .pill { padding: 0 10px; }
   .book { height: 36px; padding: 0 10px; font-size: 11px; }
@@ -353,9 +307,6 @@
   .inner { gap: 6px; }
   .left { min-width: 0; }
   .right { gap: 6px; }
-  .book { display: none; }
-  .propertySwitch { width: 142px; }
-  .propertyOption { padding: 2px 3px; font-size: 10px; }
 
   .avatar {
     display: none;
@@ -373,8 +324,6 @@
 @media (max-width: 520px) {
   .nav { padding-inline: 10px; }
   .inner, .right { gap: 6px; }
-  .propertySwitch { display: grid; grid-template-columns: 2fr 3fr; width: clamp(146px, 40vw, 194px); }
-  .propertyOption { padding-inline: 2px; font-size: clamp(10px, 2.6vw, 12px); white-space: normal; }
 }
 @media (max-width: 389px) {
   .logo { padding-inline: 5px; }

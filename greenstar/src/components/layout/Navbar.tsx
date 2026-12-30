@@ -71,21 +71,6 @@ export function Navbar() {
           </nav>
 
           <div className={s.right}>
-            <div className={s.propertySwitch} role="group" aria-label="Choose hotel">
-              {PROPERTIES.map((property) => (
-                <button
-                  key={property.slug}
-                  type="button"
-                  className={cx(s.propertyOption, property.slug === selectedProperty.slug && s.propertyOptionActive)}
-                  aria-pressed={property.slug === selectedProperty.slug}
-                  aria-label={property.name}
-                  title={property.name}
-                  onClick={() => booking.setProperty(property.slug)}
-                >
-                  {property.slug === 'the-greenstar-inn' ? 'Airport' : 'SUM Hospital'}
-                </button>
-              ))}
-            </div>
             <a href={selectedProperty.phoneHref} className={s.host}>
               Call {selectedProperty.phone}
             </a>
