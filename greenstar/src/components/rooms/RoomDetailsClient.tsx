@@ -6,7 +6,7 @@ import { guestSplit, MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, readBookingParams, use
 import { img, thumbnail } from '@/data/assets';
 import { PROPERTIES } from '@/data/site';
 import { addDaysKey, todayKey } from '@/lib/dates';
-import { stayStatus, fetchHotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
+import { stayStatus, fetchHotelMateAvailability, type HotelMateImage, type HotelMateRoom } from '@/lib/hotelmate';
 import { getRoomPhotos } from '@/lib/roomPhotos';
 import { cx, formatINR } from '@/lib/utils';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/ui/Icons';
@@ -29,6 +29,7 @@ export function RoomDetailsClient() {
   const { setDates, setRoomCount, setAdults, setChildren, setProperty } = booking;
   const [roomId, setRoomId] = useState<number | null>(null);
   const [allRooms, setAllRooms] = useState<HotelMateRoom[]>([]);
+  const [propertyImages, setPropertyImages] = useState<HotelMateImage[]>([]);
   const [propertyServices, setPropertyServices] = useState<string[]>([]);
   const [search, setSearch] = useState<Search | null>(null);
   const [guestsDraft, setGuestsDraft] = useState('');
@@ -69,6 +70,7 @@ export function RoomDetailsClient() {
       .then((result) => {
         if (controller.signal.aborted) return;
         setAllRooms(result.rooms);
+        setPropertyImages(result.propertyImages);
         setPropertyServices(result.services);
         const match = roomId === null ? result.rooms[0] : result.rooms.find(item => item.id === roomId);
         setRoom(match ?? null);
@@ -85,10 +87,10 @@ export function RoomDetailsClient() {
   }, [search, roomId, retry, selectedProperty.hotelmatePropertyId]);
 
   const galleryImages = useMemo(() => {
-    if (room) return getRoomPhotos(room, selectedProperty.slug);
-    const cover = img(selectedProperty.slug === PROPERTIES[1].slug ? 'propPremium' : 'propAirport', 1600);
-    return [{ url: cover, description: selectedProperty.name, fallback: cover }];
-  }, [room, selectedProperty]);
+    if (room) return getRoomPhotos(room, selectedProperty.slug, propertyImages);
+    const cover = propertyImages[0]?.url || img(selectedProperty.slug === PROPERTIES[1].slug ? 'propPremium' : 'propAirport', 1600);
+    return [{ url: cover, description: selectedProperty.name, fallback: img(selectedProperty.slug === PROPERTIES[1].slug ? 'propPremium' : 'propAirport', 1600) }];
+  }, [room, selectedProperty, propertyImages]);
 
   useEffect(() => {
     if (reducedMotion || galleryImages.length <= 1 || lightboxIndex !== null) return;
@@ -109,6 +111,7 @@ export function RoomDetailsClient() {
       .forEach(([key, value]) => url.searchParams.set(key, String(value)));
     window.history.replaceState(window.history.state, '', url);
     setSearch(next);
+    setImageIndex(0);
     setDates(next.fromDate, next.toDate);
     setRoomCount(next.noOfRooms);
     if (next.noOfPersons !== search.noOfPersons) {
@@ -233,9 +236,9 @@ export function RoomDetailsClient() {
                 <button
                   type="button"
                   className={s.expandBtn}
-                  onClick={() => setLightboxIndex(imageIndex)}
+                  onClick={() => setLightboxIndex(safeGalleryIdx)}
                 >
-                  View full photo ({imageIndex + 1}/{galleryImages.length})
+                  View full photo ({safeGalleryIdx + 1}/{galleryImages.length})
                 </button>
                 <button
                   type="button"
@@ -321,7 +324,8 @@ export function RoomDetailsClient() {
                 <section className={s.section}>
                   <p className={s.kicker}>Room overview</p>
                   <h2>A comfortable stay, with the details made clear.</h2>
-                  <p className={s.copy}>{room.description || room.summary || `Stay in the ${room.name} at ${selectedProperty.name}, Bhubaneswar.`}</p>
+                  <p className={s.copy}>{room.description || room.summary || room.roomDetails || `Stay in the ${room.name} at ${selectedProperty.name}, Bhubaneswar.`}</p>
+                  {room.roomDetails && room.roomDetails !== room.description && <p className={s.copy}>{room.roomDetails}</p>}
                   {room.highlights.length > 0 && <ul className={s.highlights}>{room.highlights.map((item) => <li key={item}><span>✦</span>{item}</li>)}</ul>}
                 </section>
               </Reveal>
@@ -386,7 +390,12 @@ export function RoomDetailsClient() {
                 <label>Check in<input type="date" min={todayKey()} value={search.fromDate} onChange={(event) => event.target.value && updateSearch({ fromDate: event.target.value })} /></label>
                 <label>Check out<input type="date" min={addDaysKey(search.fromDate, 1)} value={search.toDate} onChange={(event) => event.target.value && updateSearch({ toDate: event.target.value })} /></label>
                 <div className={s.controlRow}><label>Guests<input type="number" min={1} max={MAX_ADULTS + MAX_CHILDREN} value={guestsDraft} onChange={(event) => { const raw = event.target.value; setGuestsDraft(raw); if (!raw) return; const value = Number(raw); if (Number.isInteger(value) && value >= 1 && value <= MAX_ADULTS + MAX_CHILDREN) updateSearch({ noOfPersons: value }); }} onBlur={() => setGuestsDraft(String(search.noOfPersons))} /></label><label>Rooms<input type="number" min={1} max={MAX_ROOMS} value={roomsDraft} onChange={(event) => { const raw = event.target.value; setRoomsDraft(raw); if (!raw) return; const value = Number(raw); if (Number.isInteger(value) && value >= 1 && value <= MAX_ROOMS) updateSearch({ noOfRooms: value }); }} onBlur={() => setRoomsDraft(String(search.noOfRooms))} /></label></div>
-                {room.price !== null && <p className={s.asidePrice}><strong>{formatINR(room.price)}</strong><span>starting average per night</span></p>}
+                {(room.price ?? room.roomOnlyPrice ?? room.pricePerNight) !== null && (
+                  <p className={s.asidePrice}>
+                    <strong>{formatINR((room.price ?? room.roomOnlyPrice ?? room.pricePerNight)!)}</strong>
+                    <span>{room.price !== null ? 'starting average per night' : 'base room tariff / night'}</span>
+                  </p>
+                )}
                 <p className={status !== 'available' ? s.asideUnavailable : s.asideAvailable}>
                   {status === 'unavailable' ? 'No matching inventory for this search' : status === 'available' ? `${room.available} room${room.available === 1 ? '' : 's'} available` : 'Confirm availability on BookOne'}
                 </p>

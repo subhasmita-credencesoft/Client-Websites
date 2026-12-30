@@ -13,23 +13,33 @@ interface RawNight {
   date?: string | null; noOfAvailable?: Value; status?: string | null; price?: Value; roomRatePlans?: RawPlan[] | null;
   ratePlanCode?: string | null; ratePlanName?: string | null; description?: string | null; restriction?: string | null;
 }
+interface RawImage {
+  url?: string | null;
+  description?: string | null;
+  mainImage?: boolean | null;
+}
 interface RawRoom {
-  id?: number; name?: string | null; description?: string | null; roomOnlyPrice?: Value;
+  id?: number; name?: string | null; description?: string | null; roomDetails?: string | null;
+  roomOnlyPrice?: Value; pricePerNight?: Value;
   minimumOccupancy?: Value; maximumOccupancy?: Value; noOfRooms?: Value; noOfChild?: Value;
   extraChargePerPerson?: Value; minimumLengthOfStay?: Value; maximumLengthOfStay?: Value;
   alias?: string | null; businessProductName?: string | null; badge?: string | null; summary?: string | null;
   highlights?: Array<string | { name?: string | null }> | null; featured?: boolean | null; dayTrip?: boolean | null; shared?: boolean | null;
   size?: string | number | null; smoking?: boolean | string | null;
+  imageList?: RawImage[] | null;
   roomFacilities?: Array<{ name?: string | null }> | null; amenities?: Array<string | { name?: string | null }> | null;
   ratesAndAvailabilityDtos?: RawNight[] | null;
 }
 interface RawAvailability {
+  id?: number | null;
   name?: string | null;
+  imageList?: RawImage[] | null;
   roomList?: RawRoom[] | null;
   propertyServicesList?: Array<{ name?: string | null }> | null;
 }
 interface Search { fromDate: string; toDate: string; noOfRooms: number; noOfPersons: number }
 
+export interface HotelMateImage { url: string; description: string; mainImage: boolean }
 export interface HotelMateNightRate { date: string; amount: number | null; status: string; available: number | null }
 export interface HotelMateRatePlan {
   code: string; name: string; currency: string; status: string; description: string; effectiveDate: string | null;
@@ -40,13 +50,19 @@ export interface HotelMateRatePlan {
   minimumLengthOfStay: number | null; maximumLengthOfStay: number | null; weekdays: string[]; services: string[]; active: boolean | null;
 }
 export interface HotelMateRoom {
-  id: number; name: string; description: string; price: number | null; available: number | null; availabilityStatus: string | null;
+  id: number; name: string; description: string; roomDetails: string; price: number | null;
+  roomOnlyPrice: number | null; pricePerNight: number | null;
+  available: number | null; availabilityStatus: string | null;
   minimumOccupancy: number; maximumOccupancy: number | null; inventory: number | null; children: number | null;
-  roomSize: number | string | null; smoking: boolean | string | null; amenities: string[]; ratePlans: HotelMateRatePlan[]; hourly: boolean;
+  roomSize: number | string | null; smoking: boolean | string | null; amenities: string[];
+  images: HotelMateImage[]; ratePlans: HotelMateRatePlan[]; hourly: boolean;
   alias: string; businessProductName: string; badge: string; summary: string; highlights: string[]; featured: boolean;
   dayTrip: boolean; shared: boolean; extraChargePerPerson: number | null; minimumLengthOfStay: number | null; maximumLengthOfStay: number | null;
 }
-export interface HotelMateAvailability { property: string; fromDate: string; toDate: string; rooms: HotelMateRoom[]; services: string[] }
+export interface HotelMateAvailability {
+  propertyId: number; property: string; fromDate: string; toDate: string;
+  propertyImages: HotelMateImage[]; rooms: HotelMateRoom[]; services: string[];
+}
 
 function plainText(value: Value) {
   return String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/\s+/g, ' ').trim();
@@ -59,19 +75,31 @@ function number(value: Value): number | null {
 }
 
 
-const guestServices = new Set([
-  'breakfast', 'lunch', 'dinner', 'tea-coffee', 'hi-tea', 'laundry', 'housekeeping',
-  'late check-out', 'early check-in', 'extra bed', 'free wifi', 'free wi-fi', 'air conditioning',
-  'doctor on call', '24-hour room service', 'power backup', 'first aid services', 'cctv in public areas',
-  'flat screen tv (features)', '24-hour front desk', 'soundproof rooms', 'family rooms',
-  'parking', 'free parking', 'airport shuttle', 'restaurant', 'room service',
-]);
+const INTERNAL_SERVICE_PATTERN = /\b(commiss?ion|other service charges?|service charges?|gst|tax(?:es)?|extra pax)\b/i;
+
+function mapImages(rawImages?: RawImage[] | null): HotelMateImage[] {
+  const seen = new Set<string>();
+  const list: HotelMateImage[] = [];
+  for (const item of rawImages ?? []) {
+    const url = String(item?.url ?? '').trim();
+    if (!url || !/^(https?:\/\/|\/)/i.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    list.push({
+      url,
+      description: plainText(item?.description),
+      mainImage: Boolean(item?.mainImage),
+    });
+  }
+  return list.sort((a, b) => Number(b.mainImage) - Number(a.mainImage));
+}
 
 export function filterGuestServices(names: string[]) {
   const labels = new Map<string, string>();
-  for (const text of names) {
-    const key = text.trim().toLowerCase();
-    if (guestServices.has(key) && !labels.has(key)) labels.set(key, key === 'breakfast' ? 'Breakfast' : text.trim());
+  for (const raw of names) {
+    const cleaned = raw.replace(/\s+/g, ' ').trim();
+    if (!cleaned || INTERNAL_SERVICE_PATTERN.test(cleaned)) continue;
+    const key = cleaned.toLowerCase();
+    if (!labels.has(key)) labels.set(key, key === 'breakfast' ? 'Breakfast' : cleaned);
   }
   return [...labels.values()];
 }
@@ -155,7 +183,10 @@ function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
     id: room.id ?? 0,
     name: plainText(room.name),
     description: plainText(room.description),
+    roomDetails: plainText(room.roomDetails),
     price: prices.length ? Math.min(...prices) : null,
+    roomOnlyPrice: number(room.roomOnlyPrice),
+    pricePerNight: number(room.pricePerNight),
     available: coveredStay && available.length === nights ? Math.min(...available) : null,
     availabilityStatus: closed ? 'Closed' : coveredStay ? firstNight?.status ?? null : null,
     minimumOccupancy: number(room.minimumOccupancy) ?? 1,
@@ -165,6 +196,7 @@ function mapRoom(room: RawRoom, search: Search, nights: number): HotelMateRoom {
     smoking: room.smoking ?? null,
     inventory: number(room.noOfRooms),
     amenities: [...new Set(amenities)],
+    images: mapImages(room.imageList),
     ratePlans,
     hourly: /hourly/i.test(room.name ?? ''),
     alias: plainText(room.alias),
@@ -203,9 +235,11 @@ export async function fetchHotelMateAvailability(search: Search, signal: AbortSi
   const nights = Math.round((Date.parse(`${search.toDate}T00:00:00Z`) - Date.parse(`${search.fromDate}T00:00:00Z`)) / 86400000);
   if (nights <= 0) throw new Error('Check-out date must be after check-in date.');
   return {
+    propertyId: raw.id ?? propertyId,
     property: plainText(raw.name) || 'The Greenstar Inn',
     fromDate: search.fromDate,
     toDate: search.toDate,
+    propertyImages: mapImages(raw.imageList),
     rooms: raw.roomList.map((room) => mapRoom(room, search, nights)),
     services: filterGuestServices((raw.propertyServicesList ?? []).map(service => plainText(service.name))),
   };

@@ -4,16 +4,15 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, useBooking } from '@/context/BookingContext';
 import { CoverPhoto } from '@/components/ui/CoverPhoto';
-import { thumbnail } from '@/data/assets';
-import { PROPERTIES, SITE, whatsappLink } from '@/data/site';
+import { img, thumbnail } from '@/data/assets';
+import { PROPERTIES } from '@/data/site';
 import { addDaysKey, fmtShort, todayKey } from '@/lib/dates';
-import { stayStatus, fetchHotelMateAvailability, type HotelMateAvailability, type HotelMateRoom } from '@/lib/hotelmate';
+import { stayStatus } from '@/lib/hotelmate';
 import { getRoomPhotos } from '@/lib/roomPhotos';
 import { cx, formatINR } from '@/lib/utils';
 import {
   ArrowRightIcon,
   CalendarIcon,
-  ChatIcon,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -23,101 +22,11 @@ import {
 } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
 import { Tilt3D } from '@/components/ui/Tilt3D';
+import { useHotelMateAvailability } from '@/hooks/useHotelMateAvailability';
 import { useRoomSlides } from '@/hooks/useRoomSlides';
 import s from './LiveRooms.module.scss';
 
-type AvailabilityResult = HotelMateAvailability & { error?: string };
 type RoomFilter = 'all' | 'overnight' | 'hourly';
-
-interface FallbackRoomSpec {
-  id: number;
-  name: string;
-  eyebrow: string;
-  badge: string;
-  hourly: boolean;
-  summary: string;
-  guests: number;
-  highlights: string[];
-  amenities: string[];
-}
-
-const FALLBACK_ROOMS: FallbackRoomSpec[] = [
-  {
-    id: 101,
-    name: 'Suite Room',
-    eyebrow: 'Airport Road · Signature Stay',
-    badge: 'Most spacious',
-    hourly: false,
-    summary: 'Generous air-conditioned suite near Biju Patnaik International Airport with seating lounge, high-speed Wi-Fi and in-house dining access.',
-    guests: 3,
-    highlights: ['1 km from Airport', 'Seating area', 'Power backup'],
-    amenities: ['Air conditioning', 'Free fast Wi-Fi', 'Satellite TV', 'In-house restaurant', 'Free car parking', 'Geyser'],
-  },
-  {
-    id: 102,
-    name: 'Deluxe Room',
-    eyebrow: 'Airport Road · Comfort Collection',
-    badge: 'Guest favourite',
-    hourly: false,
-    summary: 'Well-appointed room tailored for business flyers and families seeking quiet rest minutes from the terminal.',
-    guests: 2,
-    highlights: ['Couple friendly', '24/7 power backup', 'Card payment'],
-    amenities: ['Air conditioning', 'Free fast Wi-Fi', 'Cable TV', 'Coffee machine', 'Free parking', 'CCTV security'],
-  },
-  {
-    id: 103,
-    name: 'Classic Room',
-    eyebrow: 'Airport Road · Essential Comfort',
-    badge: 'Best value',
-    hourly: false,
-    summary: 'Clean, comfortable air-conditioned accommodation with everything needed for an easy overnight Bhubaneswar stopover.',
-    guests: 2,
-    highlights: ['About 1 km from Airport', 'Hot water geyser', 'In-house kitchen'],
-    amenities: ['Air conditioning', 'Free Wi-Fi', 'Satellite TV', 'Free parking', 'Power backup'],
-  },
-  {
-    id: 104,
-    name: 'Hourly Transit Stay',
-    eyebrow: 'Airport Road · Day & Transit',
-    badge: 'Flexible hours',
-    hourly: true,
-    summary: 'Designed for short layovers, early morning arrivals, and daytime refreshes just about 1 km from Bhubaneswar Airport.',
-    guests: 2,
-    highlights: ['Quick airport access', 'Day-use friendly', 'Fast check-in'],
-    amenities: ['Air conditioning', 'Free Wi-Fi', 'Hot shower', 'In-house dining', 'Parking'],
-  },
-];
-
-function buildFallbackRooms(): HotelMateRoom[] {
-  return FALLBACK_ROOMS.map((item, idx) => ({
-    id: item.id,
-    name: item.name,
-    description: item.summary,
-    price: null,
-    available: null,
-    availabilityStatus: null,
-    minimumOccupancy: 1,
-    maximumOccupancy: item.guests,
-    children: 1,
-    roomSize: null,
-    smoking: false,
-    inventory: null,
-    amenities: item.amenities,
-    ratePlans: [],
-    hourly: item.hourly,
-    alias: item.name,
-    businessProductName: item.eyebrow,
-    badge: item.badge,
-    summary: item.summary,
-    highlights: item.highlights,
-    featured: idx === 0,
-    dayTrip: item.hourly,
-    shared: false,
-    extraChargePerPerson: null,
-    minimumLengthOfStay: null,
-    maximumLengthOfStay: null,
-  }));
-}
 
 export function LiveRooms({ compact = false }: { compact?: boolean }) {
   const booking = useBooking();
@@ -126,40 +35,25 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
   const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
   const { effectiveIn: fromDate, effectiveOut: toDate } = booking;
   const nights = booking.nights;
-  const [result, setResult] = useState<AvailabilityResult | null>(null);
+  const { data: result, loading, error: fetchError, retry: retryAvailability } = useHotelMateAvailability({
+    fromDate,
+    toDate,
+    roomCount: booking.roomCount,
+    guests: booking.guests,
+    propertyId: selectedProperty.hotelmatePropertyId,
+  });
   const roomSlides = useRoomSlides(selectedProperty.slug);
   const [planMap, setPlanMap] = useState<Record<number, number>>({});
   const [filter, setFilter] = useState<RoomFilter>('all');
   const [guestsDraft, setGuestsDraft] = useState(String(booking.guests));
   const [roomsDraft, setRoomsDraft] = useState(String(booking.roomCount));
-  const [loading, setLoading] = useState(true);
-  const [retry, setRetry] = useState(0);
 
   useEffect(() => { setGuestsDraft(String(booking.guests)); }, [booking.guests]);
   useEffect(() => { setRoomsDraft(String(booking.roomCount)); }, [booking.roomCount]);
 
-  useEffect(() => {
-    if (!fromDate || !toDate) return;
-    const controller = new AbortController();
-    setLoading(true);
-    setResult(null);
-    fetchHotelMateAvailability({ fromDate, toDate, noOfRooms: booking.roomCount, noOfPersons: booking.guests }, controller.signal, selectedProperty.hotelmatePropertyId)
-      .then(data => { if (!controller.signal.aborted) setResult(data); })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        if (error instanceof DOMException && error.name === 'AbortError') return;
-        const message = 'Live rates are temporarily unavailable.';
-        setResult({ property: selectedProperty.name, fromDate, toDate, rooms: [], services: [], error: message });
-      })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
-  }, [fromDate, toDate, booking.guests, booking.roomCount, retry, selectedProperty.hotelmatePropertyId, selectedProperty.name]);
-
-  const fallbackRooms = useMemo(() => buildFallbackRooms(), []);
-  const liveRooms = useMemo(() => result?.rooms ?? [], [result]);
-  const usingFallback = !isPremium && !loading && Boolean(result?.error);
-  const availabilityFailed = !loading && (Boolean(result?.error) || liveRooms.length === 0);
-  const allRooms = usingFallback ? fallbackRooms : liveRooms;
+  const allRooms = useMemo(() => result?.rooms ?? [], [result]);
+  const propertyImages = result?.propertyId === selectedProperty.hotelmatePropertyId ? result.propertyImages : undefined;
+  const availabilityFailed = !loading && (fetchError || allRooms.length === 0);
 
   useEffect(() => {
     setFilter('all');
@@ -194,6 +88,9 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
   };
 
+  const liveProfilePhoto = propertyImages?.[0]?.url;
+  const localProfileFallback = img(isPremium ? 'propPremium' : 'propAirport', 1200);
+
   return (
     <section id="rooms" className={cx(s.section, compact && s.compact)} aria-labelledby="live-rooms-title">
       <div className={s.container}>
@@ -202,13 +99,13 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
             <div>
               <p className={s.eyebrow}>
                 <span className={cx(s.statusDot, availabilityFailed ? s.dotWarm : s.dotLive)} aria-hidden="true" />
-                {isPremium ? 'The Greenstar Inn Premium · SUM Hospital Road' : usingFallback ? 'Signature Room Collection · Airport Road' : 'Live HotelMate Inventory · Airport Road'}
+                Live HotelMate Inventory · {selectedProperty.area}
               </p>
               <h2 id="live-rooms-title">
-                {isPremium ? 'The Greenstar Inn Premium' : compact ? 'Stay near the runway' : 'Suites & rooms curated for calm stays'}
+                {result?.property || selectedProperty.name}
               </h2>
               <p className={s.lead}>
-                {isPremium ? 'Explore Premium room categories, facilities, live availability and current rates.' : 'Every room includes air conditioning, high-speed Wi-Fi, free parking, power backup, and in-house dining.'}
+                Live room categories, facilities, availability, and current HotelMate rate plans for {selectedProperty.name}.
               </p>
             </div>
             <div className={s.headerRight}>
@@ -232,7 +129,23 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
 
         <article className={s.propertyProfile} aria-label={`${selectedProperty.name} information`}>
             <div className={s.profileImage} style={{ isolation: 'isolate' }}>
-                <CoverPhoto asset={isPremium ? 'propPremium' : 'propAirport'} />
+                {liveProfilePhoto ? (
+                  <img
+                    src={liveProfilePhoto}
+                    alt={propertyImages?.[0]?.description || selectedProperty.name}
+                    loading="eager"
+                    decoding="async"
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }}
+                    onError={(event) => {
+                      const imgEl = event.currentTarget;
+                      if (imgEl.dataset.fallbackApplied) return;
+                      imgEl.dataset.fallbackApplied = '1';
+                      imgEl.src = localProfileFallback;
+                    }}
+                  />
+                ) : (
+                  <CoverPhoto asset={isPremium ? 'propPremium' : 'propAirport'} />
+                )}
               </div>
             <div className={s.profileContent}>
               <p className={s.eyebrow}>{selectedProperty.area} · Bhubaneswar</p>
@@ -244,7 +157,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                 <div><dt>Address</dt><dd>{selectedProperty.line1}, {selectedProperty.line2}, Odisha {selectedProperty.pin}</dd></div>
                 <div><dt>{isPremium ? 'Health and safety' : 'Guest policy'}</dt><dd>{selectedProperty.features.join(', ')}</dd></div>
                 <div><dt>Email</dt><dd><a href={`mailto:${selectedProperty.email}`}>{selectedProperty.email}</a></dd></div>
-                {result?.property === selectedProperty.name && result.services.length > 0 && <div className={s.profileServices}><dt>Facilities and services</dt><dd>{result.services.join(' · ')}</dd></div>}
+                {result?.propertyId === selectedProperty.hotelmatePropertyId && result.services.length > 0 && <div className={s.profileServices}><dt>Facilities and services</dt><dd>{result.services.join(' · ')}</dd></div>}
               </dl>
               <div className={s.profileActions}>
                 <a title="Choose your room and rate plan on BookOne" className={s.book} href={bookUrl} target="_blank" rel="noopener noreferrer">Book this hotel online</a>
@@ -362,34 +275,18 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
           </div>
         )}
 
-        {usingFallback && (
+        {availabilityFailed && (
           <div className={s.notice} role="status">
-            <div>
-              <strong>Showing our Airport Road room categories</strong>
-              <p>
-                {result?.error ?? 'HotelMate returned no live slots for these dates.'}{' '}
-                Confirm availability directly on BookOne or try again.
-              </p>
-            </div>
-            <div className={s.noticeActions}>
-              <button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button>
-              <a href={bookUrl} target="_blank" rel="noopener noreferrer">Check live rates on BookOne ↗</a>
-            </div>
-          </div>
-        )}
-
-        {availabilityFailed && !usingFallback && (
-          <div className={s.notice} role="status">
-            <div><strong>{result?.error ? 'Live availability is temporarily unavailable' : 'No rooms returned for this search'}</strong>
-              <p>{result?.error ? 'Please try again or check the hotel directly.' : 'Try other dates or change the number of rooms.'}</p></div>
-            <div className={s.noticeActions}><button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button><a href={bookUrl} target="_blank" rel="noopener noreferrer">Check on BookOne</a></div>
+            <div><strong>{fetchError ? 'Live availability is temporarily unavailable' : 'No rooms returned for this search'}</strong>
+              <p>{fetchError ? 'Please try again or check the hotel directly.' : 'Try other dates or change the number of rooms.'}</p></div>
+            <div className={s.noticeActions}><button type="button" onClick={retryAvailability}>Try again</button><a href={bookUrl} target="_blank" rel="noopener noreferrer">Check on BookOne</a></div>
           </div>
         )}
 
         {!loading && (
           <div className={s.grid}>
             {visibleRooms.map((room, index) => {
-              const photos = getRoomPhotos(room, selectedProperty.slug);
+              const photos = getRoomPhotos(room, selectedProperty.slug, propertyImages);
               const { index: activeSlide, select, bind } = roomSlides(room.id, photos.length);
               const currentPhoto = photos[activeSlide] ?? photos[0];
               const preferred = Math.max(0, room.ratePlans.findIndex(plan => plan.availableForStay));
@@ -406,9 +303,13 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                 noOfChildren: String(booking.children),
               });
               detailQuery.set('property', selectedProperty.slug);
-              const detailsUrl = usingFallback ? bookUrl : `/room/?${detailQuery.toString()}`;
+              const detailsUrl = `/room/?${detailQuery.toString()}`;
               const status = stayStatus(room, booking.roomCount, activePlan ?? undefined);
-              const displayPrice = status === 'available' ? activePlan?.averagePerNight ?? room.price : null;
+              const displayPrice = status === 'available'
+                ? (activePlan?.averagePerNight ?? room.price)
+                : status === 'unknown'
+                  ? (room.roomOnlyPrice ?? room.pricePerNight)
+                  : null;
 
               return (
                 <Reveal key={room.id} delay={(index % 3) * 70} className={s.roomCardWrap}>
@@ -521,8 +422,8 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                         <span className={s.roomIndex}>{String(index + 1).padStart(2, '0')}</span>
                       </div>
 
-                      {(room.summary || room.description) && (
-                        <p className={s.description}>{room.summary || room.description}</p>
+                      {(room.summary || room.description || room.roomDetails) && (
+                        <p className={s.description}>{room.summary || room.description || room.roomDetails}</p>
                       )}
 
                       <div className={s.facts}>
@@ -592,17 +493,11 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                       )}
 
                       <div className={s.cardActions}>
-                        {usingFallback ? (
-                          <a className={s.detailsButton} href={whatsappLink(`Hello ${SITE.name}, I would like to enquire about the ${room.name} (${fmtShort(fromDate)} – ${fmtShort(toDate)}).`)} target="_blank" rel="noopener noreferrer">
-                            <ChatIcon size={14} /> Enquire rates
-                          </a>
-                        ) : (
-                          <Link className={s.detailsButton} href={detailsUrl}>
-                            Explore room <ArrowRightIcon size={14} />
-                          </Link>
-                        )}
+                        <Link className={s.detailsButton} href={detailsUrl}>
+                          Explore room <ArrowRightIcon size={14} />
+                        </Link>
                         <a title="Choose your room and rate plan on BookOne" className={s.book} href={bookUrl} target="_blank" rel="noopener noreferrer">
-                          {status === 'unavailable' ? 'View other dates' : ' Booknow'} <span aria-hidden="true">↗</span>
+                          {status === 'unavailable' ? 'View other dates' : 'Book now'} <span aria-hidden="true">↗</span>
                         </a>
                       </div>
                     </div>
@@ -647,9 +542,16 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                   <h3>{premiumProperty.name}</h3>
                   <p>Featuring <strong>The Sky Lantern</strong> open-air restaurant. {premiumProperty.line1}, Bhubaneswar {premiumProperty.pin}.</p>
                   <div className={s.compareActions}>
-                    <Link href={`/rooms/?property=${premiumProperty.slug}`} className={s.book}>
+                    <button
+                      type="button"
+                      className={s.book}
+                      onClick={() => {
+                        selectProperty(premiumProperty.slug);
+                        document.getElementById('rooms')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                    >
                       <ArrowRightIcon size={14} /> View hotel details
-                    </Link>
+                    </button>
                     <a href={premiumProperty.phoneHref} className={s.detailsButton}>
                       <PhoneIcon size={14} /> Call {premiumProperty.phone}
                     </a>
