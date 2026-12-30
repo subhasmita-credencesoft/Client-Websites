@@ -3,8 +3,9 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { addDaysKey, nightsBetween, todayKey } from '@/lib/dates';
-import { bookingEngineLink, PROPERTIES } from '@/data/site';
-const PROPERTY_STORAGE_KEY = 'greenstar-selected-property';
+import { bookingEngineLink, isPropertySlug, parsePropertyPath, PROPERTIES, propertyHref } from '@/data/site';
+
+const LEGACY_PROPERTY_STORAGE_KEY = 'greenstar-selected-property';
 export const MAX_ADULTS = 6;
 export const MAX_CHILDREN = 4;
 export const MAX_ROOMS = 10;
@@ -51,6 +52,7 @@ interface BookingApi {
   ready: boolean;
   bookUrl: string;
   roomsUrl: string;
+  hrefFor: (href: string) => string;
   setGuests: (total: number) => void;
   propertySlug: string;
   /** raw selection from the search bar (null = not chosen yet) */
@@ -95,20 +97,13 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   const [roomCount, setRoomCountState] = useState(1);
   const pathname = usePathname();
   const router = useRouter();
-  const pageHotel = PROPERTIES.find(p => pathname === '/' + p.slug || pathname === '/' + p.slug + '/');
-  const [selectedSlug, setPropertySlug] = useState(PROPERTIES[0].slug);
-  const propertySlug = pageHotel?.slug ?? selectedSlug;
+  const { property: pathProperty, section, isPropertyScoped } = useMemo(() => parsePropertyPath(pathname), [pathname]);
+  const propertySlug = pathProperty?.slug ?? PROPERTIES[0].slug;
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const requested = params.get('property');
-    let saved: string | null = null;
-    try { saved = window.localStorage.getItem(PROPERTY_STORAGE_KEY); } catch { /* Storage can be disabled in private browsing. */ }
-    const initial = requested && PROPERTIES.some((property) => property.slug === requested)
-      ? requested
-      : saved;
-    if (initial && PROPERTIES.some((property) => property.slug === initial)) setPropertySlug(initial);
+    try { window.localStorage.removeItem(LEGACY_PROPERTY_STORAGE_KEY); } catch { /* ignore storage errors */ }
 
+    const params = new URLSearchParams(window.location.search);
     const initialSearch = readBookingParams(params, {
       checkIn: null, checkOut: null, adults: 2, children: 0, roomCount: 1,
     });
@@ -121,9 +116,22 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
     setKids(initialSearch.kids);
   }, []);
 
+  // Preserve legacy ?property=<slug> links by redirecting to the canonical property route.
   useEffect(() => {
-    if (pageHotel) setPropertySlug(pageHotel.slug);
-  }, [pageHotel]);
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('property');
+    if (!requested || !isPropertySlug(requested)) return;
+    if (isPropertyScoped && requested === propertySlug) {
+      params.delete('property');
+      const query = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+      return;
+    }
+    params.delete('property');
+    const query = params.toString();
+    const targetPath = propertyHref(requested, section);
+    router.replace(`${targetPath}${query ? `?${query}` : ''}${window.location.hash}`);
+  }, [isPropertyScoped, propertySlug, router, section]);
 
   const setDates = useCallback((i: string | null, o: string | null) => {
     if (i && (!validDateKey(i) || i < todayKey())) return;
@@ -144,22 +152,19 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
   }, []);
 
   const setProperty = useCallback((slug: string) => {
-    if (PROPERTIES.some((property) => property.slug === slug)) {
-      setPropertySlug(slug);
-      try { window.localStorage.setItem(PROPERTY_STORAGE_KEY, slug); } catch { /* Keep the in-page selection usable without storage. */ }
-      const url = new URL(window.location.href);
-      if (pageHotel) {
-        url.searchParams.delete('property');
-        if (slug !== pageHotel.slug) router.push('/' + slug + '/' + url.search);
-        return;
-      }
-      if (url.searchParams.has('property')) {
-        if (slug === PROPERTIES[0].slug) url.searchParams.delete('property');
-        else url.searchParams.set('property', slug);
-        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-      }
-    }
-  }, [pageHotel, router]);
+    if (!isPropertySlug(slug)) return;
+    if (isPropertyScoped && slug === propertySlug) return;
+    const params = new URLSearchParams(window.location.search);
+    params.delete('property');
+    // Room IDs are property-specific; switching properties on /room/ lands on the target property's rooms list.
+    const nextSection = section === '/room' && slug !== propertySlug ? '/rooms' : section;
+    if (nextSection !== '/room') params.delete('id');
+    const query = params.toString();
+    const target = `${propertyHref(slug, nextSection)}${query ? `?${query}` : ''}${window.location.hash}`;
+    router.push(target);
+  }, [isPropertyScoped, propertySlug, router, section]);
+
+  const hrefFor = useCallback((href: string) => propertyHref(propertySlug, href), [propertySlug]);
 
   const value = useMemo<BookingApi>(() => {
     const effectiveIn = checkIn && checkIn >= today ? checkIn : today;
@@ -169,12 +174,14 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
       fromDate: effectiveIn, toDate: effectiveOut, noOfRooms: roomCount,
       noOfPersons: adults + kids, noOfAdults: adults, noOfChildren: kids,
     };
-    const query = new URLSearchParams({ property: propertySlug });
-    if (today) Object.entries(params).forEach(([key, value]) => query.set(key, String(value)));
+    const query = new URLSearchParams();
+    if (today) Object.entries(params).forEach(([key, val]) => query.set(key, String(val)));
+    const roomsBase = propertyHref(propertySlug, '/rooms');
     return {
       ready: Boolean(today),
       bookUrl: bookingEngineLink(today ? params : undefined, propertySlug),
-      roomsUrl: '/rooms/?' + query.toString(),
+      roomsUrl: query.toString() ? `${roomsBase}?${query.toString()}` : roomsBase,
+      hrefFor,
       setGuests(total) {
         if (!Number.isInteger(total) || total < 1 || total > MAX_ADULTS + MAX_CHILDREN) return;
         const split = guestSplit(total, kids);
@@ -197,7 +204,7 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
       setRoomCount,
       setProperty,
     };
-  }, [today, checkIn, checkOut, adults, kids, roomCount, propertySlug, setDates, setAdults, setChildren, setRoomCount, setProperty]);
+  }, [today, checkIn, checkOut, adults, kids, roomCount, propertySlug, hrefFor, setDates, setAdults, setChildren, setRoomCount, setProperty]);
 
   return <BookingContext.Provider value={value}>{content}</BookingContext.Provider>;
 }

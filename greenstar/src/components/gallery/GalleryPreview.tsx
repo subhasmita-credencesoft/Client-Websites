@@ -24,7 +24,7 @@ export function GalleryPreview() {
           title="A look around"
           lead="Golden light, quiet rooms and the little details that make a stay. Tap any photo to see it full size."
         />
-        <Link href="/gallery" className={s.more}>
+        <Link href={booking.hrefFor('/gallery')} className={s.more}>
           Full gallery <ArrowRightIcon size={16} />
         </Link>
       </div>

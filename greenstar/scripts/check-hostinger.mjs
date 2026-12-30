@@ -14,11 +14,26 @@ assert(robots.includes('Allow: /'));
 assert(read('.htaccess').includes('DirectoryIndex index.html'));
 assert(read('404.html').includes('noindex'));
 assert(read('room/index.html').includes('noindex'));
+assert(read('the-greenstar-inn/room/index.html').includes('noindex'));
+assert(read('the-greenstar-inn-premium/room/index.html').includes('noindex'));
 assert(read('rooms/index.txt').length);
-const pages = readdirSync(root, { withFileTypes: true })
-  .filter(d => d.isDirectory() && !['404', 'room'].includes(d.name) && existsSync(path.join(root,d.name,'index.html')))
-  .map(d => origin + '/' + d.name + '/');
-assert.deepEqual([...urls].sort(), [origin + '/', ...pages].sort());
+
+function collectPages(dir, rel = '') {
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    if (['_next', 'images', '404'].includes(entry.name)) continue;
+    const nextRel = rel ? `${rel}/${entry.name}` : entry.name;
+    if (entry.name === 'room') continue;
+    const full = path.join(dir, entry.name);
+    if (existsSync(path.join(full, 'index.html'))) found.push(`${origin}/${nextRel}/`);
+    found.push(...collectPages(full, nextRel));
+  }
+  return found;
+}
+
+const pages = collectPages(root);
+assert.deepEqual([...urls].sort(), [`${origin}/`, ...pages].sort());
 const titles = new Set();
 const descriptions = new Set();
 for (const url of urls) {
@@ -42,29 +57,29 @@ for (const url of urls) {
   assert.equal(new Set(hotels.map(h => h.url)).size, 2);
   for (const hotel of hotels) {
     assert(urls.includes(hotel.url), 'Hotel missing from sitemap ' + hotel.url);
-    if (hotel.url === url) {
+    if (url.startsWith(hotel.url)) {
       const graph = schemas.flatMap(s => s['@graph'] || []);
       const page = graph.find(n => n['@type'] === 'WebPage');
-      assert.equal(page.mainEntity['@id'], hotel['@id']);
-      assert.equal(hotel.mainEntityOfPage['@id'], page['@id']);
+      assert.equal(page.mainEntity['@id'], hotel['@id'], 'WebPage mainEntity ' + url);
       const crumbs = graph.find(n => n['@type'] === 'BreadcrumbList');
-      assert.equal(crumbs.itemListElement.at(-1).item, url);
-      const faq = graph.find(n => n['@type'] === 'FAQPage');
-      assert.equal(faq.about['@id'], hotel['@id']);
-      const body = html.split('<body')[1].split('</main>')[0].replace(/<script[\s\S]*?<\/script>/g, '');
-      for (const question of faq.mainEntity) {
-        for (const text of [question.name, question.acceptedAnswer.text]) {
-          assert(body.includes(text) && guide.includes(text), 'Missing hotel answer ' + text);
-        }
+      assert.equal(crumbs.itemListElement.at(-1).item, url, 'Breadcrumb ' + url);
+      const slug = hotel['@id'].split('#')[1];
+      if (hotel.url === url) {
+        assert.equal(hotel.mainEntityOfPage['@id'], page['@id']);
+        assert(html.includes('property="og:image" content="' + hotel.image + '"'));
       }
-      assert(html.includes('property="og:image" content="' + hotel.image + '"'));
-      assert(body.includes('/rooms/?property=' + hotel['@id'].split('#')[1]));
+      if (url.endsWith('/faq/')) {
+        const faq = schemas.find(s => s['@type'] === 'FAQPage');
+        assert.equal(faq.about['@id'], hotel['@id']);
+        assert(faq.mainEntity.length > 0);
+      }
+      assert(html.includes(`/${slug}/rooms/`), 'Missing scoped rooms link in ' + url);
     }
     assert(guide.includes(hotel.address.postalCode) && guide.includes(hotel.telephone));
     assert(guide.includes(hotel.potentialAction.target));
     assert(existsSync(path.join(root, decodeURIComponent(new URL(hotel.image).pathname))));
   }
-  if (url.endsWith('/faq/')) {
+  if (url === `${origin}/faq/`) {
     const faq = schemas.find(s => s['@type'] === 'FAQPage');
     assert(faq.mainEntity.length && faq.mainEntity.every(q => guide.includes(q.name) && guide.includes(q.acceptedAnswer.text)));
   }

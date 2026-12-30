@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { NAV_LINKS, PROPERTIES, SITE } from '@/data/site';
+import { getProperty, NAV_LINKS, parsePropertyPath } from '@/data/site';
 import { img } from '@/data/assets';
 import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
@@ -13,9 +13,10 @@ import s from './Navbar.module.scss';
 
 export function Navbar() {
   const booking = useBooking();
-  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const selectedProperty = getProperty(booking.propertySlug);
   const bookingUrl = booking.bookUrl;
   const pathname = usePathname();
+  const { section } = parsePropertyPath(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -43,15 +44,15 @@ export function Navbar() {
   }, [menuOpen]);
 
   // every page opens on a dark hero photo, except legacy /rooms/[slug] fallback
-  const solid = (scrolled || pathname.startsWith('/rooms/')) && !menuOpen;
+  const solid = (scrolled || section === '/rooms') && !menuOpen;
 
   return (
     <>
       <header className={cx(s.nav, solid && s.solid, menuOpen && s.open)}>
         <div className={s.inner}>
           <div className={s.left}>
-            <Link href="/" className={s.logo} aria-label={`${SITE.name} – home`}>
-              <img loading="eager" decoding="async" src={img('logo', 207)} alt={SITE.name} width={207} height={76} className={s.logoImg} />
+            <Link href={booking.hrefFor('/')} className={s.logo} aria-label={`${selectedProperty.name} – home`}>
+              <img loading="eager" decoding="async" src={img(selectedProperty.logo, 207)} alt={selectedProperty.name} width={207} height={76} className={s.logoImg} />
             </Link>
             <span className={s.divider} aria-hidden="true" />
             <span className={s.where}>
@@ -61,9 +62,9 @@ export function Navbar() {
 
           <nav className={s.links} aria-label="Primary">
             {NAV_LINKS.map((link) => {
-              const active = link.href === '/rooms' ? pathname.startsWith('/room') : pathname.startsWith(link.href);
+              const active = link.href === '/rooms' ? section.startsWith('/room') : section.startsWith(link.href);
               return (
-                <Link key={link.href} href={link.href} className={cx(s.link, active && s.current)}>
+                <Link key={link.href} href={booking.hrefFor(link.href)} className={cx(s.link, active && s.current)}>
                   {link.label}
                 </Link>
               );

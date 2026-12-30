@@ -28,7 +28,7 @@ export function CtaBand() {
               <a href={selectedProperty.phoneHref} className={s.call}>
                 <PhoneIcon size={16} /> {selectedProperty.phone}
               </a>
-              <Link href="/contact" className={s.ghost}>
+              <Link href={booking.hrefFor('/contact')} className={s.ghost}>
                 Send an enquiry
               </Link>
             </div>

@@ -109,7 +109,7 @@ export function ExperiencesRail() {
         <span className={s.bar} aria-hidden="true">
           <span style={{ transform: `scaleX(${0.12 + progress * 0.88})` }} />
         </span>
-        <Link href="/experiences" className={s.more}>
+        <Link href={booking.hrefFor('/experiences')} className={s.more}>
           All experiences <ArrowRightIcon size={16} />
         </Link>
       </div>

@@ -1,6 +1,7 @@
 import { ALL_PAGES, SITE } from '@/data/site';
 import { propertyPages } from '@/data/propertyPages';
 import { FAQS } from '@/data/faq';
+import { INDEXABLE_PROPERTY_SECTIONS } from '@/lib/propertySections';
 
 export const dynamic = 'force-static';
 
@@ -11,8 +12,8 @@ export function GET() {
     '## Hotels and direct reservations',
     ...propertyPages.map(({ hotel: p, path, questions }) => [
       `### ${p.name} (${p.area})`,
-      `- [${p.name} hotel guide](${SITE.url}${path})`,
-      `- [Rooms and rates](${SITE.url}/rooms/?property=${p.slug})`,
+      `- [${p.name} home](${SITE.url}${path})`,
+      ...INDEXABLE_PROPERTY_SECTIONS.map((section) => `- [${p.name} ${section}](${SITE.url}/${p.slug}/${section}/)`),
       p.about,
       ...questions.map(({ q, a }) => q + ' ' + a),
       `- [Book ${p.name}](${p.bookingEngineUrl})`,

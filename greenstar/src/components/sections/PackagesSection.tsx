@@ -32,7 +32,7 @@ export function PackagesSection({ showAll = false, heading = true }: Props) {
             lead="No fixed price tags here: rates change with the season, so ask your selected hotel for today's best offer."
           />
           {showAll && (
-            <Link href="/packages" className={s.more}>
+            <Link href={booking.hrefFor('/packages')} className={s.more}>
               All packages <ArrowRightIcon size={16} />
             </Link>
           )}

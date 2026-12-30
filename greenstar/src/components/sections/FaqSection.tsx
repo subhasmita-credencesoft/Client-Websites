@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { FAQS, type Faq } from '@/data/faq';
+import { faqsForProperty, type Faq } from '@/data/faq';
+import { getProperty } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
 import { ArrowRightIcon, PlusIcon } from '@/components/ui/Icons';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -15,9 +17,12 @@ interface Props {
   heading?: boolean;
 }
 
-export function FaqSection({ items = FAQS, limit, heading = true }: Props) {
+export function FaqSection({ items, limit, heading = true }: Props) {
+  const booking = useBooking();
+  const selectedProperty = getProperty(booking.propertySlug);
+  const resolvedItems = items ?? faqsForProperty(selectedProperty.slug);
   const [open, setOpen] = useState<number | null>(0);
-  const list = limit ? items.slice(0, limit) : items;
+  const list = limit ? resolvedItems.slice(0, limit) : resolvedItems;
 
   return (
     <section className={s.section} aria-labelledby="faq-title">
@@ -27,10 +32,10 @@ export function FaqSection({ items = FAQS, limit, heading = true }: Props) {
             id="faq-title"
             eyebrow="Good to know"
             title="Questions, answered"
-            lead="Can't find what you need? Call the front desk any time, we are open 24 hours."
+            lead={`Can't find what you need? Call ${selectedProperty.name} on ${selectedProperty.phone}, open 24 hours.`}
           />
           {limit && (
-            <Link href="/faq" className={s.more}>
+            <Link href={booking.hrefFor('/faq')} className={s.more}>
               All questions <ArrowRightIcon size={16} />
             </Link>
           )}

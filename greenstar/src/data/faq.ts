@@ -1,4 +1,4 @@
-import { PROPERTIES, SITE } from './site';
+import { getProperty, PROPERTIES, SITE } from './site';
 
 export interface Faq {
   q: string;
@@ -21,3 +21,69 @@ export const FAQS: Faq[] = [
   { q: 'How do I book?', a: `Select your hotel and use Book Now to open its direct booking engine, or call The Greenstar Inn near the airport at ${SITE.phone} or The Greenstar Inn Premium at ${PROPERTIES[1].phone}. For corporate bookings call ${SITE.phone2}.` },
   { q: 'What is your cancellation policy?', a: 'Check the cancellation and refund terms for your selected rate before booking. Contact the hotel directly if you need to change a reservation.' },
 ];
+
+export function faqsForProperty(propertySlug: string): Faq[] {
+  const hotel = getProperty(propertySlug);
+  const premium = hotel.slug === PROPERTIES[1].slug;
+  return [
+    {
+      q: `Where is ${hotel.name}?`,
+      a: `${hotel.line1}, ${hotel.line2}, Bhubaneswar, Odisha ${hotel.pin}.`,
+    },
+    premium
+      ? {
+        q: 'How close is the hotel to SUM Hospital and city landmarks?',
+        a: 'The Greenstar Inn Premium is on SUM Hospital Road in Durga Madhab Nagar, Shampur, about 4 km from Udayagiri and Khandagiri Caves, 10 km from Lingaraja Temple, and 9 km from Bhubaneswar railway station.',
+      }
+      : {
+        q: 'How close is the hotel to Bhubaneswar Airport and the railway station?',
+        a: 'The Greenstar Inn is in Forest Park, about 1 km from Biju Patnaik International Airport and about 3.9 km from Bhubaneswar railway station.',
+      },
+    {
+      q: 'What are the check-in and check-out times?',
+      a: `Check-in at ${hotel.name} starts at ${hotel.checkIn}, and check-out is at ${hotel.checkOut}.`,
+    },
+    {
+      q: 'What are the room rates?',
+      a: `Room rates at ${hotel.name} vary by date, room category, and rate plan. Check the Rooms page for live HotelMate rates and availability.`,
+    },
+    {
+      q: 'What facilities are available?',
+      a: 'Free, fast Wi-Fi, free car parking, air-conditioned rooms with satellite TV, power backup, CCTV, and in-house dining. Check the Facilities page for live HotelMate services.',
+    },
+    premium
+      ? {
+        q: 'Is there an on-site restaurant?',
+        a: 'Yes. The Greenstar Inn Premium features an in-house restaurant as well as The Sky Lantern open-air restaurant.',
+      }
+      : {
+        q: 'Is there a restaurant on site?',
+        a: 'Yes. The Greenstar Inn has an in-house restaurant. Ask the front desk for current timings and menu options.',
+      },
+    {
+      q: 'Is parking free?',
+      a: `Yes, free car parking is available at ${hotel.name}.`,
+    },
+    {
+      q: 'Are you couple friendly?',
+      a: 'Yes, valid government-issued photo ID is required for every guest at check-in.',
+    },
+    premium
+      ? {
+        q: 'What guest ID or nationality requirements apply?',
+        a: `Please carry valid ID for all guests at check-in. Contact ${hotel.name} at ${hotel.phone} or ${hotel.email} for specific guest policy questions.`,
+      }
+      : {
+        q: 'Do you accept foreign guests?',
+        a: 'The Greenstar Inn near Bhubaneswar Airport caters to Indian nationals only. Valid Indian government ID is required at check-in.',
+      },
+    {
+      q: `How do I book ${hotel.name}?`,
+      a: `Use Book Now to open the direct booking engine for ${hotel.name}, or contact reservations at ${hotel.phone} or ${hotel.email}. For corporate bookings call ${SITE.phone2}.`,
+    },
+    {
+      q: 'What is your cancellation policy?',
+      a: 'Check the cancellation and refund terms for your selected rate plan before booking, or contact the hotel directly to modify a reservation.',
+    },
+  ];
+}

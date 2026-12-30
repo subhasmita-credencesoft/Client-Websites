@@ -75,17 +75,8 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
   const airportProperty = PROPERTIES[0];
   const premiumProperty = PROPERTIES[1];
 
-  useEffect(() => {
-    const requestedProperty = new URLSearchParams(window.location.search).get('property');
-    if (requestedProperty) setProperty(requestedProperty);
-  }, [setProperty]);
-
   const selectProperty = (slug: string) => {
     setProperty(slug);
-    const url = new URL(window.location.href);
-    if (slug === PROPERTIES[0].slug) url.searchParams.delete('property');
-    else url.searchParams.set('property', slug);
-    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
   };
 
   const liveProfilePhoto = propertyImages?.[0]?.url;
@@ -302,8 +293,7 @@ export function LiveRooms({ compact = false }: { compact?: boolean }) {
                 noOfAdults: String(booking.adults),
                 noOfChildren: String(booking.children),
               });
-              detailQuery.set('property', selectedProperty.slug);
-              const detailsUrl = `/room/?${detailQuery.toString()}`;
+              const detailsUrl = booking.hrefFor(`/room/?${detailQuery.toString()}`);
               const status = stayStatus(room, booking.roomCount, activePlan ?? undefined);
               const displayPrice = status === 'available'
                 ? (activePlan?.averagePerNight ?? room.price)

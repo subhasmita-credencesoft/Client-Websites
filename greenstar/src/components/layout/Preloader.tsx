@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import { img } from '@/data/assets';
-import { SITE } from '@/data/site';
+import { getProperty } from '@/data/site';
+import { useBooking } from '@/context/BookingContext';
 import { INTRO_DONE_MS, INTRO_KEY, INTRO_LIFT_MS, finishIntro } from '@/lib/intro';
 import s from './Preloader.module.scss';
 
 /** Branded first-visit reveal curtain. Never blocks returning sessions or reduced-motion users. */
 export function Preloader() {
+  const booking = useBooking();
+  const selectedProperty = getProperty(booking.propertySlug);
   const [phase, setPhase] = useState<'enter' | 'lift' | 'gone'>('enter');
 
   useEffect(() => {
@@ -53,12 +56,12 @@ export function Preloader() {
       <div className={s.glow} />
       <div className={s.inner}>
         <div className={s.brandPill}>
-          <img loading="eager" decoding="async" src={img('logo', 207)} alt={SITE.name} width={207} height={76} className={s.logoImg} />
+          <img loading="eager" decoding="async" src={img(selectedProperty.logo, 207)} alt={selectedProperty.name} width={207} height={76} className={s.logoImg} />
         </div>
         <div className={s.barTrack}>
           <span className={s.barFill} />
         </div>
-        <p className={s.sub}>Airport Road · SUM Hospital · Bhubaneswar</p>
+        <p className={s.sub}>{selectedProperty.name} · {selectedProperty.area} · Bhubaneswar</p>
       </div>
       <div className={s.rim} />
     </div>

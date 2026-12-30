@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CoverPhoto } from '@/components/ui/CoverPhoto';
-import { ALL_PAGES, PROPERTIES, SITE } from '@/data/site';
+import { ALL_PAGES, getOtherProperty, getProperty, parsePropertyPath, PROPERTIES, propertyHref } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
 import { PhoneIcon, PinIcon } from '@/components/ui/Icons';
@@ -17,9 +17,12 @@ interface Props {
 /** Full-screen menu that opens with a circular reveal from the menu button. */
 export function MenuOverlay({ open, onClose }: Props) {
   const booking = useBooking();
-  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const selectedProperty = getProperty(booking.propertySlug);
+  const otherProperty = getOtherProperty(booking.propertySlug);
+  const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
   const bookingUrl = booking.bookUrl;
   const pathname = usePathname();
+  const { section } = parsePropertyPath(pathname);
   return (
     <div id="site-menu" className={cx(s.menu, open && s.open)} aria-hidden={!open}>
       <div className={s.inner}>
@@ -27,8 +30,8 @@ export function MenuOverlay({ open, onClose }: Props) {
           {ALL_PAGES.map((page, i) => (
             <Link
               key={page.href}
-              href={page.href}
-              className={cx(s.item, pathname === page.href && s.current)}
+              href={booking.hrefFor(page.href)}
+              className={cx(s.item, section === page.href && s.current)}
               style={{ transitionDelay: open ? `${280 + i * 45}ms` : '0ms' }}
               onClick={onClose}
               tabIndex={open ? 0 : -1}
@@ -45,18 +48,18 @@ export function MenuOverlay({ open, onClose }: Props) {
 
         <aside className={s.side}>
           <div className={s.photo} style={{ isolation: 'isolate' }}>
-                <CoverPhoto asset={'slide2'} />
-              </div>
+            <CoverPhoto asset={isPremium ? 'premiumReception' : 'slide2'} />
+          </div>
           <div className={s.contact}>
-            <a href={SITE.phoneHref} tabIndex={open ? 0 : -1}>
-              <PhoneIcon size={16} /> {SITE.phone}
-            </a>
-            {PROPERTIES.map((p) => (
-              <div key={p.slug}>
-                <p><PinIcon size={16} /> {p.name}, {p.area}</p>
-                <a href={p.phoneHref} tabIndex={open ? 0 : -1}><PhoneIcon size={16} /> {p.phone}</a>
-              </div>
-            ))}
+            <div>
+              <p><PinIcon size={16} /> {selectedProperty.name}, {selectedProperty.area}</p>
+              <a href={selectedProperty.phoneHref} tabIndex={open ? 0 : -1}><PhoneIcon size={16} /> {selectedProperty.phone}</a>
+            </div>
+            <div>
+              <Link href={propertyHref(otherProperty.slug, section)} onClick={onClose} tabIndex={open ? 0 : -1}>
+                Switch to {otherProperty.name} →
+              </Link>
+            </div>
           </div>
         </aside>
       </div>

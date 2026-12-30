@@ -38,7 +38,7 @@ export function GuestFeedback() {
             <p className={s.count}>
               {selectedProperty.name} · {selectedProperty.area} · {rating.count} Google reviews
             </p>
-            <Link href="/reviews" className={s.link}>
+            <Link href={booking.hrefFor('/reviews')} className={s.link}>
               See all ratings <ArrowRightIcon size={16} />
             </Link>
           </div>

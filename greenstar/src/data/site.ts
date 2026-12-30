@@ -8,12 +8,15 @@ export interface Property {
   name: string;
   /** short label used in chips */
   short: string;
+  /** asset key for property logo */
+  logo: 'logo';
   area: string;
   line1: string;
   line2: string;
   pin: string;
   phone: string;
   phoneHref: string;
+  whatsappNumber?: string;
   email: string;
   hotelmatePropertyId: number;
   bookingEngineUrl: string;
@@ -22,6 +25,7 @@ export interface Property {
   checkIn: string;
   checkOut: string;
   features: string[];
+  googleRating: { score: string; count: string };
 }
 
 export const PROPERTIES: Property[] = [
@@ -29,12 +33,14 @@ export const PROPERTIES: Property[] = [
     slug: 'the-greenstar-inn',
     name: 'The Greenstar Inn',
     short: 'Greenstar Inn',
+    logo: 'logo',
     area: 'Near the airport',
     line1: 'Plot No. 223/8, Forest Park',
     line2: 'Near Biju Patnaik International Airport',
     pin: '751001',
     phone: '+91 95830 58480',
     phoneHref: 'tel:+919583058480',
+    whatsappNumber: '919583058480',
     email: 'info@thegreenstarinn.com',
     hotelmatePropertyId: 424,
     bookingEngineUrl: 'https://bookone.io/the-green-star-inn-airport-rd?bookingEngine=true',
@@ -43,11 +49,13 @@ export const PROPERTIES: Property[] = [
     checkIn: '12:00 PM',
     checkOut: '11:00 AM',
     features: ['Indian nationals only'],
+    googleRating: { score: '3.7', count: '1,555' },
   },
   {
     slug: 'the-greenstar-inn-premium',
     name: 'The Greenstar Inn Premium',
     short: 'Greenstar Inn Premium',
+    logo: 'logo',
     area: 'Near SUM Hospital',
     line1: 'Plot No. 789/1328, near SUM Hospital Road, Durga Madhab Nagar',
     line2: 'Shampur, Sampur',
@@ -62,8 +70,63 @@ export const PROPERTIES: Property[] = [
     checkIn: '12:00 PM',
     checkOut: '10:00 AM',
     features: ['Enhanced cleaning'],
+    googleRating: { score: '4.6', count: '1,114' },
   },
 ];
+
+export function isPropertySlug(slug?: string | null): slug is Property['slug'] {
+  return Boolean(slug && PROPERTIES.some((property) => property.slug === slug));
+}
+
+export function getProperty(slug?: string | null): Property {
+  return PROPERTIES.find((property) => property.slug === slug) ?? PROPERTIES[0];
+}
+
+export function getOtherProperty(slug?: string | null): Property {
+  const current = getProperty(slug);
+  return PROPERTIES.find((property) => property.slug !== current.slug) ?? PROPERTIES[0];
+}
+
+/**
+ * Splits a URL pathname into its property prefix (if present) and normalized section path (`/` or `/rooms`, etc.).
+ */
+export function parsePropertyPath(pathname?: string | null): {
+  property: Property | null;
+  section: string;
+  isPropertyScoped: boolean;
+} {
+  const clean = (pathname || '/').replace(/\/+$/, '') || '/';
+  if (clean === '/') return { property: null, section: '/', isPropertyScoped: false };
+  const segments = clean.slice(1).split('/');
+  const matched = PROPERTIES.find((property) => property.slug === segments[0]);
+  if (!matched) {
+    return { property: null, section: '/' + segments.join('/'), isPropertyScoped: false };
+  }
+  const rest = segments.slice(1).join('/');
+  return {
+    property: matched,
+    section: rest ? `/${rest}` : '/',
+    isPropertyScoped: true,
+  };
+}
+
+/**
+ * Builds an internal route scoped to the active property slug (preserving query strings and hashes).
+ */
+export function propertyHref(propertySlug: string, href: string): string {
+  if (/^(https?:|mailto:|tel:|#)/i.test(href)) return href;
+  const hashIndex = href.indexOf('#');
+  const hash = hashIndex >= 0 ? href.slice(hashIndex) : '';
+  const withoutHash = hashIndex >= 0 ? href.slice(0, hashIndex) : href;
+  const queryIndex = withoutHash.indexOf('?');
+  const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
+  const rawPath = (queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash) || '/';
+  const cleanPath = rawPath.replace(/\/+$/, '') || '/';
+  const { section } = parsePropertyPath(cleanPath);
+  const slug = getProperty(propertySlug).slug;
+  const scopedPath = section === '/' ? `/${slug}/` : `/${slug}${section}/`;
+  return `${scopedPath}${query}${hash}`;
+}
 
 export const SITE = {
   name: 'The Greenstar Inn',

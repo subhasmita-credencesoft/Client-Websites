@@ -35,7 +35,7 @@ export function ExploreSection({ limit, showAll = false, title = 'Explore around
             <h2 id="explore-title" className={s.title}>{title}</h2>
           </div>
           {showAll && (
-            <Link href="/where-to-go" className={s.more}>
+            <Link href={booking.hrefFor('/where-to-go')} className={s.more}>
               All places <ArrowRightIcon size={16} />
             </Link>
           )}

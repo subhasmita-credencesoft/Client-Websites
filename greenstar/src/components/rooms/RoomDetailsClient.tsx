@@ -26,7 +26,7 @@ export function RoomDetailsClient() {
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const reducedMotion = useReducedMotion();
   const initialBookingRef = useRef(booking);
-  const { setDates, setRoomCount, setAdults, setChildren, setProperty } = booking;
+  const { setDates, setRoomCount, setAdults, setChildren } = booking;
   const [roomId, setRoomId] = useState<number | null>(null);
   const [allRooms, setAllRooms] = useState<HotelMateRoom[]>([]);
   const [propertyImages, setPropertyImages] = useState<HotelMateImage[]>([]);
@@ -40,14 +40,16 @@ export function RoomDetailsClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
+  const roomIdRef = useRef<number | null>(null);
+  roomIdRef.current = roomId;
 
   useEffect(() => {
     const fallback = initialBookingRef.current;
     const params = new URLSearchParams(window.location.search);
-    const requestedProperty = params.get('property') ?? fallback.propertySlug;
-    setProperty(requestedProperty);
     const parsedId = Number(params.get('id'));
-    setRoomId(params.has('id') ? (Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : -1) : null);
+    const nextId = params.has('id') ? (Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : -1) : null;
+    roomIdRef.current = nextId;
+    setRoomId(nextId);
     const { fromDate, toDate, noOfRooms, noOfPersons, adults, kids } = readBookingParams(params, fallback);
     setSearch({ fromDate, toDate, noOfRooms, noOfPersons });
     setGuestsDraft(String(noOfPersons));
@@ -56,7 +58,7 @@ export function RoomDetailsClient() {
     setRoomCount(noOfRooms);
     setAdults(adults);
     setChildren(kids);
-  }, [setDates, setRoomCount, setAdults, setChildren, setProperty]);
+  }, [setDates, setRoomCount, setAdults, setChildren]);
 
   useEffect(() => {
     if (!search) return;
@@ -72,10 +74,11 @@ export function RoomDetailsClient() {
         setAllRooms(result.rooms);
         setPropertyImages(result.propertyImages);
         setPropertyServices(result.services);
-        const match = roomId === null ? result.rooms[0] : result.rooms.find(item => item.id === roomId);
+        const targetId = roomIdRef.current;
+        const match = targetId === null ? result.rooms[0] : result.rooms.find(item => item.id === targetId);
         setRoom(match ?? null);
         setImageIndex(0);
-        if (!match) setError(roomId === null ? 'No rooms were returned for these dates. Try another date range.' : 'This room is unavailable for your search. Browse other rooms or change your dates.');
+        if (!match) setError(targetId === null ? 'No rooms were returned for these dates. Try another date range.' : 'This room is unavailable for your search. Browse other rooms or change your dates.');
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
@@ -84,7 +87,7 @@ export function RoomDetailsClient() {
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [search, roomId, retry, selectedProperty.hotelmatePropertyId]);
+  }, [search, retry, selectedProperty.hotelmatePropertyId]);
 
   const galleryImages = useMemo(() => {
     if (room) return getRoomPhotos(room, selectedProperty.slug, propertyImages);
@@ -126,11 +129,11 @@ export function RoomDetailsClient() {
     if (match) {
       setRoom(match);
       setImageIndex(0);
+      setError('');
     }
     if (search) {
       const q = new URLSearchParams({
         id: String(nextId),
-        property: selectedProperty.slug,
         fromDate: search.fromDate,
         toDate: search.toDate,
         noOfRooms: String(search.noOfRooms),
@@ -138,7 +141,7 @@ export function RoomDetailsClient() {
         noOfAdults: String(booking.adults),
         noOfChildren: String(booking.children),
       });
-      window.history.replaceState(null, '', `/room/?${q.toString()}`);
+      window.history.replaceState(null, '', booking.hrefFor(`/room/?${q.toString()}`));
     }
   };
 

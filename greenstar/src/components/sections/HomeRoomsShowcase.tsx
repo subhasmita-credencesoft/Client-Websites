@@ -115,7 +115,7 @@ export function HomeRoomsShowcase() {
                 noOfAdults: String(booking.adults),
                 noOfChildren: String(booking.children),
               });
-              const detailsUrl = `/room/?${detailQuery.toString()}`;
+              const detailsUrl = booking.hrefFor(`/room/?${detailQuery.toString()}`);
 
               return (
                 <Reveal key={room.id} delay={index * 70} className={s.roomCardWrap}>
