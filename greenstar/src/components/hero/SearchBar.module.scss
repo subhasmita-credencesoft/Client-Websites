@@ -36,9 +36,9 @@
 
   @include tablet {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 6px;
-    padding: 12px;
+    padding: 10px 12px;
     border-radius: 22px;
   }
 
@@ -90,7 +90,7 @@
   }
 
   @include tablet {
-    height: 58px;
+    height: 52px;
     padding: 0 12px;
 
     & + &::before {
@@ -107,6 +107,10 @@
 
 .wide {
   flex: 1.25 1 0;
+
+  @include tablet {
+    grid-column: 1 / -1;
+  }
 }
 
 .text {
@@ -188,21 +192,33 @@
   bottom: calc(100% + 12px);
   max-height: clamp(260px, 100svh - 272px, 600px);
   overflow-y: auto;
-  @include tablet { max-height: clamp(192px, 100svh - 388px, 600px); }
+  @include tablet { max-height: clamp(180px, 100svh - 440px, 600px); }
   left: 50%;
   z-index: 30;
   transform: translateX(-50%);
 }
 
-.anchorRight {
+.anchorGuests {
   left: auto;
-  right: 12px;
+  right: clamp(140px, 21vw, 270px);
   transform: none;
 
   @include tablet {
-    left: 50%;
+    left: 0;
     right: auto;
-    transform: translateX(-50%);
+    transform: none;
+  }
+}
+
+.anchorChild {
+  left: auto;
+  right: clamp(12px, 9vw, 120px);
+  transform: none;
+
+  @include tablet {
+    left: auto;
+    right: 0;
+    transform: none;
   }
 }
 
@@ -294,21 +310,16 @@
   .field { gap: 6px; padding: 0 8px; }
   .field svg { width: 14px; height: 14px; }
 }
-.mobileBar, .shortAction { display: none; }
+.mobileBar { display: none; }
 
 @media (min-width: 1001px) {
   .search { width: min(1100px, calc(100% - 8vw)); }
   .bar {
     display: grid;
-    grid-template-columns: minmax(258px, 2fr) repeat(2, minmax(132px, 1fr)) minmax(192px, 1.4fr) auto;
+    grid-template-columns: minmax(200px, 1.8fr) repeat(2, minmax(112px, 1fr)) repeat(2, minmax(108px, 0.95fr)) auto;
   }
   .label { font-size: clamp(15px, 1.25vw, 16px); }
   .field { padding-inline: 10px; gap: 8px; }
-}
-
-@media (min-width: 1001px) and (max-width: 1150px) {
-  .hotelName { display: none; }
-  .shortAction { display: inline; }
 }
 
 @media (max-width: 640px), (max-height: 600px) {
@@ -333,12 +344,14 @@
     display: flex;
     align-items: center;
     text-align: left;
+    min-width: 0;
     gap: 8px;
     padding: 2px 4px;
     min-height: 46px;
     color: inherit;
     svg { color: $mauve; flex: none; }
-    span { display: grid; gap: 3px; line-height: 1.25; }
+    span { display: grid; min-width: 0; gap: 3px; line-height: 1.25; }
+    strong, small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     strong { font-size: clamp(14px, 4vw, 16px); }
     small { color: $ink-muted; font-size: clamp(12px, 3.2vw, 14px); }
   }
@@ -370,8 +383,18 @@
     width: 100%; min-width: 0; min-height: 44px; padding: 8px; color: $ink; font-size: 16px;
     border: 1px solid #ddd; border-radius: 8px; background: white;
   }
-  [role="group"] { width: 100%; padding: 0; box-shadow: none; }
-  .send { width: 100%; margin: 8px 0 0; }
+  [role="group"] { width: 100%; margin-top: 10px; padding: 0; border: 0; box-shadow: none; }
+  .send { width: 100%; margin: 10px 0 0; }
+}
+.mobileDates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+
+  @media (max-width: 359px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }
 .mobileHeading {
   display: flex;

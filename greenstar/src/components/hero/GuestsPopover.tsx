@@ -1,6 +1,6 @@
 'use client';
 
-import { MAX_ADULTS, MAX_CHILDREN, MAX_ROOMS, useBooking } from '@/context/BookingContext';
+import { MAX_ADULTS, MAX_CHILDREN, useBooking } from '@/context/BookingContext';
 import { MinusIcon, PlusIcon } from '@/components/ui/Icons';
 import s from './GuestsPopover.module.scss';
 
@@ -33,14 +33,17 @@ export function Stepper({ label, hint, value, min, max, onChange }: StepperProps
   );
 }
 
-/** Adult, child, and room counters shown under the search bar. */
-export function GuestsPopover({ embedded = false }: { embedded?: boolean }) {
-  const { adults, children, roomCount, setAdults, setChildren, setRoomCount } = useBooking();
+/** Adult and child counters shown under the search bar. */
+export function GuestsPopover({ embedded = false, mode = 'all' }: { embedded?: boolean; mode?: 'all' | 'adults' | 'children' }) {
+  const { adults, children, setAdults, setChildren } = useBooking();
   return (
-    <div className={s.card} role={embedded ? 'group' : 'dialog'} aria-label="Choose guests">
-      <Stepper label="Adults" hint="13+ years" value={adults} min={1} max={MAX_ADULTS} onChange={setAdults} />
-      <Stepper label="Children" hint="2–12 years" value={children} min={0} max={MAX_CHILDREN} onChange={setChildren} />
-      <Stepper label="Rooms" hint="Number of rooms" value={roomCount} min={1} max={MAX_ROOMS} onChange={setRoomCount} />
+    <div className={s.card} role={embedded ? 'group' : 'dialog'} aria-label={mode === 'children' ? 'Choose children' : 'Choose guests'}>
+      {(mode === 'all' || mode === 'adults') && (
+        <Stepper label="Adults" hint="13+ years" value={adults} min={1} max={MAX_ADULTS} onChange={setAdults} />
+      )}
+      {(mode === 'all' || mode === 'children') && (
+        <Stepper label="Children" hint="2–12 years" value={children} min={0} max={MAX_CHILDREN} onChange={setChildren} />
+      )}
     </div>
   );
 }

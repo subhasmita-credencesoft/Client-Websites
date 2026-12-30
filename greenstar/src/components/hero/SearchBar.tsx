@@ -11,7 +11,7 @@ import { Calendar } from './Calendar';
 import { GuestsPopover } from './GuestsPopover';
 import s from './SearchBar.module.scss';
 
-type FieldId = 'dest' | 'in' | 'out' | 'guests';
+type FieldId = 'dest' | 'in' | 'out' | 'guests' | 'child';
 type PopoverId = 'property' | 'calendar' | 'guests' | null;
 
 export function SearchBar({ ready }: { ready: boolean }) {
@@ -49,7 +49,7 @@ export function SearchBar({ ready }: { ready: boolean }) {
     setOpen('guests'); // visitors popover opens automatically after check-out
   };
 
-  const guestLabel = `${booking.guests} ${booking.guests === 1 ? 'guest' : 'guests'} · ${booking.roomCount} ${booking.roomCount === 1 ? 'room' : 'rooms'}`;
+  const guestLabel = `${booking.adults} ${booking.adults === 1 ? 'adult' : 'adults'} · ${booking.children} ${booking.children === 1 ? 'child' : 'children'}`;
 
   const goToBooking = () => {
     setOpen(null);
@@ -85,16 +85,18 @@ export function SearchBar({ ready }: { ready: boolean }) {
             {PROPERTIES.map(p => <option key={p.slug} value={p.slug}>{p.name}</option>)}
           </select>
         </label>
-        <label>Check in
-          <input type="date" min={booking.ready ? todayKey() : undefined} value={checkIn}
-            onChange={e => { if (e.target.value) setDates(e.target.value, checkOut); }} />
-        </label>
-        <label>Check out
-          <input type="date" min={checkIn ? addDaysKey(checkIn, 1) : undefined} value={checkOut}
-            onChange={e => { if (e.target.value > checkIn) setDates(checkIn, e.target.value); }} />
-        </label>
+        <div className={s.mobileDates}>
+          <label>Check in
+            <input type="date" min={booking.ready ? todayKey() : undefined} value={checkIn}
+              onChange={e => { if (e.target.value) setDates(e.target.value, checkOut); }} />
+          </label>
+          <label>Check out
+            <input type="date" min={checkIn ? addDaysKey(checkIn, 1) : undefined} value={checkOut}
+              onChange={e => { if (e.target.value > checkIn) setDates(checkIn, e.target.value); }} />
+          </label>
+        </div>
         <GuestsPopover embedded />
-        <button type="button" className={s.send} onClick={goToBooking}>Book {selectedProperty.short}</button>
+        <button type="button" className={s.send} onClick={goToBooking}>Book now</button>
       </dialog>
       <div ref={rootRef} className={cx(s.search, ready && s.ready)}>
         <div className={s.bar} role="search" aria-label="Find a room">
@@ -153,22 +155,39 @@ export function SearchBar({ ready }: { ready: boolean }) {
             type="button"
             className={fieldClass('guests')}
             aria-haspopup="dialog"
-            aria-expanded={open === 'guests'}
+            aria-expanded={open === 'guests' && activeField === 'guests'}
             onClick={() => {
               setActiveField('guests');
-              setOpen('guests');
+              setOpen(open === 'guests' && activeField === 'guests' ? null : 'guests');
             }}
           >
             <PeopleIcon size={16} />
             <span className={s.text}>
-              <span className={s.label}>Guests & rooms</span>
-              <span className={s.sub}>{guestLabel}</span>
+              <span className={s.label}>Guests</span>
+              <span className={s.sub}>{booking.adults} {booking.adults === 1 ? 'adult' : 'adults'}</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={fieldClass('child')}
+            aria-haspopup="dialog"
+            aria-expanded={open === 'guests' && activeField === 'child'}
+            onClick={() => {
+              setActiveField('child');
+              setOpen(open === 'guests' && activeField === 'child' ? null : 'guests');
+            }}
+          >
+            <PeopleIcon size={16} />
+            <span className={s.text}>
+              <span className={s.label}>Child</span>
+              <span className={s.sub}>{booking.children} {booking.children === 1 ? 'child' : 'children'}</span>
             </span>
           </button>
 
           <button type="button" className={s.send} aria-label={`Book ${selectedProperty.name}`} onClick={goToBooking}>
             <SendIcon size={18} />
-            <span className={s.sendText}>Book <span className={s.hotelName}>{selectedProperty.short}</span><span className={s.shortAction}>now</span></span>
+            <span className={s.sendText}>Book now</span>
           </button>
         </div>
 
@@ -209,8 +228,8 @@ export function SearchBar({ ready }: { ready: boolean }) {
         )}
 
         {open === 'guests' && (
-          <div className={cx(s.anchor, s.anchorRight)}>
-            <GuestsPopover />
+          <div className={cx(s.anchor, activeField === 'child' ? s.anchorChild : s.anchorGuests)}>
+            <GuestsPopover mode={activeField === 'child' ? 'children' : 'adults'} />
           </div>
         )}
       </div>
