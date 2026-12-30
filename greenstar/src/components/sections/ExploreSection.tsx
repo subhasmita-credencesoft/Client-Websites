@@ -21,9 +21,12 @@ interface Props {
 
 export function ExploreSection({ limit, showAll = false, title = 'Explore around Bhubaneswar' }: Props) {
   const booking = useBooking();
+  const scoped = booking.isPropertyScoped;
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const isGuide = !limit;
-  const items = attractionsForProperty(selectedProperty.slug, isGuide || selectedProperty.slug === PROPERTIES[1].slug);
+  const items = scoped
+    ? attractionsForProperty(selectedProperty.slug, isGuide || selectedProperty.slug === PROPERTIES[1].slug)
+    : attractionsForProperty(PROPERTIES[1].slug, true);
   const visibleItems = limit ? items.slice(0, limit) : items;
 
   return (
@@ -40,7 +43,11 @@ export function ExploreSection({ limit, showAll = false, title = 'Explore around
             </Link>
           )}
           {isGuide && (
-            <p className={s.intro}>Distances and routes are from {selectedProperty.name}; check current directions before setting out.</p>
+            <p className={s.intro}>
+              {scoped
+                ? `Distances and routes are from ${selectedProperty.name}; check current directions before setting out.`
+                : 'Distances from our SUM Hospital Road hotel and key spots around Bhubaneswar; confirm current travel times before setting out.'}
+            </p>
           )}
         </div>
       </Reveal>

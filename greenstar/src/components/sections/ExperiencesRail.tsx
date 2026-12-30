@@ -14,8 +14,9 @@ import s from './ExperiencesRail.module.scss';
 /** Horizontal rail of experiences: drag with a mouse, swipe on touch, or use the arrows. */
 export function ExperiencesRail() {
   const booking = useBooking();
+  const scoped = booking.isPropertyScoped;
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
-  const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
+  const isPremium = !scoped || selectedProperty.slug === PROPERTIES[1].slug;
   const items = isPremium ? EXPERIENCES : EXPERIENCES.filter((item) => item.slug !== 'sky-lantern');
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, startX: 0, scroll: 0, moved: false });

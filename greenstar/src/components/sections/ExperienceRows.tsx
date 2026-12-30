@@ -13,8 +13,9 @@ import s from './ExperienceRows.module.scss';
 /** Alternating full-width feature rows, one per experience. */
 export function ExperienceRows() {
   const booking = useBooking();
+  const scoped = booking.isPropertyScoped;
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
-  const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
+  const isPremium = !scoped || selectedProperty.slug === PROPERTIES[1].slug;
   const items = isPremium ? EXPERIENCES : EXPERIENCES.filter((item) => item.slug !== 'sky-lantern');
   const sectionRef = useRef<HTMLElement>(null);
   const [trail, setTrail] = useState<{

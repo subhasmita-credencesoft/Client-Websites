@@ -165,7 +165,10 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
     router.push(target);
   }, [isPropertyScoped, propertySlug, router, section]);
 
-  const hrefFor = useCallback((href: string) => propertyHref(propertySlug, href), [propertySlug]);
+  const hrefFor = useCallback((href: string) => {
+    if (!isPropertyScoped) return href;
+    return propertyHref(propertySlug, href);
+  }, [isPropertyScoped, propertySlug]);
 
   const value = useMemo<BookingApi>(() => {
     const effectiveIn = checkIn && checkIn >= today ? checkIn : today;

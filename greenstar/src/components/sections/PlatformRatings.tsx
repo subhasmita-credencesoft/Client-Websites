@@ -28,15 +28,20 @@ const RATINGS: Rating[] = [
 
 export function PlatformRatings() {
   const booking = useBooking();
+  const scoped = booking.isPropertyScoped;
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
-  const propertyRatings = RATINGS.filter((rating) => rating.hotel === selectedProperty.name);
+  const propertyRatings = scoped
+    ? RATINGS.filter((rating) => rating.hotel === selectedProperty.name)
+    : RATINGS;
   return (
     <section className={s.section} aria-labelledby="platforms-title">
       <SectionHeading
         id="platforms-title"
         eyebrow="Ratings"
-        title={`Ratings for ${selectedProperty.name}`}
-        lead="Platform scores and review counts shown for the hotel you selected."
+        title={scoped ? `Ratings for ${selectedProperty.name}` : 'Ratings for both hotels'}
+        lead={scoped
+          ? `Platform scores and review counts shown for ${selectedProperty.name}.`
+          : 'Platform scores and review counts across The Greenstar Inn and The Greenstar Inn Premium.'}
       />
 
       <div className={s.grid}>

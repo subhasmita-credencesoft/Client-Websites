@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { faqsForProperty, type Faq } from '@/data/faq';
+import { FAQS, faqsForProperty, type Faq } from '@/data/faq';
 import { getProperty } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
 import { cx } from '@/lib/utils';
@@ -20,7 +20,7 @@ interface Props {
 export function FaqSection({ items, limit, heading = true }: Props) {
   const booking = useBooking();
   const selectedProperty = getProperty(booking.propertySlug);
-  const resolvedItems = items ?? faqsForProperty(selectedProperty.slug);
+  const resolvedItems = items ?? (booking.isPropertyScoped ? faqsForProperty(selectedProperty.slug) : FAQS);
   const [open, setOpen] = useState<number | null>(0);
   const list = limit ? resolvedItems.slice(0, limit) : resolvedItems;
 

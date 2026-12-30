@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { img, photoAlt } from '@/data/assets';
 import { PROPERTIES } from '@/data/site';
 import { useBooking } from '@/context/BookingContext';
-import { AIRPORT_HERO_DIVE_CHAPTERS, AIRPORT_HERO_DIVE_IMAGES, HERO_DIVE_CHAPTERS, HERO_DIVE_IMAGES } from './heroDiveImages';
+import {
+  AIRPORT_HERO_DIVE_CHAPTERS,
+  AIRPORT_HERO_DIVE_IMAGES,
+  BRAND_HERO_DIVE_CHAPTERS,
+  BRAND_HERO_DIVE_IMAGES,
+  HERO_DIVE_CHAPTERS,
+  HERO_DIVE_IMAGES,
+} from './heroDiveImages';
 import { cx } from '@/lib/utils';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { SearchBar } from './SearchBar';
@@ -28,9 +35,10 @@ export function EndlessDive({ trackRef }: {
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const booking = useBooking();
-  const isPremium = booking.propertySlug === PROPERTIES[1].slug;
-  const images = isPremium ? HERO_DIVE_IMAGES : AIRPORT_HERO_DIVE_IMAGES;
-  const chapters = isPremium ? HERO_DIVE_CHAPTERS : AIRPORT_HERO_DIVE_CHAPTERS;
+  const scoped = booking.isPropertyScoped;
+  const isPremium = scoped && booking.propertySlug === PROPERTIES[1].slug;
+  const images = !scoped ? BRAND_HERO_DIVE_IMAGES : isPremium ? HERO_DIVE_IMAGES : AIRPORT_HERO_DIVE_IMAGES;
+  const chapters = !scoped ? BRAND_HERO_DIVE_CHAPTERS : isPremium ? HERO_DIVE_CHAPTERS : AIRPORT_HERO_DIVE_CHAPTERS;
   const reducedMotion = useReducedMotion();
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(0);
@@ -135,7 +143,11 @@ export function EndlessDive({ trackRef }: {
     <div
       ref={wrapRef}
       className={cx(s.wrap, isPremium && s.premiumWrap)}
-      style={{ backgroundImage: `url("${img(images[0].key, 1800)}")`, backgroundSize: 'cover', backgroundPosition: isPremium ? 'center 35%' : '45% 60%' }}
+      style={{
+        backgroundImage: `url("${img(images[0].key, 1800)}")`,
+        backgroundSize: 'cover',
+        backgroundPosition: images[0].key === 'airportFront:2' ? '45% 60%' : images[0].key === 'premiumHeroOpening' ? 'center 35%' : 'center',
+      }}
     >
       <div className={s.imageStack} role="img" aria-label={photoAlt(current.key)}>
         {images.map((entry, index) => (
@@ -145,7 +157,7 @@ export function EndlessDive({ trackRef }: {
             style={{
               backgroundImage: index === active || index === nextIndex || index === active - 1
                 ? `url("${img(entry.key, 1800)}")` : undefined,
-              backgroundPosition: entry.key === 'airportFront:2' ? '45% 60%' : isPremium && index === 0 ? 'center 35%' : undefined,
+              backgroundPosition: entry.key === 'airportFront:2' ? '45% 60%' : entry.key === 'premiumHeroOpening' ? 'center 35%' : undefined,
               opacity: active === index ? 1 : 0,
               zIndex: active === index ? 1 : 0,
             }}
@@ -155,7 +167,13 @@ export function EndlessDive({ trackRef }: {
       <div className={s.glow} aria-hidden="true" />
       <div className={s.shade} aria-hidden="true" />
 
-      <p className={s.location}>{isPremium ? 'THE GREENSTAR INN PREMIUM | BHUBANESWAR, ODISHA' : 'THE GREENSTAR INN | AIRPORT ROAD, BHUBANESWAR'}</p>
+      <p className={s.location}>
+        {!scoped
+          ? 'THE GREENSTAR INN & PREMIUM | AIRPORT ROAD · SUM HOSPITAL, BHUBANESWAR'
+          : isPremium
+            ? 'THE GREENSTAR INN PREMIUM | BHUBANESWAR, ODISHA'
+            : 'THE GREENSTAR INN | AIRPORT ROAD, BHUBANESWAR'}
+      </p>
 
       <div className={`${s.copy} ${ready ? s.visible : ''}`}>
         <p className={s.chapter}>{chapter.label}</p>
@@ -186,8 +204,8 @@ export function EndlessDive({ trackRef }: {
           <span className={s.arrow} aria-hidden="true">→</span>
         </button>
         <div className={s.stayCard}>
-          <strong>{isPremium ? 'Premium' : 'Airport'} <small>stay</small></strong>
-          <span>{isPremium ? 'Near SUM Hospital' : 'Forest Park · Bhubaneswar'}</span>
+          <strong>{!scoped ? '2 Hotels' : isPremium ? 'Premium' : 'Airport'} <small>{!scoped ? 'Bhubaneswar' : 'stay'}</small></strong>
+          <span>{!scoped ? 'Airport · SUM Hospital' : isPremium ? 'Near SUM Hospital' : 'Forest Park · Bhubaneswar'}</span>
         </div>
       </div>
 

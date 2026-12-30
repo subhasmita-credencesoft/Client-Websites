@@ -1,10 +1,10 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useBooking } from '@/context/BookingContext';
 import { CoverPhoto } from '@/components/ui/CoverPhoto';
-import { PROPERTIES } from '@/data/site';
+import { bookingEngineLink, PROPERTIES } from '@/data/site';
 import { fmtShort } from '@/lib/dates';
 import { stayStatus } from '@/lib/hotelmate';
 import { getRoomPhotos } from '@/lib/roomPhotos';
@@ -17,7 +17,9 @@ import s from './HomeRoomsShowcase.module.scss';
 
 export function HomeRoomsShowcase() {
   const booking = useBooking();
-  const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
+  const [previewSlug, setPreviewSlug] = useState(PROPERTIES[0].slug);
+  const activeSlug = booking.isPropertyScoped ? booking.propertySlug : previewSlug;
+  const selectedProperty = PROPERTIES.find((property) => property.slug === activeSlug) ?? PROPERTIES[0];
   const airportSelected = selectedProperty.slug === PROPERTIES[0].slug;
   const { effectiveIn: fromDate, effectiveOut: toDate } = booking;
   const nights = booking.nights;
@@ -32,7 +34,20 @@ export function HomeRoomsShowcase() {
   const roomSlides = useRoomSlides(selectedProperty.slug);
   const rooms = useMemo(() => data?.rooms ?? [], [data]);
   const propertyImages = data?.propertyId === selectedProperty.hotelmatePropertyId ? data.propertyImages : undefined;
-  const bookUrl = booking.bookUrl;
+  const bookUrl = bookingEngineLink(
+    booking.ready
+      ? {
+        fromDate,
+        toDate,
+        noOfRooms: booking.roomCount,
+        noOfPersons: booking.guests,
+        noOfAdults: booking.adults,
+        noOfChildren: booking.children,
+      }
+      : undefined,
+    selectedProperty.slug,
+  );
+  const roomsUrl = `/${selectedProperty.slug}/rooms/` + (booking.roomsUrl.includes('?') ? '?' + booking.roomsUrl.split('?')[1] : '');
 
   return (
     <section id="rooms" className={s.section} aria-labelledby="home-rooms-title">
@@ -59,13 +74,16 @@ export function HomeRoomsShowcase() {
                     aria-pressed={selectedProperty.slug === property.slug}
                     aria-label={property.name}
                     title={property.name}
-                    onClick={() => booking.setProperty(property.slug)}
+                    onClick={() => {
+                      if (booking.isPropertyScoped) booking.setProperty(property.slug);
+                      else setPreviewSlug(property.slug);
+                    }}
                   >
                     {property.short}
                   </button>
                 ))}
               </div>
-              <Link href={booking.roomsUrl} className={s.allRooms}>
+              <Link href={roomsUrl} className={s.allRooms}>
                 All rooms &amp; live rates <ArrowRightIcon size={15} />
               </Link>
             </div>
@@ -92,7 +110,7 @@ export function HomeRoomsShowcase() {
                 <h4>{liveError ? 'Live availability is temporarily unavailable' : 'No rooms returned for these dates'}</h4>
                 <p>{liveError ? 'Try again or check directly on BookOne.' : 'Try another date range or change your room count.'}</p>
                 <button type="button" onClick={retry}>Try again</button>
-                <Link href={booking.roomsUrl}>Search rooms <ArrowRightIcon size={14} /></Link>
+                <Link href={roomsUrl}>Search rooms <ArrowRightIcon size={14} /></Link>
                 <a href={bookUrl} target="_blank" rel="noopener noreferrer">Book {selectedProperty.name}</a>
               </div>
             </div>
@@ -115,7 +133,7 @@ export function HomeRoomsShowcase() {
                 noOfAdults: String(booking.adults),
                 noOfChildren: String(booking.children),
               });
-              const detailsUrl = booking.hrefFor(`/room/?${detailQuery.toString()}`);
+              const detailsUrl = `/${selectedProperty.slug}/room/?${detailQuery.toString()}`;
 
               return (
                 <Reveal key={room.id} delay={index * 70} className={s.roomCardWrap}>

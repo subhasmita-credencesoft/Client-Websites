@@ -25,13 +25,17 @@ interface Props {
 
 export function GalleryGrid({ items = GALLERY, filterable = false }: Props) {
   const booking = useBooking();
+  const scoped = booking.isPropertyScoped;
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
   const [filter, setFilter] = useState<(typeof GALLERY_CATEGORIES)[number]>('All');
   const [open, setOpen] = useState<number | null>(null);
 
-  const propertyItems = useMemo(() => galleryForProperty(items, selectedProperty.slug), [items, selectedProperty.slug]);
+  const propertyItems = useMemo(
+    () => (scoped ? galleryForProperty(items, selectedProperty.slug) : items),
+    [items, scoped, selectedProperty.slug],
+  );
   const visible = useMemo(() => (filter === 'All' ? propertyItems : propertyItems.filter((item) => item.cat === filter)), [propertyItems, filter]);
-  useEffect(() => { setOpen(null); }, [filter, selectedProperty.slug]);
+  useEffect(() => { setOpen(null); }, [filter, scoped, selectedProperty.slug]);
   const lightboxItems = useMemo(
     () => visible.map((item) => ({ src: img(item.key, item.fullW), alt: photoAlt(item.key), caption: `${item.label} · ${item.cat}` })),
     [visible],

@@ -41,3 +41,18 @@ export const AIRPORT_HERO_DIVE_CHAPTERS = [
   { label: '02 | A thoughtful stay', title: 'Space to settle.\nTime to recharge.' },
   { label: '03 | Forest Park', title: 'A comfortable base.\nClose to the city.' },
 ];
+
+export const BRAND_HERO_DIVE_IMAGES: DiveImage[] = [
+  { key: 'airportFront:2', title: 'The Greenstar Inn · Airport', line: 'Forest Park · 1 km from Airport', chapter: 0 },
+  { key: 'premiumHeroOpening', title: 'The Greenstar Inn Premium', line: 'Near SUM Hospital · Shampur', chapter: 0 },
+  { key: 'hotel1', title: 'Classic Comfort', line: 'The Greenstar Inn | Airport Road', chapter: 1 },
+  { key: 'premiumRoom01', title: 'Premium Guest Rooms', line: 'The Greenstar Inn Premium | Shampur', chapter: 1 },
+  { key: 'hotel3', title: 'Deluxe Twin Stay', line: 'The Greenstar Inn | Forest Park', chapter: 2 },
+  { key: 'skyLanternEvening', title: 'Dinner at Sky Lantern', line: 'Open-air terrace | Premium hotel', chapter: 2 },
+];
+
+export const BRAND_HERO_DIVE_CHAPTERS = [
+  { label: '01 | Two Bhubaneswar stays', title: 'Airport Road &\nSUM Hospital.' },
+  { label: '02 | Thoughtful comfort', title: 'Two hotels.\nOne warm welcome.' },
+  { label: '03 | Rest & dine', title: 'Space to unwind.\nClose to what matters.' },
+];

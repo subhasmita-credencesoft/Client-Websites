@@ -12,8 +12,14 @@ import s from './GalleryPreview.module.scss';
 
 export function GalleryPreview() {
   const booking = useBooking();
+  const scoped = booking.isPropertyScoped;
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
-  const previewItems = useMemo(() => galleryForProperty(GALLERY, selectedProperty.slug).filter((item) => item.cat === 'Hotels').slice(0, 6), [selectedProperty.slug]);
+  const previewItems = useMemo(() => {
+    if (scoped) return galleryForProperty(GALLERY, selectedProperty.slug).filter((item) => item.cat === 'Hotels').slice(0, 6);
+    const airport = galleryForProperty(GALLERY, PROPERTIES[0].slug).filter((item) => item.cat === 'Hotels');
+    const premium = galleryForProperty(GALLERY, PROPERTIES[1].slug).filter((item) => item.cat === 'Hotels');
+    return [airport[0], premium[0], airport[1], premium[1], airport[2], premium[2]].filter(Boolean);
+  }, [scoped, selectedProperty.slug]);
 
   return (
     <section className={s.section} aria-labelledby="gallery-title">

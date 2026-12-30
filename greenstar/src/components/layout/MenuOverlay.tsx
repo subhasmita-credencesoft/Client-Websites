@@ -17,9 +17,10 @@ interface Props {
 /** Full-screen menu that opens with a circular reveal from the menu button. */
 export function MenuOverlay({ open, onClose }: Props) {
   const booking = useBooking();
+  const scoped = booking.isPropertyScoped;
   const selectedProperty = getProperty(booking.propertySlug);
   const otherProperty = getOtherProperty(booking.propertySlug);
-  const isPremium = selectedProperty.slug === PROPERTIES[1].slug;
+  const isPremium = scoped && selectedProperty.slug === PROPERTIES[1].slug;
   const bookingUrl = booking.bookUrl;
   const pathname = usePathname();
   const { section } = parsePropertyPath(pathname);
@@ -41,9 +42,15 @@ export function MenuOverlay({ open, onClose }: Props) {
               <span className={s.blurb}>{page.blurb}</span>
             </Link>
           ))}
-          <a className={s.book} href={bookingUrl} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} onClick={onClose}>
-            Book {selectedProperty.name} <span aria-hidden="true">↗</span>
-          </a>
+          {scoped ? (
+            <a className={s.book} href={bookingUrl} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} onClick={onClose}>
+              Book {selectedProperty.name} <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <Link className={s.book} href="/rooms/" tabIndex={open ? 0 : -1} onClick={onClose}>
+              Compare rooms &amp; book <span aria-hidden="true">→</span>
+            </Link>
+          )}
         </nav>
 
         <aside className={s.side}>
@@ -51,15 +58,28 @@ export function MenuOverlay({ open, onClose }: Props) {
             <CoverPhoto asset={isPremium ? 'premiumReception' : 'slide2'} />
           </div>
           <div className={s.contact}>
-            <div>
-              <p><PinIcon size={16} /> {selectedProperty.name}, {selectedProperty.area}</p>
-              <a href={selectedProperty.phoneHref} tabIndex={open ? 0 : -1}><PhoneIcon size={16} /> {selectedProperty.phone}</a>
-            </div>
-            <div>
-              <Link href={propertyHref(otherProperty.slug, section)} onClick={onClose} tabIndex={open ? 0 : -1}>
-                Switch to {otherProperty.name} →
-              </Link>
-            </div>
+            {scoped ? (
+              <>
+                <div>
+                  <p><PinIcon size={16} /> {selectedProperty.name}, {selectedProperty.area}</p>
+                  <a href={selectedProperty.phoneHref} tabIndex={open ? 0 : -1}><PhoneIcon size={16} /> {selectedProperty.phone}</a>
+                </div>
+                <div>
+                  <Link href={propertyHref(otherProperty.slug, section)} onClick={onClose} tabIndex={open ? 0 : -1}>
+                    Switch to {otherProperty.name} →
+                  </Link>
+                </div>
+              </>
+            ) : (
+              PROPERTIES.map((p) => (
+                <div key={p.slug}>
+                  <Link href={propertyHref(p.slug, section)} onClick={onClose} tabIndex={open ? 0 : -1}>
+                    <PinIcon size={16} /> {p.name} ({p.area}) →
+                  </Link>
+                  <a href={p.phoneHref} tabIndex={open ? 0 : -1}><PhoneIcon size={16} /> {p.phone}</a>
+                </div>
+              ))
+            )}
           </div>
         </aside>
       </div>

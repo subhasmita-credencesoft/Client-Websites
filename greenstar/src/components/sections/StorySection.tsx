@@ -14,7 +14,7 @@ import s from './StorySection.module.scss';
  */
 export function StorySection() {
   const booking = useBooking();
-  const isPremium = booking.propertySlug === PROPERTIES[1].slug;
+  const isPremium = !booking.isPropertyScoped || booking.propertySlug === PROPERTIES[1].slug;
   const story = isPremium ? STORY : AIRPORT_STORY;
   const track = useRef<HTMLElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
