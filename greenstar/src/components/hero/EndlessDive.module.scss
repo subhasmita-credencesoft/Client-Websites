@@ -272,42 +272,54 @@
 @include tablet {
   .ruler { display: none; }
   .hint { display: none; }
-  .wrap { padding-bottom: 148px; gap: 24px; }
-  .copy h1 { font-size: clamp(38px, min(6vw, 6.5svh), 56px); }
-  .cards { gap: 10px; }
-  .nextCard { width: 270px; }
+  .wrap { padding-bottom: 122px; gap: clamp(16px, 2.5svh, 24px); }
+  .location { top: 88px; }
+  .copy h1 { font-size: clamp(34px, min(5.5vw, 6svh), 52px); }
+  .cards { bottom: 20px; gap: 10px; }
+  .nextCard { width: 270px; min-height: 84px; }
   .arrow { right: 10px; }
-  .stayCard { width: 168px; }
+  .stayCard { width: 168px; min-height: 84px; }
 }
 
 @include mobile {
-  .wrap { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
-  .location { top: 84px; font-size: 10px; letter-spacing: .1em; white-space: normal; line-height: 1.5; text-wrap: balance; }
-  .chapter { margin-bottom: 12px; font-size: 11px; letter-spacing: .1em; gap: 8px; }
+  .wrap { padding-bottom: calc(108px + env(safe-area-inset-bottom)); gap: 14px; }
+  .location { top: 76px; font-size: 10px; letter-spacing: .1em; white-space: normal; line-height: 1.4; text-wrap: balance; }
+  .chapter { margin-bottom: 8px; font-size: 11px; letter-spacing: .1em; gap: 8px; }
   .chapter::before { width: 20px; }
-  .copy h1 { font-size: clamp(28px, 9vw, 50px); line-height: 1.1; }
-  .cards { left: $gutter; right: $gutter; bottom: calc(20px + env(safe-area-inset-bottom)); gap: 10px; }
-  .nextCard { flex: 1; min-width: 0; min-height: 84px; gap: 10px; padding: 10px 38px 10px 10px; }
-  .nextPhoto { width: 56px; height: 60px; }
-  .nextCopy small { font-size: 10px; letter-spacing: .1em; }
+  .copy h1 { font-size: clamp(26px, 7.6vw, 42px); line-height: 1.08; }
+  .cards { left: $gutter; right: $gutter; bottom: calc(16px + env(safe-area-inset-bottom)); gap: 10px; }
+  .nextCard { flex: 1; min-width: 0; min-height: 76px; gap: 10px; padding: 9px 36px 9px 9px; }
+  .nextPhoto { width: 52px; height: 56px; }
+  .nextCopy small { font-size: 9.5px; letter-spacing: .1em; }
   .nextCopy strong { font-size: 13px; }
-  .nextCopy em { font-size: 11px; }
+  .nextCopy em { font-size: 10.5px; }
   .arrow { right: 9px; }
-  .stayCard { width: 144px; min-height: 84px; padding: 10px; }
-  .stayCard strong { font-size: 20px; }
+  .stayCard { width: 144px; min-height: 76px; padding: 10px; }
+  .stayCard strong { font-size: 19px; }
   .stayCard > span { font-size: 11px; }
 }
 
 @media (max-width: 500px) {
   .stayCard { display: none; }
+  .wrap { padding-bottom: calc(102px + env(safe-area-inset-bottom)); }
+  .cards { bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-height: 740px) and (min-width: 1001px) {
+  .wrap { gap: clamp(14px, 2.2svh, 24px); padding-bottom: clamp(122px, 15svh, 148px); }
+  .location { top: 88px; }
+  .copy h1 { font-size: clamp(36px, min(4.6vw, 7svh), 64px); }
+  .cards { bottom: 20px; }
+  .hint { bottom: 28px; }
 }
 
 @media (max-height: 620px) {
   .location, .ruler, .hint { display: none; }
-  .wrap { padding-bottom: 116px; gap: 16px; }
+  .wrap { padding-bottom: 96px; gap: 12px; }
   .cards { bottom: 12px; }
-  .chapter { margin-bottom: 8px; }
-  .copy h1 { font-size: clamp(27px, min(8.8vw, 6svh), 36px); }
+  .nextCard, .stayCard { min-height: 70px; }
+  .chapter { margin-bottom: 6px; }
+  .copy h1 { font-size: clamp(24px, min(7.5vw, 5.5svh), 34px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

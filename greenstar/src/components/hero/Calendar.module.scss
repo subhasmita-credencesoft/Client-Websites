@@ -42,12 +42,13 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(7, 34px);
-  justify-content: space-between;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
   row-gap: 2px;
 }
 
 .dow {
+  width: 100%;
   height: 28px;
   display: grid;
   place-items: center;
@@ -58,8 +59,9 @@
 
 .day {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: 100%;
+  max-width: 38px;
+  height: 36px;
   font-size: 13.5px;
   font-weight: 500;
   border-radius: 9px;
@@ -90,6 +92,7 @@
   &.range {
     background: #fbe3d3;
     border-radius: 0;
+    max-width: none;
     width: 100%;
   }
 

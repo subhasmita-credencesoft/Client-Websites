@@ -15,52 +15,50 @@
     opacity: 1;
     transform: none;
   }
-
-  @include mobile {
-    display: none;
-  }
 }
 
 .bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(195px, 1.85fr) repeat(2, minmax(104px, 1fr)) repeat(2, minmax(98px, 0.9fr)) auto;
   align-items: center;
   gap: 4px;
-  min-height: 82px;
-  padding: 10px 12px;
+  min-height: 68px;
+  padding: 8px 10px;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 22px 60px rgba(20, 12, 16, 0.28);
 
   @include tablet {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
     gap: 6px;
-    padding: 10px 12px;
-    border-radius: 22px;
+    min-height: 0;
+    padding: 8px;
+    border-radius: 18px;
   }
 
   @include mobile {
-    gap: 6px;
-    padding: 10px;
-    border-radius: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    padding: 7px;
+    border-radius: 16px;
   }
 }
 
 .field {
   position: relative;
   display: flex;
-  flex: 1 1 0;
   align-items: center;
-  gap: 11px;
+  gap: 9px;
   min-width: 0;
-  height: 60px;
-  padding: 0 14px;
+  width: 100%;
+  height: 50px;
+  padding: 0 12px;
   text-align: left;
   color: $ink;
-  border-radius: 14px;
+  border-radius: 13px;
   background: transparent;
   transition: background 0.25s $out, box-shadow 0.25s $out;
 
@@ -68,8 +66,8 @@
     content: '';
     position: absolute;
     left: -2px;
-    top: 14px;
-    bottom: 14px;
+    top: 12px;
+    bottom: 12px;
     width: 1px;
     background: rgba(29, 26, 28, 0.1);
   }
@@ -90,8 +88,10 @@
   }
 
   @include tablet {
-    height: 52px;
-    padding: 0 12px;
+    height: 46px;
+    padding: 0 11px;
+    background: rgba(29, 26, 28, 0.04);
+    border-radius: 12px;
 
     & + &::before {
       display: none;
@@ -99,17 +99,24 @@
   }
 
   @include mobile {
-    height: 54px;
-    gap: 8px;
-    padding: 0 10px;
+    height: 42px;
+    gap: 7px;
+    padding: 0 9px;
+    border-radius: 11px;
   }
 }
 
 .wide {
-  flex: 1.25 1 0;
+  grid-column: auto;
 
-  @include tablet {
+  @include mobile {
     grid-column: 1 / -1;
+  }
+}
+
+.childField {
+  @include mobile {
+    display: none;
   }
 }
 
@@ -117,32 +124,41 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1;
 }
 
 .label {
-  font-size: clamp(15px, 1.3vw, 17.5px);
+  font-size: clamp(14px, 1.18vw, 15.5px);
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 
+  @include tablet {
+    font-size: 13.5px;
+  }
+
   @include mobile {
-    font-size: 14.5px;
+    font-size: 13px;
   }
 }
 
 .sub {
-  margin-top: 2px;
-  font-size: 12.5px;
+  margin-top: 1px;
+  font-size: 12px;
   font-weight: 500;
   color: $ink-muted;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 
-  @include mobile {
+  @include tablet {
     font-size: 11.5px;
+  }
+
+  @include mobile {
+    font-size: 11px;
   }
 }
 
@@ -152,13 +168,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 128px;
-  height: 54px;
+  min-width: 122px;
+  height: 48px;
   margin-left: 6px;
-  padding: 0 20px;
+  padding: 0 18px;
   color: #fff;
   background: $ink;
-  border-radius: 16px;
+  border-radius: 14px;
   transition: transform 0.25s $out, background 0.25s $out, box-shadow 0.25s $out;
 
   &:hover {
@@ -168,15 +184,17 @@
   }
 
   @include tablet {
-    grid-column: 1 / -1;
     width: 100%;
-    height: 48px;
-    margin: 4px 0 0;
-    border-radius: 14px;
+    min-width: 0;
+    height: 46px;
+    margin: 0;
+    border-radius: 12px;
   }
 
   @include mobile {
-    height: 46px;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 11px;
   }
 }
 
@@ -186,46 +204,32 @@
   white-space: nowrap;
 }
 
-// Open upward into open sky so popovers never clip or cover bottom hero cards
+// Open upward into open sky on desktop so popovers never clip or cover bottom hero cards
 .anchor {
   position: absolute;
   bottom: calc(100% + 12px);
   max-height: clamp(260px, 100svh - 272px, 600px);
   overflow-y: auto;
-  @include tablet { max-height: clamp(180px, 100svh - 440px, 600px); }
   left: 50%;
   z-index: 30;
   transform: translateX(-50%);
 }
 
 .anchorGuests {
-  left: auto;
-  right: clamp(140px, 21vw, 270px);
-  transform: none;
-
-  @include tablet {
-    left: 0;
-    right: auto;
-    transform: none;
-  }
+  left: 67%;
+  transform: translateX(-50%);
 }
 
 .anchorChild {
   left: auto;
-  right: clamp(12px, 9vw, 120px);
+  right: 0;
   transform: none;
-
-  @include tablet {
-    left: auto;
-    right: 0;
-    transform: none;
-  }
 }
 
 .propertyAnchor {
   left: 0;
   transform: none;
-  width: min(430px, calc(100vw - 40px));
+  width: min(430px, 100%);
 }
 
 .propertyPanel {
@@ -304,102 +308,94 @@
   font-weight: 800;
 }
 
-@media (max-width: 360px) {
-  .label { font-size: 13px; }
-  .sub { font-size: 11px; }
-  .field { gap: 6px; padding: 0 8px; }
-  .field svg { width: 14px; height: 14px; }
-}
-.mobileBar { display: none; }
-
-@media (min-width: 1001px) {
-  .search { width: min(1100px, calc(100% - 8vw)); }
-  .bar {
-    display: grid;
-    grid-template-columns: minmax(200px, 1.8fr) repeat(2, minmax(112px, 1fr)) repeat(2, minmax(108px, 0.95fr)) auto;
-  }
-  .label { font-size: clamp(15px, 1.25vw, 16px); }
-  .field { padding-inline: 10px; gap: 8px; }
+// Centered sheet modal for compact viewports (tablets, phones, and short windows)
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 12, 16, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
-@media (max-width: 640px), (max-height: 600px) {
-  .search { display: none; }
-  .mobileBar {
-    position: relative;
-    z-index: 20;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 6px;
-    width: var(--hero-content-width);
-    margin: 0 auto;
-    padding: 8px;
-    flex: none;
-    background: white;
-    color: $ink;
-    border-radius: 18px;
-    box-shadow: 0 12px 32px rgba(20, 12, 16, .2);
+.modalSheet {
+  display: grid;
+  gap: 10px;
+  width: min(360px, 100%);
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 22px;
+  background: #fff;
+  color: $ink;
+  box-shadow: 0 28px 70px rgba(15, 8, 12, 0.34);
+  overscroll-behavior: contain;
+
+  // Nested Calendar / GuestsPopover / propertyPanel drop their extra card shell inside modalSheet
+  > div:last-child {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    backdrop-filter: none;
+    animation: none;
   }
-  .mobileTrigger {
-    display: flex;
-    align-items: center;
-    text-align: left;
-    min-width: 0;
-    gap: 8px;
-    padding: 2px 4px;
-    min-height: 46px;
-    color: inherit;
-    svg { color: $mauve; flex: none; }
-    span { display: grid; min-width: 0; gap: 3px; line-height: 1.25; }
-    strong, small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    strong { font-size: clamp(14px, 4vw, 16px); }
-    small { color: $ink-muted; font-size: clamp(12px, 3.2vw, 14px); }
-  }
-  .mobileBook {
-    background: $ink;
-    color: white;
-    border-radius: 12px;
-    padding: 0 clamp(12px, 4vw, 24px);
-    min-height: 46px;
-    font-size: 14px;
+}
+
+.modalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(29, 26, 28, 0.08);
+
+  strong {
+    font-size: 15px;
     font-weight: 700;
   }
 }
 
-.mobileDialog {
-  width: min(390px, calc(100vw - 24px));
-  max-height: 90svh;
-  overflow-y: auto;
-  margin: auto;
-  padding: 18px;
-  border: none;
-  border-radius: 20px;
-  color: $ink;
-  background: white;
-  overscroll-behavior: contain;
-  &::backdrop { background: rgba(0,0,0,.55); }
-  label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 10px; font-size: 14px; }
-  select, input {
-    width: 100%; min-width: 0; min-height: 44px; padding: 8px; color: $ink; font-size: 16px;
-    border: 1px solid #ddd; border-radius: 8px; background: white;
-  }
-  [role="group"] { width: 100%; margin-top: 10px; padding: 0; border: 0; box-shadow: none; }
-  .send { width: 100%; margin: 10px 0 0; }
-}
-.mobileDates {
+.modalClose {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: $ink;
+  background: rgba(29, 26, 28, 0.06);
 
-  @media (max-width: 359px) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+  &:hover {
+    background: rgba(29, 26, 28, 0.12);
   }
 }
-.mobileHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 18px;
-  button { width: 40px; height: 40px; font-size: 24px; }
+
+@media (max-width: 360px) {
+  .bar {
+    gap: 4px;
+    padding: 6px;
+  }
+  .field {
+    height: 40px;
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .field svg {
+    width: 14px;
+    height: 14px;
+  }
+  .label {
+    font-size: 12.5px;
+  }
+  .sub {
+    font-size: 10.5px;
+  }
+  .send {
+    height: 40px;
+  }
 }

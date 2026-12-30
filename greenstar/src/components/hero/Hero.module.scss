@@ -7,11 +7,15 @@
 
 .stage {
   position: sticky;
-  --stage-min: 680px;
+  --stage-min: 620px;
   top: min(0px, calc(100svh - var(--stage-min)));
   height: 100vh;
   height: 100svh;
   min-height: var(--stage-min);
+}
+
+@media (max-width: 1000px) {
+  .stage { --stage-min: 560px; }
 }
 
 @media (max-width: 640px) {
@@ -20,13 +24,9 @@
     min-height: 1800px;
   }
 
-  .stage { --stage-min: 580px; }
-}
-
-@media (max-height: 620px) {
-  .stage { --stage-min: 560px; }
+  .stage { --stage-min: 520px; }
 }
 
 @media (max-height: 600px) {
-  .stage { --stage-min: 392px; }
+  .stage { --stage-min: 440px; }
 }

@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useCallback, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useBooking } from '@/context/BookingContext';
-import { useClickOutside } from '@/hooks/useClickOutside';
-import { addDaysKey, fmtShort, todayKey } from '@/lib/dates';
+import { fmtShort } from '@/lib/dates';
 import { cx } from '@/lib/utils';
 import { PROPERTIES } from '@/data/site';
-import { CalendarIcon, PeopleIcon, PinIcon, SendIcon } from '@/components/ui/Icons';
+import { CalendarIcon, CloseIcon, PeopleIcon, PinIcon, SendIcon } from '@/components/ui/Icons';
 import { Calendar } from './Calendar';
 import { GuestsPopover } from './GuestsPopover';
 import s from './SearchBar.module.scss';
@@ -19,12 +19,40 @@ export function SearchBar({ ready }: { ready: boolean }) {
   const { effectiveIn: checkIn, effectiveOut: checkOut, setDates } = booking;
   const [open, setOpen] = useState<PopoverId>(null);
   const [activeField, setActiveField] = useState<FieldId>('in');
-  const mobileDialog = useRef<HTMLDialogElement>(null);
+  const [compactPopover, setCompactPopover] = useState(false);
+  const [mobileLayout, setMobileLayout] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const portalRef = useRef<HTMLDivElement>(null);
   const selectedProperty = PROPERTIES.find((property) => property.slug === booking.propertySlug) ?? PROPERTIES[0];
 
   const close = useCallback(() => setOpen(null), []);
-  useClickOutside(rootRef, close, open !== null);
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 1000px), (max-height: 740px)');
+    const mobileQuery = window.matchMedia('(max-width: 640px)');
+    const sync = () => {
+      setCompactPopover(query.matches);
+      setMobileLayout(mobileQuery.matches);
+    };
+    sync();
+    query.addEventListener('change', sync);
+    mobileQuery.addEventListener('change', sync);
+    return () => {
+      query.removeEventListener('change', sync);
+      mobileQuery.removeEventListener('change', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target) || portalRef.current?.contains(target)) return;
+      close();
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [close, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -38,6 +66,15 @@ export function SearchBar({ ready }: { ready: boolean }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [close, open]);
 
+  useEffect(() => {
+    if (!open || !compactPopover) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open, compactPopover]);
+
   const pickDate = (key: string) => {
     if (activeField === 'in' || key <= checkIn) {
       setDates(key, null);
@@ -49,190 +86,176 @@ export function SearchBar({ ready }: { ready: boolean }) {
     setOpen('guests'); // visitors popover opens automatically after check-out
   };
 
-  const guestLabel = `${booking.adults} ${booking.adults === 1 ? 'adult' : 'adults'} · ${booking.children} ${booking.children === 1 ? 'child' : 'children'}`;
-
   const goToBooking = () => {
     setOpen(null);
-    mobileDialog.current?.close();
     const url = booking.bookUrl;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
-  const fieldClass = (id: FieldId) => cx(s.field, activeField === id && s.raised);
+  const fieldClass = (id: FieldId) => cx(s.field, open !== null && activeField === id && s.raised);
+
+  const popoverTitle =
+    open === 'property' ? 'Choose your hotel'
+      : open === 'calendar' ? (activeField === 'out' ? 'Check-out date' : 'Check-in date')
+        : mobileLayout ? 'Guests & children'
+          : activeField === 'child' ? 'Children' : 'Guests';
+
+  const guestSummary = mobileLayout
+    ? `${booking.adults} ${booking.adults === 1 ? 'adult' : 'adults'} · ${booking.children} child`
+    : `${booking.adults} ${booking.adults === 1 ? 'adult' : 'adults'}`;
+
+  const popoverBody = open === 'property' ? (
+    <div className={s.propertyPanel} role="dialog" aria-label="Choose a hotel">
+      <p className={s.propertyHeading}>Choose your hotel</p>
+      {PROPERTIES.map((property) => {
+        const selected = property.slug === selectedProperty.slug;
+        return (
+          <button
+            key={property.slug}
+            type="button"
+            className={cx(s.propertyChoice, selected && s.propertyChoiceSelected)}
+            aria-pressed={selected}
+            onClick={() => {
+              booking.setProperty(property.slug);
+              setOpen(null);
+            }}
+          >
+            <PinIcon size={17} />
+            <span className={s.propertyText}>
+              <strong>{property.name}</strong>
+              <small>{property.area} · {property.line2}</small>
+            </span>
+            {selected && <span className={s.selectedMark} aria-label="Selected">✓</span>}
+          </button>
+        );
+      })}
+    </div>
+  ) : open === 'calendar' ? (
+    <Calendar choosingEnd={activeField === 'out'} checkIn={checkIn} checkOut={checkOut} onPick={pickDate} />
+  ) : open === 'guests' ? (
+    <GuestsPopover mode={mobileLayout ? 'all' : activeField === 'child' ? 'children' : 'adults'} />
+  ) : null;
 
   return (
-    <>
-      <div className={s.mobileBar} role="search" aria-label="Find a room">
-        <button type="button" className={s.mobileTrigger} aria-haspopup="dialog"
-          onClick={() => mobileDialog.current?.showModal()}>
-          <CalendarIcon size={18} />
-          <span>
-            <strong>{booking.ready ? `${fmtShort(checkIn)} - ${fmtShort(checkOut)}` : 'Select dates'}</strong>
-            <small>{guestLabel}</small>
+    <div ref={rootRef} className={cx(s.search, ready && s.ready)}>
+      <div className={s.bar} role="search" aria-label="Find a room">
+        <button
+          type="button"
+          className={cx(fieldClass('dest'), s.wide)}
+          aria-haspopup="dialog"
+          aria-expanded={open === 'property'}
+          onClick={() => {
+            setActiveField('dest');
+            setOpen(open === 'property' ? null : 'property');
+          }}
+        >
+          <PinIcon size={16} />
+          <span className={s.text}>
+            <span className={s.label}>{selectedProperty.name}</span>
+            <span className={s.sub}>{selectedProperty.area} · Bhubaneswar</span>
           </span>
         </button>
-        <button type="button" className={s.mobileBook} aria-label={`Book ${selectedProperty.name}`} onClick={goToBooking}>
-          Book now
+
+        <button
+          type="button"
+          className={fieldClass('in')}
+          aria-haspopup="dialog"
+          aria-expanded={open === 'calendar' && activeField === 'in'}
+          onClick={() => {
+            setActiveField('in');
+            setOpen(open === 'calendar' && activeField === 'in' ? null : 'calendar');
+          }}
+        >
+          <CalendarIcon size={16} />
+          <span className={s.text}>
+            <span className={s.label}>Check in</span>
+            <span className={s.sub}>{ready && booking.ready ? fmtShort(checkIn) : 'Today'}</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={fieldClass('out')}
+          aria-haspopup="dialog"
+          aria-expanded={open === 'calendar' && activeField === 'out'}
+          onClick={() => {
+            setActiveField('out');
+            setOpen(open === 'calendar' && activeField === 'out' ? null : 'calendar');
+          }}
+        >
+          <CalendarIcon size={16} />
+          <span className={s.text}>
+            <span className={s.label}>Check out</span>
+            <span className={s.sub}>{ready && booking.ready ? fmtShort(checkOut) : 'Tomorrow'}</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={fieldClass('guests')}
+          aria-haspopup="dialog"
+          aria-expanded={open === 'guests' && activeField === 'guests'}
+          onClick={() => {
+            setActiveField('guests');
+            setOpen(open === 'guests' && activeField === 'guests' ? null : 'guests');
+          }}
+        >
+          <PeopleIcon size={16} />
+          <span className={s.text}>
+            <span className={s.label}>Guests</span>
+            <span className={s.sub}>{guestSummary}</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={cx(fieldClass('child'), s.childField)}
+          aria-haspopup="dialog"
+          aria-expanded={open === 'guests' && activeField === 'child'}
+          onClick={() => {
+            setActiveField('child');
+            setOpen(open === 'guests' && activeField === 'child' ? null : 'guests');
+          }}
+        >
+          <PeopleIcon size={16} />
+          <span className={s.text}>
+            <span className={s.label}>Child</span>
+            <span className={s.sub}>{booking.children} {booking.children === 1 ? 'child' : 'children'}</span>
+          </span>
+        </button>
+
+        <button type="button" className={s.send} aria-label={`Book ${selectedProperty.name}`} onClick={goToBooking}>
+          <SendIcon size={18} />
+          <span className={s.sendText}>Book now</span>
         </button>
       </div>
-      <dialog ref={mobileDialog} className={s.mobileDialog} aria-labelledby="mobile-stay">
-        <div className={s.mobileHeading}>
-          <strong id="mobile-stay">Dates and guests</strong>
-          <button type="button" onClick={() => mobileDialog.current?.close()} aria-label="Close">&times;</button>
+
+      {popoverBody && !compactPopover && (
+        <div
+          className={cx(
+            s.anchor,
+            open === 'property' && s.propertyAnchor,
+            open === 'guests' && (activeField === 'child' ? s.anchorChild : s.anchorGuests),
+          )}
+        >
+          {popoverBody}
         </div>
-        <label>Hotel
-          <select value={booking.propertySlug} onChange={e => booking.setProperty(e.target.value)}>
-            {PROPERTIES.map(p => <option key={p.slug} value={p.slug}>{p.name}</option>)}
-          </select>
-        </label>
-        <div className={s.mobileDates}>
-          <label>Check in
-            <input type="date" min={booking.ready ? todayKey() : undefined} value={checkIn}
-              onChange={e => { if (e.target.value) setDates(e.target.value, checkOut); }} />
-          </label>
-          <label>Check out
-            <input type="date" min={checkIn ? addDaysKey(checkIn, 1) : undefined} value={checkOut}
-              onChange={e => { if (e.target.value > checkIn) setDates(checkIn, e.target.value); }} />
-          </label>
-        </div>
-        <GuestsPopover embedded />
-        <button type="button" className={s.send} onClick={goToBooking}>Book now</button>
-      </dialog>
-      <div ref={rootRef} className={cx(s.search, ready && s.ready)}>
-        <div className={s.bar} role="search" aria-label="Find a room">
-          <button
-            type="button"
-            className={cx(fieldClass('dest'), s.wide)}
-            aria-haspopup="dialog"
-            aria-expanded={open === 'property'}
-            onClick={() => {
-              setActiveField('dest');
-              setOpen(open === 'property' ? null : 'property');
-            }}
-          >
-            <PinIcon size={16} />
-            <span className={s.text}>
-              <span className={s.label}>{selectedProperty.name}</span>
-              <span className={s.sub}>{selectedProperty.area} · Bhubaneswar</span>
-            </span>
-          </button>
+      )}
 
-          <button
-            type="button"
-            className={fieldClass('in')}
-            aria-haspopup="dialog"
-            aria-expanded={open === 'calendar' && activeField === 'in'}
-            onClick={() => {
-              setActiveField('in');
-              setOpen('calendar');
-            }}
-          >
-            <CalendarIcon size={16} />
-            <span className={s.text}>
-              <span className={s.label}>Check in</span>
-              <span className={s.sub}>{ready && booking.ready ? fmtShort(checkIn) : 'Today'}</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={fieldClass('out')}
-            aria-haspopup="dialog"
-            aria-expanded={open === 'calendar' && activeField === 'out'}
-            onClick={() => {
-              setActiveField('out');
-              setOpen('calendar');
-            }}
-          >
-            <CalendarIcon size={16} />
-            <span className={s.text}>
-              <span className={s.label}>Check out</span>
-              <span className={s.sub}>{ready && booking.ready ? fmtShort(checkOut) : 'Tomorrow'}</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={fieldClass('guests')}
-            aria-haspopup="dialog"
-            aria-expanded={open === 'guests' && activeField === 'guests'}
-            onClick={() => {
-              setActiveField('guests');
-              setOpen(open === 'guests' && activeField === 'guests' ? null : 'guests');
-            }}
-          >
-            <PeopleIcon size={16} />
-            <span className={s.text}>
-              <span className={s.label}>Guests</span>
-              <span className={s.sub}>{booking.adults} {booking.adults === 1 ? 'adult' : 'adults'}</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={fieldClass('child')}
-            aria-haspopup="dialog"
-            aria-expanded={open === 'guests' && activeField === 'child'}
-            onClick={() => {
-              setActiveField('child');
-              setOpen(open === 'guests' && activeField === 'child' ? null : 'guests');
-            }}
-          >
-            <PeopleIcon size={16} />
-            <span className={s.text}>
-              <span className={s.label}>Child</span>
-              <span className={s.sub}>{booking.children} {booking.children === 1 ? 'child' : 'children'}</span>
-            </span>
-          </button>
-
-          <button type="button" className={s.send} aria-label={`Book ${selectedProperty.name}`} onClick={goToBooking}>
-            <SendIcon size={18} />
-            <span className={s.sendText}>Book now</span>
-          </button>
-        </div>
-
-        {open === 'property' && (
-          <div className={cx(s.anchor, s.propertyAnchor)} role="dialog" aria-label="Choose a hotel">
-            <div className={s.propertyPanel}>
-              <p className={s.propertyHeading}>Choose your hotel</p>
-              {PROPERTIES.map((property) => {
-                const selected = property.slug === selectedProperty.slug;
-                return (
-                  <button
-                    key={property.slug}
-                    type="button"
-                    className={cx(s.propertyChoice, selected && s.propertyChoiceSelected)}
-                    aria-pressed={selected}
-                    onClick={() => {
-                      booking.setProperty(property.slug);
-                      setOpen(null);
-                    }}
-                  >
-                    <PinIcon size={17} />
-                    <span className={s.propertyText}>
-                      <strong>{property.name}</strong>
-                      <small>{property.area} · {property.line2}</small>
-                    </span>
-                    {selected && <span className={s.selectedMark} aria-label="Selected">✓</span>}
-                  </button>
-                );
-              })}
+      {popoverBody && compactPopover && typeof document !== 'undefined' && createPortal(
+        <div ref={portalRef} className={s.modalBackdrop} onClick={close}>
+          <div className={s.modalSheet} onClick={(event) => event.stopPropagation()}>
+            <div className={s.modalHead}>
+              <strong>{popoverTitle}</strong>
+              <button type="button" className={s.modalClose} onClick={close} aria-label="Close">
+                <CloseIcon size={18} />
+              </button>
             </div>
+            {popoverBody}
           </div>
-        )}
-
-        {open === 'calendar' && (
-          <div className={s.anchor}>
-            <Calendar choosingEnd={activeField === 'out'} checkIn={checkIn} checkOut={checkOut} onPick={pickDate} />
-          </div>
-        )}
-
-        {open === 'guests' && (
-          <div className={cx(s.anchor, activeField === 'child' ? s.anchorChild : s.anchorGuests)}>
-            <GuestsPopover mode={activeField === 'child' ? 'children' : 'adults'} />
-          </div>
-        )}
-      </div>
-    </>
+        </div>,
+        document.body,
+      )}
+    </div>
   );
 }
