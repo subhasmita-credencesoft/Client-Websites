@@ -10,7 +10,6 @@ const covers: Partial<Record<keyof typeof manifest.assets, PhotoKey>> = {
   airportPhoto4: 'airportFront:4', hotel1: 'classic:0', hotel2: 'saver:0', hotel3: 'twin:0',
   hotel4: 'deluxe:0', hotelHourly: 'airportFront:1',
   slide1: 'deluxe:2', slide2: 'twin:1', slide3: 'classic:2',
-  propPremium: 'premiumCommon:0', premiumHeroOpening: 'premiumCommon:0',
   premiumRoom01: 'premiumRoom:0', premiumRoom02: 'executive:0', premiumRoom03: 'suite:0',
   premiumReception: 'premiumCommon:1', premiumLift: 'premiumCommon:2', premiumHall: 'premiumCommon:3',
 };
@@ -45,6 +44,10 @@ const landmarks: Record<string, string> = {
   sumHospital: 'SUM Hospital', khandagiri: 'Khandagiri caves', lingaraj: 'Lingaraj Temple',
   nandankanan: 'Nandankanan Zoological Park', wonderla: 'Wonderla amusement park',
   dhauli: 'Dhauli Peace Pagoda', puri: 'Puri', konark: 'Konark Sun Temple', logo: 'The Greenstar Inn',
+  propPremium: 'The Greenstar Inn Premium exterior',
+  premiumHeroOpening: 'The Greenstar Inn Premium exterior and lawn',
+  brandDining: 'Sky Lantern dining room at The Greenstar Inn',
+  brandPremiumEvening: 'Evening exterior view of The Greenstar Inn Premium',
 };
 
 export function photoAlt(key: AssetKey): string {

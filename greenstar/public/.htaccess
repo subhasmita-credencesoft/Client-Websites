@@ -24,8 +24,8 @@ RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
 RewriteRule ^icon\.svg$ /favicon.ico [R=301,L]
-RewriteCond %{DOCUMENT_ROOT}/$1.avif -f
-RewriteRule ^(images/.+|logo)\.(?:jpe?g|png|webp)$ /$1.avif [R=301,L,NC]
+RewriteCond %{DOCUMENT_ROOT}/$1.png -f
+RewriteRule ^(images/.+|logo)\.(?:jpe?g|png|webp)$ /$1.png [R=301,L,NC]
 RewriteRule ^rooms/[^/.]+/?$ /rooms/ [R=301,L]
 
 <IfModule mod_mime.c>

@@ -22,16 +22,31 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hotelsOpen, setHotelsOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const hotelMenuRef = useRef<HTMLDivElement>(null);
 
   useClickOutside(hotelMenuRef, () => setHotelsOpen(false), hotelsOpen);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.3);
+    const onScroll = () => {
+      const hero = document.querySelector<HTMLElement>('[data-home-hero]');
+      if (hero) {
+        const navHeight = headerRef.current?.offsetHeight ?? 84;
+        setScrolled(hero.getBoundingClientRect().bottom <= navHeight);
+        return;
+      }
+      setScrolled(window.scrollY > window.innerHeight * 0.3);
+    };
     onScroll();
+    const raf = window.requestAnimationFrame(onScroll);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -62,7 +77,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className={cx(s.nav, solid && s.solid, menuOpen && s.open)}>
+      <header ref={headerRef} className={cx(s.nav, solid && s.solid, menuOpen && s.open)}>
         <div className={s.inner}>
           <div className={s.left}>
             <Link
