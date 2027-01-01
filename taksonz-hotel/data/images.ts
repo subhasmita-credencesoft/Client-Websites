@@ -42,6 +42,7 @@ export const images = {
   "property-exterior": "/taksonzhome.avif",
   "city-landmark": "/dturnwmxiqfqeyam6i7t.avif",
   "offers-banner": "/taksonzhome.avif",
+  "guest-note": "/guestautherwrite.png",
 } as const;
 
 export type ImageKey = keyof typeof images;

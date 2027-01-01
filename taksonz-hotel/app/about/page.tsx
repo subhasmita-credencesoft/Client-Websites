@@ -6,6 +6,7 @@ import { FeatureGrid, Split, Stats } from "@/components/sections/Blocks";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { ButtonLink } from "@/components/ui/Button";
 import { AwardsSection } from "@/components/sections/AwardsSection";
+import { GuestNoteSection } from "@/components/sections/GuestNoteSection";
 import { content } from "@/data/content";
 import { pages } from "@/data/pages";
 import { metaFor } from "@/lib/seo/metadata";
@@ -41,7 +42,9 @@ export default function AboutPage() {
 
       <AwardsSection compact />
 
-      <section className="section">
+      <GuestNoteSection />
+
+      <section className="section section--white">
         <div className="container">
           <Split image={c.values.image} reverse eyebrow={c.values.eyebrow} title={c.values.title}>
             <p>{c.values.text}</p>
