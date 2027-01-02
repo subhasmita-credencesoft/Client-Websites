@@ -38,11 +38,15 @@ export interface BlogPost {
   };
   tableOfContents: { id: string; title: string }[];
   sections: BlogSection[];
+  htmlContent?: string;
   faqs: BlogFaq[];
   relatedSlugs: string[];
+  source?: "static" | "bookone";
 }
 
-export const blogs: BlogPost[] = [
+import { seededBookOneBlogs } from "@/lib/api/bookoneBlogs";
+
+const staticBlogs: BlogPost[] = [
   {
     slug: "hotels-near-ludhiana-railway-station",
     title: "Best Hotels Near Ludhiana Railway Station: The Complete Traveler's Guide",
@@ -878,6 +882,11 @@ export const blogs: BlogPost[] = [
     ],
   },
 ];
+
+export const blogs: BlogPost[] = [
+  ...seededBookOneBlogs,
+  ...staticBlogs.filter((sb) => !seededBookOneBlogs.some((bb) => bb.slug === sb.slug)),
+].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 
 export function getBlog(slug: string): BlogPost | undefined {
   return blogs.find((b) => b.slug === slug);

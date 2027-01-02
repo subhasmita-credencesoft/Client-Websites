@@ -43,12 +43,16 @@ export default async function BlogPostPage({ params }: { params: Params }) {
 
   const related = getRelatedBlogs(post.slug);
 
+  const imageUrl = post.image.startsWith("http")
+    ? post.image
+    : `${site.url.replace(/\/+$/, "")}${post.image}`;
+
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.metaDescription,
-    image: `${site.url}${post.image}`,
+    image: imageUrl,
     datePublished: post.publishedAt,
     dateModified: post.publishedAt,
     author: {
@@ -60,11 +64,11 @@ export default async function BlogPostPage({ params }: { params: Params }) {
       "@type": "Hotel",
       name: site.name,
       url: site.url,
-      logo: `${site.url}${site.logo}`,
+      logo: `${site.url.replace(/\/+$/, "")}${site.logo}`,
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${site.url}/blog/${post.slug}/`,
+      "@id": `${site.url.replace(/\/+$/, "")}/blog/${post.slug}/`,
     },
   };
 
@@ -109,9 +113,15 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 </div>
               )}
 
-              {/* Sections */}
+              {/* Dynamic BookOne HTML Content or Structured Sections */}
               <div className={styles.body}>
-                {post.sections.map((sec) => (
+                {post.htmlContent ? (
+                  <div
+                    className={`prose ${styles.sectionBlock}`}
+                    dangerouslySetInnerHTML={{ __html: post.htmlContent }}
+                  />
+                ) : (
+                  post.sections.map((sec) => (
                   <section key={sec.id} id={sec.id} className={styles.sectionBlock}>
                     <h2>{sec.heading}</h2>
 
@@ -159,7 +169,8 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                       </div>
                     )}
                   </section>
-                ))}
+                  ))
+                )}
 
                 {/* FAQs Section */}
                 {post.faqs && post.faqs.length > 0 && (
@@ -170,7 +181,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 )}
 
                 {/* Tags */}
-                {post.tags && (
+                {post.tags && post.tags.length > 0 && (
                   <div className={styles.tagsRow}>
                     <span className={styles.tagsLabel}>Tags:</span>
                     {post.tags.map((tag) => (

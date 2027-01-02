@@ -120,6 +120,21 @@
 
 .sectionBlock {
   scroll-margin-top: calc(var(--header-h) + 20px);
+  overflow-wrap: break-word;
+  word-break: break-word;
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    margin-block: 1.25rem;
+  }
+
+  a {
+    color: var(--champagne-deep);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .callout {
@@ -236,13 +251,19 @@
 // Author Box
 .authorBox {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: 1.25rem;
+  gap: 1rem;
   margin-top: 2.5rem;
   padding: 1.5rem;
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+
+  @include up(sm) {
+    flex-direction: row;
+    gap: 1.25rem;
+  }
 
   .authorAvatar {
     width: 52px;
