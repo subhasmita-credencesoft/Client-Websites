@@ -131,45 +131,13 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Brochure Availability Check (no fake PDF served)
+     3. Brochure Direct Download (real PDF at /documents/taksonz-brochure.pdf)
      ------------------------------------------------------------------------ */
   function initBrochureCheck() {
+    // Links use native <a href="/documents/taksonz-brochure.pdf" download>
+    // so clicking triggers an immediate one-click PDF download.
     const statusEl = document.getElementById("brochureStatus");
-    const links = document.querySelectorAll("[data-brochure-link]");
-    if (!links.length) return;
-
-    function checkFile() {
-      return fetch(CONFIG.brochureUrl, { method: "HEAD", cache: "no-store" })
-        .then(function (res) {
-          return res.ok;
-        })
-        .catch(function () {
-          return false;
-        });
-    }
-
-    links.forEach(function (link) {
-      link.addEventListener("click", function (event) {
-        if (!statusEl) return;
-        event.preventDefault();
-
-        checkFile().then(function (exists) {
-          if (exists) {
-            statusEl.hidden = true;
-            const temp = document.createElement("a");
-            temp.href = CONFIG.brochureUrl;
-            temp.download = "taksonz-brochure.pdf";
-            temp.rel = "noopener";
-            document.body.appendChild(temp);
-            temp.click();
-            document.body.removeChild(temp);
-          } else {
-            statusEl.hidden = false;
-            statusEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          }
-        });
-      });
-    });
+    if (statusEl) statusEl.hidden = true;
   }
 
   /* ------------------------------------------------------------------------
@@ -249,8 +217,11 @@
         firstInvalid = firstInvalid || companyInput;
       }
 
-      // Validate Optional Email
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      // Validate Required Email
+      if (!email) {
+        setFieldError(emailInput, errors.email, "Please enter your email address.");
+        firstInvalid = firstInvalid || emailInput;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         setFieldError(emailInput, errors.email, "Please enter a valid email address.");
         firstInvalid = firstInvalid || emailInput;
       }
