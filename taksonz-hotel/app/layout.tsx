@@ -7,6 +7,7 @@ import "./globals.scss";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
+import { SattePopupBanner } from "@/components/sections/SattePopupBanner";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { hotelSchema } from "@/lib/seo/schema";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </LiveRoomsProvider>
         <Footer />
         <WhatsAppFloat />
+        <SattePopupBanner />
         {schema && <JsonLd data={schema} />}
       </body>
     </html>
