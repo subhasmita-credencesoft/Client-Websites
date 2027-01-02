@@ -1,0 +1,111 @@
+# ==============================================================================
+# Hostinger Static Hosting Configuration (Apache / LiteSpeed)
+# Next.js Static Export (`out/` -> `public_html/`)
+# ==============================================================================
+
+# Disable directory browsing
+Options -Indexes
+
+# Ensure default index document & trailing-slash directory handling
+DirectoryIndex index.html
+<IfModule mod_dir.c>
+  DirectorySlash On
+</IfModule>
+
+# Custom Next.js static 404 page
+ErrorDocument 404 /404.html
+
+# ==============================================================================
+# Security Headers
+# ==============================================================================
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# ==============================================================================
+# Browser Caching (mod_expires + mod_headers)
+# No conflicting duplicate Cache-Control headers.
+# ==============================================================================
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+
+  # HTML - always revalidate
+  ExpiresByType text/html "access plus 0 seconds"
+
+  # Fonts - long-term caching
+  ExpiresByType font/woff "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType application/font-woff "access plus 1 year"
+  ExpiresByType application/font-woff2 "access plus 1 year"
+
+  # Images (non-hashed filenames under /photos/ - do not mark immutable)
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/avif "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/gif "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType image/x-icon "access plus 30 days"
+
+  # CSS & JavaScript default (overridden to 1 year immutable for /_next/static/*)
+  ExpiresByType text/css "access plus 1 day"
+  ExpiresByType text/javascript "access plus 1 day"
+  ExpiresByType application/javascript "access plus 1 day"
+
+  # Metadata / XML / JSON / plain text
+  ExpiresByType application/json "access plus 1 hour"
+  ExpiresByType application/xml "access plus 1 hour"
+  ExpiresByType text/xml "access plus 1 hour"
+  ExpiresByType text/plain "access plus 1 hour"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "^/_next/static/" NEXT_HASHED_ASSET=1
+  </IfModule>
+
+  # HTML documents - always revalidate
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # Non-hashed images - 30 days (safe if files are replaced in place)
+  <FilesMatch "\.(webp|avif|png|jpe?g|gif|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000" env=!NEXT_HASHED_ASSET
+  </FilesMatch>
+
+  # Fonts - 1 year (immutable)
+  <FilesMatch "\.(woff|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Metadata / feeds - 1 hour with revalidation
+  <FilesMatch "\.(xml|json|txt)$">
+    Header set Cache-Control "public, max-age=3600, must-revalidate"
+  </FilesMatch>
+
+  # Next.js content-hashed static bundles & assets under /_next/static/ - 1 year immutable
+  Header set Cache-Control "public, max-age=31536000, immutable" env=NEXT_HASHED_ASSET
+</IfModule>
+
+# ==============================================================================
+# Gzip Compression (mod_deflate)
+# ==============================================================================
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html
+  AddOutputFilterByType DEFLATE text/plain
+  AddOutputFilterByType DEFLATE text/css
+  AddOutputFilterByType DEFLATE text/xml
+  AddOutputFilterByType DEFLATE text/javascript
+  AddOutputFilterByType DEFLATE application/javascript
+  AddOutputFilterByType DEFLATE application/x-javascript
+  AddOutputFilterByType DEFLATE application/json
+  AddOutputFilterByType DEFLATE application/xml
+  AddOutputFilterByType DEFLATE image/svg+xml
+  AddOutputFilterByType DEFLATE font/woff
+  AddOutputFilterByType DEFLATE font/woff2
+</IfModule>

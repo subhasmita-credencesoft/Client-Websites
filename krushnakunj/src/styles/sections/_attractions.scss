@@ -1,0 +1,109 @@
+@use "../abstracts" as *;
+
+// ==========================================================================
+// Nearby Attractions Grid & Coastal Banner
+// ==========================================================================
+
+.attraction-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(var(--space-5), 2.5vw, var(--space-8));
+
+  &__item {
+    flex: 1 1 300px;
+    max-width: 394px;
+  }
+
+  &__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-4);
+    border: 1px solid var(--border-dark-subtle);
+    background: var(--surface-card-light);
+    position: relative;
+    @include interactive-elevated-card(-4px);
+
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 550 / 329;
+      object-fit: cover;
+      transition: transform .55s $ease-out-expo;
+    }
+
+    h3 { margin-bottom: var(--space-2); }
+
+    p {
+      padding-right: var(--space-10);
+      color: var(--text-soft-dark);
+      font-size: var(--font-size-body-sm);
+      line-height: 1.55;
+    }
+
+    &:hover {
+      background: var(--surface-card-light-hover);
+      border-color: var(--border-dark-default);
+
+      img { transform: scale(1.05); }
+      .attraction-cards__arrow {
+        background: var(--color-espresso-dark);
+        border-color: var(--color-espresso-dark);
+        color: var(--color-cream-ivory);
+        transform: translate(2px, -2px);
+      }
+    }
+  }
+
+  &__media {
+    display: block;
+    aspect-ratio: 550 / 329;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3);
+  }
+
+  &__placeholder {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    text-align: center;
+    padding: var(--space-4);
+    aspect-ratio: 550 / 329;
+    background: radial-gradient(circle at 50% 30%, var(--border-accent-default), var(--color-espresso-deep) 85%);
+    color: var(--color-cream-ivory);
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-h4);
+
+    svg { color: var(--color-terracotta); opacity: .85; }
+  }
+
+  &__arrow {
+    position: absolute;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-circle);
+    border: 1px solid var(--border-dark-default);
+    font-size: var(--font-size-body);
+    transition: transform .28s ease, background-color .28s ease, border-color .28s ease, color .28s ease;
+  }
+
+  &__banner {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 460px;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    margin-bottom: var(--space-10);
+  }
+}

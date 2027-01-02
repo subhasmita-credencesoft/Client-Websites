@@ -1,0 +1,92 @@
+@use "../abstracts" as *;
+
+// ==========================================================================
+// Masonry Photo Gallery & Categorized Photo Collections
+// ==========================================================================
+
+.photo-masonry {
+  columns: 4 240px;
+  column-gap: clamp(var(--space-3), 1.3vw, var(--space-5));
+
+  &__item {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-bottom: clamp(var(--space-3), 1.3vw, var(--space-5));
+    break-inside: avoid;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: zoom-in;
+    border: 1px solid var(--border-dark-subtle);
+    box-shadow: var(--shadow-card);
+    transition: transform .35s $ease-out-expo, box-shadow .35s ease;
+
+    &:empty { display: none; }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 80px;
+      transition: transform .55s $ease-out-expo;
+    }
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-elevated);
+      img { transform: scale(1.045); }
+      .photo-masonry__zoom-hint { opacity: 1; transform: translateY(0); }
+    }
+  }
+
+  &__zoom-hint {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--surface-glass-dark);
+    color: var(--color-cream-ivory);
+    border: 1px solid var(--border-light-default);
+    backdrop-filter: var(--blur-sm);
+    font-size: var(--font-size-2xs);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .25s ease, transform .25s ease;
+    pointer-events: none;
+  }
+}
+
+.photo-collection {
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: clamp(var(--space-3), 1.6vw, var(--space-5));
+  }
+
+  &__item {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-dark-subtle);
+    background: var(--color-espresso-deep);
+    box-shadow: var(--shadow-card);
+    cursor: zoom-in;
+    transition: transform .3s ease, box-shadow .3s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-elevated);
+      img { transform: scale(1.04); }
+    }
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform .45s $ease-out-expo;
+  }
+}

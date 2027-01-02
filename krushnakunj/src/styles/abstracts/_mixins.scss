@@ -1,0 +1,42 @@
+@use "variables" as *;
+
+// ==========================================================================
+// Responsive Media Query & Pattern Mixins
+// ==========================================================================
+
+@mixin respond-desktop {
+  @media (min-width: $breakpoint-desktop) { @content; }
+}
+
+@mixin respond-nav-desktop {
+  @media (min-width: $breakpoint-navigation) { @content; }
+}
+
+@mixin respond-tablet-only {
+  @media (min-width: $breakpoint-tablet) and (max-width: $breakpoint-navigation - 1px) { @content; }
+}
+
+@mixin respond-mobile {
+  @media (max-width: $breakpoint-tablet - 1px) { @content; }
+}
+
+@mixin respond-small-mobile {
+  @media (max-width: $breakpoint-small-mobile - 1px) { @content; }
+}
+
+@mixin interactive-elevated-card($hover-translate-y: -3px) {
+  border-radius: var(--radius-lg);
+  transition: border-color .3s ease, transform .35s $ease-out-expo, box-shadow .35s ease;
+
+  &:hover {
+    transform: translateY($hover-translate-y);
+    box-shadow: var(--shadow-elevated);
+  }
+}
+
+@mixin frosted-pill($bg: var(--surface-glass-dark), $border: var(--border-light-default)) {
+  border-radius: var(--radius-pill);
+  background: $bg;
+  border: 1px solid $border;
+  backdrop-filter: var(--blur-md);
+}

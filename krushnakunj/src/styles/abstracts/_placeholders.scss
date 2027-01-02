@@ -1,0 +1,31 @@
+@use "variables" as *;
+@use "functions" as *;
+
+// ==========================================================================
+// Shared Extendable Placeholders
+// ==========================================================================
+
+%glass-card-dark {
+  border: 1px solid var(--border-light-default);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    168deg,
+    var(--surface-glass-card-hover) 0%,
+    alpha-color($color-espresso-deep, .55) 48%,
+    alpha-color($color-espresso-dark, .9) 100%
+  );
+  box-shadow: var(--shadow-inset-highlight), var(--shadow-floating);
+}
+
+%surface-card-light {
+  border: 1px solid var(--border-dark-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card-light);
+  box-shadow: var(--shadow-card);
+}
+
+%status-pill-base {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-2xs);
+}

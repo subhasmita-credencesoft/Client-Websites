@@ -1,0 +1,446 @@
+@use "../abstracts" as *;
+
+// ==========================================================================
+// Home Sections: Hero, Resort Story, Tide Divider & Coastal Highlights
+// ==========================================================================
+
+.home-hero {
+  position: relative;
+  height: 215vh;
+  background: var(--color-coastal-sand);
+
+  &__sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    z-index: var(--z-index-hero-sticky);
+    pointer-events: none;
+  }
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 54%;
+    filter: brightness(.82) saturate(.94);
+  }
+
+  &__birds-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-hero-sticky);
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  &__viewport {
+    position: relative;
+    z-index: var(--z-index-base);
+    height: 100%;
+    overflow: hidden;
+    pointer-events: auto;
+    will-change: transform;
+    box-shadow: var(--shadow-elevated);
+  }
+
+  &__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(1.06) contrast(1.03);
+    animation: hero-subtle-drift 22s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      alpha-color($color-espresso-dark, .54) 0%,
+      alpha-color($color-espresso-dark, .08) 28%,
+      alpha-color($color-espresso-dark, .38) 58%,
+      alpha-color($color-espresso-dark, .9) 100%
+    );
+  }
+
+  &__location-badge {
+    position: absolute;
+    top: 92px;
+    left: 50%;
+    translate: -50% 0;
+    width: max-content;
+    max-width: calc(100vw - var(--space-8));
+    padding: var(--button-gap) var(--button-padding-x-sm);
+    @include frosted-pill();
+    text-align: center;
+    line-height: 1.5;
+    color: var(--color-cream-ivory);
+    text-shadow: 0 2px 10px alpha-color($color-espresso-dark, .5);
+
+    @include respond-desktop {
+      translate: none;
+      text-align: left;
+      left: var(--gutter-wide-inline);
+      top: 15vh;
+      font-size: var(--font-size-label);
+      letter-spacing: .12em;
+    }
+  }
+
+  &__medallion {
+    position: absolute;
+    top: 146px;
+    left: calc(50% - 52px);
+    width: 104px;
+    height: 104px;
+    border: 1.5px solid var(--border-light-strong);
+    border-radius: var(--radius-circle);
+    display: grid;
+    place-content: center;
+    text-align: center;
+    font-size: var(--font-size-2xs);
+    line-height: 1.6;
+    background: var(--surface-glass-dark);
+    backdrop-filter: var(--blur-md);
+    box-shadow: 0 0 0 6px var(--surface-glass-card), var(--shadow-header);
+    transition: var(--transition-interactive);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: var(--radius-circle);
+      border: 1px dashed var(--border-accent-strong);
+      pointer-events: none;
+      animation: orbit-spin-slow 28s linear infinite;
+    }
+
+    &:hover {
+      background: var(--color-terracotta);
+      border-color: var(--color-terracotta);
+      color: var(--color-ink-charcoal);
+      box-shadow: 0 0 0 8px var(--border-accent-default), var(--shadow-elevated);
+    }
+
+    @include respond-desktop {
+      top: 24vh;
+      left: var(--gutter-wide-inline);
+      width: 132px;
+      height: 132px;
+      font-size: var(--font-size-label);
+    }
+  }
+
+  &__wordmark {
+    position: absolute;
+    left: 50%;
+    translate: -50%;
+    width: min(1180px, 94vw);
+    bottom: clamp(208px, 27vh, 292px);
+    filter: drop-shadow(0 6px 24px alpha-color($color-espresso-dark, .72));
+
+    canvas { display: block; width: 100%; aspect-ratio: 2400 / 440; }
+
+    @include respond-desktop {
+      bottom: max(22vh, 178px);
+      width: min(1180px, 90vw, 118vh);
+    }
+  }
+
+  &__highlights {
+    position: absolute;
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: max(68px, calc(env(safe-area-inset-bottom) + 58px));
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-light-default);
+
+    li {
+      padding: var(--space-1) var(--space-3);
+      & + li { border-left: 1px solid var(--border-light-strong); }
+    }
+
+    strong {
+      display: block;
+      font-weight: 400;
+      color: var(--color-cream-ivory);
+      letter-spacing: .09em;
+    }
+
+    span {
+      display: block;
+      font-family: var(--font-family-body);
+      text-transform: none;
+      letter-spacing: .01em;
+      font-size: var(--font-size-body-sm);
+      color: var(--text-soft-light);
+      margin-top: var(--space-1);
+    }
+
+    @include respond-desktop {
+      left: 18vw;
+      right: var(--gutter-wide-inline);
+      bottom: 68px;
+    }
+  }
+
+  &__scroll-cue {
+    display: none;
+
+    @include respond-desktop {
+      position: absolute;
+      left: var(--gutter-wide-inline);
+      bottom: 68px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      color: var(--text-soft-light);
+      font-size: var(--font-size-2xs);
+      letter-spacing: .16em;
+      transition: color .25s ease;
+
+      i {
+        display: block;
+        width: 34px;
+        height: 1px;
+        background: var(--border-light-strong);
+        position: relative;
+        overflow: hidden;
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: var(--color-terracotta);
+          animation: scroll-line-sweep 2.2s ease-in-out infinite;
+        }
+      }
+
+      &:hover { color: var(--color-terracotta-light); }
+    }
+  }
+}
+
+@keyframes hero-subtle-drift {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.07) translate3d(-1%, -1%, 0); }
+}
+
+@keyframes orbit-spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes scroll-line-sweep {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+
+// ---------- Resort Story, Diptych Gallery & Tide Strip ----------
+.resort-story {
+  position: relative;
+  background: var(--color-blush-sand);
+  color: var(--color-ink-charcoal);
+  padding: clamp(86px, 11vh, 140px) var(--gutter-inline) clamp(56px, 7vh, 88px);
+  overflow: hidden;
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: .82;
+  }
+
+  &__quote {
+    position: relative;
+    font: 500 clamp(1.85rem, 3.6vw, 3.45rem)/1.12 var(--font-family-display);
+    text-transform: uppercase;
+    letter-spacing: .01em;
+    max-width: 740px;
+    margin-left: auto;
+
+    &::before {
+      content: "“";
+      display: block;
+      font: 500 clamp(3.5rem, 6vw, 5.5rem)/.6 var(--font-family-display);
+      color: var(--color-clay-umber);
+      opacity: .32;
+      margin-bottom: var(--space-3);
+    }
+
+    @include respond-desktop {
+      text-align: right;
+      margin-right: 3vw;
+    }
+  }
+
+  &__eyebrow {
+    position: relative;
+    display: block;
+    margin-top: clamp(var(--space-8), 4.5vw, var(--space-12));
+    width: 100%;
+    text-align: center;
+    color: var(--color-clay-umber);
+  }
+}
+
+.story-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(var(--space-4), 2.8vw, var(--space-8));
+  background: var(--color-blush-sand);
+  padding: 0 var(--space-5) clamp(64px, 8vw, 96px);
+
+  &:empty { display: none; }
+
+  &__frame {
+    position: relative;
+    width: min(calc(50% - 14px), 430px);
+    overflow: hidden;
+    border: 1px solid var(--border-dark-subtle);
+    box-shadow: var(--shadow-elevated);
+    @include interactive-elevated-card(-4px);
+
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      transition: transform .6s $ease-out-expo;
+    }
+
+    &:hover img { transform: scale(1.035); }
+    &--2 { @include respond-desktop { margin-top: clamp(var(--space-8), 5vw, 64px); } }
+  }
+}
+
+.shoreline-tide {
+  height: clamp(112px, 16vh, 210px);
+  background: var(--color-espresso-deep);
+  canvas { display: block; width: 100%; height: 100%; }
+}
+
+// ---------- Coastal Highlights Showcase ----------
+.resort-highlights {
+  background: var(--color-blush-sand);
+  color: var(--color-ink-charcoal);
+
+  &__sticky {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(70px, 10vw, 140px) var(--gutter-inline);
+  }
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  &__frame {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    align-items: center;
+    gap: clamp(var(--space-4), 3vw, var(--space-8));
+  }
+
+  &__heading {
+    margin-bottom: var(--space-5);
+    .label-caps { color: var(--color-clay-umber); }
+
+    h2 {
+      font: 600 clamp(2.2rem, 6.4vw, 6rem)/.92 var(--font-family-display);
+      text-transform: uppercase;
+      margin-top: var(--space-5);
+
+      span {
+        display: block;
+        padding-left: .8em;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--color-clay-umber);
+      }
+    }
+  }
+
+  &__card {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    max-width: 420px;
+    justify-self: center;
+    overflow: hidden;
+    border: 1px solid var(--border-dark-subtle);
+    box-shadow: var(--shadow-elevated);
+    background: var(--color-espresso-deep);
+    @include interactive-elevated-card(-4px);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 42%;
+      background: linear-gradient(transparent, alpha-color($color-espresso-dark, .68));
+      pointer-events: none;
+    }
+
+    svg,
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .5s $ease-out-expo;
+    }
+
+    span {
+      position: absolute;
+      left: var(--space-3);
+      bottom: var(--space-3);
+      z-index: var(--z-index-base);
+      background: var(--color-cream-ivory);
+      color: var(--color-ink-charcoal);
+      padding: var(--space-2) var(--button-padding-x-sm);
+      border-radius: var(--radius-pill);
+      font-size: var(--font-size-label-sm);
+      box-shadow: var(--shadow-header);
+      transition: background-color .28s ease, color .28s ease, transform .28s ease;
+    }
+
+    &:hover {
+      img { transform: scale(1.05); }
+      span {
+        background: var(--color-terracotta);
+        color: var(--color-ink-charcoal);
+        transform: translateX(3px);
+      }
+    }
+  }
+
+  @include respond-desktop {
+    height: 175vh;
+    &__sticky { position: sticky; top: 0; height: 100vh; padding: 0; }
+    &__frame { display: block; position: absolute; width: 100%; max-width: 1440px; height: 88vh; left: 50%; top: 50%; translate: -50% -50%; }
+    &__heading { position: absolute; left: 8%; bottom: 10%; h2 { font-size: min(4.4vw, 8.4vh); } }
+    &__card { position: absolute; width: min(17vw, 31vh, 276px); aspect-ratio: 4 / 5; will-change: transform; }
+    &__card--1 { left: 42%; top: 8%; }
+    &__card--2 { left: 61%; top: 19%; }
+    &__card--3 { left: 80%; top: 30%; }
+  }
+}

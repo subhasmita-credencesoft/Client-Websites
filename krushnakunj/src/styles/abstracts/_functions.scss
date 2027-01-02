@@ -1,0 +1,17 @@
+@use "sass:color";
+
+// ==========================================================================
+// Helper Color Functions
+// ==========================================================================
+
+@function alpha-color($base-color, $opacity) {
+  @return rgba($base-color, $opacity);
+}
+
+@function lighten-tone($base-color, $weight) {
+  @return color.mix(#ffffff, $base-color, $weight);
+}
+
+@function darken-tone($base-color, $weight) {
+  @return color.mix(#000000, $base-color, $weight);
+}
