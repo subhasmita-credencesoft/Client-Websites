@@ -71,4 +71,5 @@ export const heroRoutes = [
   "/location",
   "/contact",
   "/offers",
+  "/satte-2027",
 ];

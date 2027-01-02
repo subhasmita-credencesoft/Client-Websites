@@ -407,6 +407,24 @@
   color: #c99a42;
 }
 
+.footerLinks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.detailsLink {
+  color: #e9d7b2;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: #ffffff;
+  }
+}
+
 .dismissLink {
   color: #ffffff;
   font-weight: 600;

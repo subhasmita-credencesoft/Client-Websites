@@ -29,6 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const paths = [
     "/",
+    "/satte-2027",
     ...indexable,
     ...rooms.map((r) => `/rooms/${r.slug}`),
     ...blogs.map((b) => `/blog/${b.slug}`),

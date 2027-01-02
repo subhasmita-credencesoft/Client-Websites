@@ -1,26 +1,64 @@
-﻿# Apache configuration for the Next.js static export (output: export, trailingSlash: true).
+﻿# Apache configuration for Next.js static export (output: "export", trailingSlash: true)
+# Upload directly inside Hostinger public_html for https://hoteltaksonz.com/
 
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
+Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteBase /
 
-  # Serve the canonical HTTPS host.
+  # 1. Force HTTPS and non-www canonical host
   RewriteCond %{HTTPS} !=on [OR]
   RewriteCond %{HTTP_HOST} ^www\.hoteltaksonz\.com$ [NC]
   RewriteRule ^ https://hoteltaksonz.com%{REQUEST_URI} [R=301,L,NE]
 
-  # Let Apache serve existing files and directories directly.
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
+  # 2. Serve existing files directly
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
-  # Map extensionless paths to Next.js static-export directory indexes.
+  # 3. Serve directory index.html directly
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^ - [L]
+
+  # 4. Internally map extensionless routes to /route/index.html if present
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
   RewriteRule ^(.+?)/?$ $1/index.html [L]
 </IfModule>
 
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+  AddType image/webp .webp
+  AddType application/pdf .pdf
+  AddType font/woff2 .woff2
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType application/pdf "access plus 1 week"
+  ExpiresByType application/xml "access plus 1 hour"
+  ExpiresByType text/plain "access plus 1 hour"
+</IfModule>
+
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html|css|js|mjs|json|xml|txt|svg|webp|avif|png|jpe?g|gif|ico|woff2?)$">
+  <FilesMatch "\.(html|css|js|mjs|json|xml|txt|svg|webp|avif|png|jpe?g|gif|ico|woff2?|pdf)$">
     Header set X-Content-Type-Options "nosniff"
   </FilesMatch>
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>

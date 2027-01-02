@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Calendar, Download, MapPin, MessageCircle, X } from "lucide-react";
 import styles from "./SattePopupBanner.module.scss";
@@ -8,6 +9,8 @@ const STORAGE_KEY = "taksonz_satte_2027_popup_dismissed";
 const POPUP_DELAY_MS = 3500;
 const BROCHURE_URL = "/documents/taksonz-brochure.pdf";
 const BROCHURE_FILENAME = "Hotel-The-Taksonz-SATTE-2027-Fact-Sheet.pdf";
+const WHATSAPP_URL =
+  "https://wa.me/919041133384?text=Hello%20Stephen%2C%20I%20would%20like%20to%20connect%20and%20schedule%20a%20meeting%20with%20Hotel%20The%20Taksonz%2C%20Ludhiana%20at%20SATTE%202027%20(19%E2%80%9321%20Jan%202027%2C%20New%20Delhi).";
 
 export function SattePopupBanner() {
   const [mounted, setMounted] = useState(false);
@@ -207,7 +210,9 @@ export function SattePopupBanner() {
                 </a>
 
                 <a
-                  href="/satte-2027/index.html#schedule-meeting"
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={styles.outlineBtn}
                   onClick={dismiss}
                 >
@@ -227,9 +232,14 @@ export function SattePopupBanner() {
                 <span className={styles.dot} aria-hidden="true">•</span>
                 <span>Hotel The Taksonz, Ludhiana</span>
               </div>
-              <button type="button" className={styles.dismissLink} onClick={dismiss}>
-                Continue to website
-              </button>
+              <div className={styles.footerLinks}>
+                <Link href="/satte-2027/" className={styles.detailsLink} onClick={dismiss}>
+                  View Details &rarr;
+                </Link>
+                <button type="button" className={styles.dismissLink} onClick={dismiss}>
+                  Continue to website
+                </button>
+              </div>
             </div>
           </div>
         </div>

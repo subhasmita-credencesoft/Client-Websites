@@ -1,0 +1,690 @@
+@use "../../styles/mixins" as *;
+
+// ---------------------------------------------------------------------------
+// Hotel The Taksonz — SATTE 2027 World-Class Editorial Design System
+// Palette: Obsidian Navy (#04111D) · Midnight Navy (#071B2C)
+//          Deep Teal (#073B3C) · Metallic Gold (#C99A42)
+//          Champagne (#E9D7B2) · Warm Ivory (#F8F5EF)
+// ---------------------------------------------------------------------------
+.page {
+  --obs: #04111d;
+  --navy: #071b2c;
+  --teal: #073b3c;
+  --gold: #c99a42;
+  --gold-soft: #e2c179;
+  --gold-deep: #8f6922;
+  --champagne: #e9d7b2;
+  --ivory: #f8f5ef;
+  --ivory-deep: #efe9dc;
+  --hairline-dark: rgba(233, 215, 178, 0.18);
+  --hairline-light: #dcd3c2;
+  --ink: #16202a;
+  --muted: #515d68;
+  --wa: #188f47;
+  --wa-hover: #137439;
+
+  background: var(--ivory);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+.wrap {
+  width: min(100% - clamp(2.5rem, 8vw, 6rem), 1240px);
+  margin-inline: auto;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+
+  &::before {
+    content: "";
+    width: 30px;
+    height: 1px;
+    background: currentColor;
+  }
+}
+
+.eyebrowLight {
+  color: var(--champagne);
+}
+
+// ---------------------------------------------------------------------------
+// 01. CINEMATIC HERO
+// ---------------------------------------------------------------------------
+.hero {
+  position: relative;
+  min-height: clamp(620px, 88svh, 860px);
+  display: flex;
+  align-items: center;
+  padding-top: calc(var(--header-h) + clamp(2.5rem, 5vw, 4rem));
+  padding-bottom: clamp(3.5rem, 6vw, 5.25rem);
+  background: var(--obs);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.heroMedia {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 0;
+
+  @include up(lg) {
+    width: 68%;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.35) 18%,
+      #000 44%,
+      #000 88%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.35) 18%,
+      #000 44%,
+      #000 88%,
+      transparent 100%
+    );
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 54%;
+  }
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      95deg,
+      rgba(4, 17, 29, 0.96) 0%,
+      rgba(4, 17, 29, 0.85) 38%,
+      rgba(7, 27, 44, 0.24) 68%,
+      rgba(4, 17, 29, 0.34) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(4, 17, 29, 0.58) 0%,
+      rgba(4, 17, 29, 0) 35%,
+      rgba(4, 17, 29, 0.78) 100%
+    );
+  pointer-events: none;
+}
+
+.heroContent {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+
+.heroTitle {
+  margin-top: 1rem;
+  margin-bottom: 1.15rem;
+  font-family: var(--font-sans);
+  font-size: clamp(3.1rem, 1.8rem + 5.2vw, 5.8rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.heroYear {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-style: italic;
+  font-size: 1.08em;
+  letter-spacing: -0.01em;
+  background: linear-gradient(135deg, #c99a42 0%, #f3e4c2 50%, #c99a42 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.heroLead {
+  max-width: 52ch;
+  font-size: clamp(1rem, 0.95rem + 0.28vw, 1.14rem);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 2rem;
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2.25rem;
+  padding-block: 1.15rem;
+  margin-bottom: 2.15rem;
+  border-top: 1px solid var(--hairline-dark);
+  border-bottom: 1px solid var(--hairline-dark);
+}
+
+.metaBlock {
+  display: grid;
+  gap: 0.18rem;
+
+  dt {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #ffffff;
+  }
+}
+
+.metaSep {
+  display: none;
+  width: 1px;
+  height: 28px;
+  background: var(--hairline-dark);
+
+  @include up(sm) {
+    display: block;
+  }
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+// Refined Buttons
+.btnGold,
+.btnGhost,
+.btnWhatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.96rem 1.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease),
+    background-color 0.24s var(--ease), border-color 0.24s var(--ease);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.btnGold {
+  background: linear-gradient(135deg, #e2be70 0%, #bf8f36 100%);
+  color: var(--obs);
+  border: 1px solid #f2dfb1;
+  box-shadow: 0 16px 32px -14px rgba(201, 154, 66, 0.65);
+
+  &:hover {
+    background: linear-gradient(135deg, #eed18b 0%, #c99a42 100%);
+  }
+}
+
+.btnGhost {
+  background: rgba(4, 17, 29, 0.68);
+  color: #ffffff;
+  border: 1px solid rgba(233, 215, 178, 0.52);
+  backdrop-filter: blur(8px);
+
+  &:hover {
+    background: rgba(7, 59, 60, 0.82);
+    border-color: var(--champagne);
+  }
+}
+
+.waDot {
+  color: #34d272;
+}
+
+.btnWhatsapp {
+  width: 100%;
+  padding-block: 1.05rem;
+  background: var(--wa);
+  color: #ffffff;
+  box-shadow: 0 16px 30px -14px rgba(24, 143, 71, 0.55);
+
+  &:hover {
+    background: var(--wa-hover);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 02. DARK EDITORIAL LETTER & NUMBERED HIGHLIGHTS
+// ---------------------------------------------------------------------------
+.editorialDark {
+  padding-block: clamp(4.75rem, 3.5rem + 5vw, 7.5rem);
+  background:
+    radial-gradient(circle at 86% 14%, rgba(7, 59, 60, 0.55) 0%, transparent 42%),
+    linear-gradient(180deg, #071b2c 0%, #051320 100%);
+  color: #ffffff;
+  border-top: 1px solid rgba(201, 154, 66, 0.45);
+}
+
+.editorialGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(3rem, 6vw, 5.5rem);
+  align-items: start;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.letterColumn {
+  display: grid;
+  gap: 1.5rem;
+
+  @include up(lg) {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+}
+
+.letterHeading {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 1.65rem + 2vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.08;
+  color: #ffffff;
+
+  span {
+    color: var(--gold-soft);
+    font-style: italic;
+  }
+}
+
+.pullQuote {
+  margin: 0;
+  padding-left: 1.4rem;
+  border-left: 2px solid var(--gold);
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.signature {
+  display: grid;
+  gap: 0.15rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline-dark);
+
+  strong {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--champagne);
+  }
+
+  span {
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.68);
+  }
+}
+
+// Hairline-Separated Numbered List (Zero Box Clutter)
+.highlightList {
+  border-top: 1px solid var(--hairline-dark);
+}
+
+.highlightRow {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 1rem 1.25rem;
+  padding-block: clamp(1.65rem, 3vw, 2.25rem);
+  border-bottom: 1px solid var(--hairline-dark);
+  transition: border-color 0.25s var(--ease);
+
+  &:hover {
+    border-bottom-color: rgba(201, 154, 66, 0.6);
+  }
+
+  @include up(sm) {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+}
+
+.rowIndex {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+  font-weight: 500;
+  font-style: italic;
+  color: var(--gold-soft);
+  line-height: 1.1;
+}
+
+.rowBody {
+  display: grid;
+  gap: 0.4rem;
+
+  h3 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.45rem, 1.25rem + 0.6vw, 1.85rem);
+    font-weight: 500;
+    color: #ffffff;
+    line-height: 1.15;
+  }
+
+  p {
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 54ch;
+  }
+}
+
+// Minimalist Recognition Strip
+.recognition {
+  margin-top: clamp(3.5rem, 6vw, 5rem);
+  padding-top: clamp(2rem, 4vw, 2.75rem);
+  border-top: 1px solid rgba(201, 154, 66, 0.35);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+
+  @include up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem;
+  }
+}
+
+.recognitionItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--champagne);
+    line-height: 1.2;
+  }
+
+  span {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.66);
+  }
+}
+
+.recognitionBadge {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 5px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--gold-deep);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 03. LUXURY IVORY CONVERSION SPREAD (Fact Sheet + Direct Contact)
+// ---------------------------------------------------------------------------
+.spreadSection {
+  padding-block: clamp(4.75rem, 3.5rem + 5vw, 7.5rem);
+  background: linear-gradient(180deg, var(--ivory) 0%, var(--ivory-deep) 100%);
+  border-top: 2px solid var(--gold);
+}
+
+.spreadGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(3rem, 6vw, 5.5rem);
+  align-items: center;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+}
+
+.dossierStage {
+  position: relative;
+  display: block;
+  padding: clamp(2rem, 4vw, 3rem);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 80% 10%, rgba(7, 59, 60, 0.72) 0%, transparent 50%),
+    linear-gradient(160deg, #04111d 0%, #071b2c 100%);
+  border: 1px solid rgba(201, 154, 66, 0.32);
+  box-shadow: 0 28px 64px -26px rgba(4, 17, 29, 0.52);
+  text-decoration: none;
+  transition: border-color 0.28s var(--ease), transform 0.28s var(--ease);
+
+  &:hover {
+    border-color: rgba(201, 154, 66, 0.7);
+    transform: translateY(-3px);
+  }
+}
+
+.dossierCover {
+  width: 100%;
+  max-width: 390px;
+  margin-inline: auto;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  border: 1px solid rgba(201, 154, 66, 0.35);
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+}
+
+.dossierTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: #fbf9f4;
+  border-bottom: 1px solid #ebe4d6;
+
+  img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+}
+
+.dossierBadge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  text-align: right;
+  line-height: 1.35;
+}
+
+.dossierPhoto {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #04111d;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 48%;
+  }
+}
+
+.dossierContent {
+  padding: 1.4rem 1.5rem 1.25rem;
+  background: #ffffff;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.dossierRule {
+  width: 40px;
+  height: 2px;
+  background: var(--gold);
+}
+
+.dossierTitle {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--navy);
+}
+
+.dossierSub {
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.dossierStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #ebe4d6;
+  text-align: center;
+
+  div {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  strong {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.1;
+  }
+
+  span {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+}
+
+.dossierFoot {
+  padding: 0.85rem 1.5rem;
+  background: var(--navy);
+  color: var(--champagne);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-top: 2px solid var(--gold);
+}
+
+// Right Editorial Actions Column (Open, Hairline-Ruled, Zero Cluttered Boxes)
+.actionColumn {
+  display: grid;
+  gap: 1.65rem;
+
+  h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(2.1rem, 1.5rem + 2vw, 3.1rem);
+    font-weight: 500;
+    line-height: 1.08;
+    color: var(--navy);
+  }
+}
+
+.actionLead {
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--muted);
+  max-width: 50ch;
+}
+
+.contactList {
+  border-top: 1px solid var(--hairline-light);
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block: 0.95rem;
+    border-bottom: 1px solid var(--hairline-light);
+  }
+
+  span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+
+  a,
+  strong {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  a:hover {
+    color: var(--teal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.ctaStack {
+  display: grid;
+  gap: 0.85rem;
+  padding-top: 0.35rem;
+
+  .btnGold {
+    width: 100%;
+    padding-block: 1.05rem;
+  }
+}
